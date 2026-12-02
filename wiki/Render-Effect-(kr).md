@@ -163,12 +163,12 @@ targetView.SetRenderEffect(mask);
 MaskEffect mask = MaskEffect::New(
   maskView,
   MaskEffect::MaskMode::LUMINANCE,
-  Dali::Vector2(20.0f, 0.0f),
+  Dali::Vector2(0.2f, 0.0f),
   Dali::Vector2(0.8f, 0.8f));
 targetView.SetRenderEffect(mask);
 ```
 
-위치는 소유 View에 대한 픽셀 단위 offset입니다. Scale `(1, 1)`은 마스크 소스 자체 크기를 유지합니다. 간단한 `New(maskView)`의 기본 위치는 `(0, 0)`, 기본 scale은 `(1, 1)`입니다. Scale의 성분을 0으로 지정해도 효과가 꺼지지는 않으며, 내부적으로 작은 0이 아닌 값으로 보정됩니다.
+위치는 소유 View에 대한 마스크 소스의 offset이며, 텍스처 좌표로 지정합니다(1.0이 전체 크기). Scale `(1, 1)`은 마스크 소스 자체 크기를 유지합니다. 간단한 `New(maskView)`의 기본 위치는 `(0, 0)`, 기본 scale은 `(1, 1)`입니다. Scale의 성분을 0으로 지정해도 효과가 꺼지지는 않으며, 내부적으로 작은 0이 아닌 값으로 보정됩니다.
 
 <!-- 이미지 추가: assets/RenderEffect/mask-comparison.png
 위 행은 ALPHA용 투명 배경 도형, 아래 행은 LUMINANCE용 흑백 그라데이션을 사용합니다.
@@ -207,7 +207,7 @@ blur.SetBlurDownscaleFactor(0.5f);
 
 `SetBlurDownscaleFactor()`는 입력 텍스처의 축소 비율을 지정하며, 값은 `[0.25, 1.0]` 범위로 보정됩니다. `1.0`은 원래 해상도를 사용하고, 작은 값은 축소한 입력을 사용합니다.
 
-Downscale과 커널 최적화 때문에 실제 적용되는 radius는 `2 / downscaleFactor` 픽셀 단위로 변합니다. 예를 들어 factor가 `0.25`이면 8픽셀 간격이므로, radius를 조금씩 바꾸어도 화면 차이가 없을 수 있습니다.
+Downscale과 커널 최적화 때문에 실제 적용되는 radius는 `2 / downscaleFactor` physical pixels 간격으로 변합니다. 예를 들어 factor가 `0.25`이면 8 physical pixels 간격이므로, radius를 조금씩 바꾸어도 화면 차이가 없을 수 있습니다.
 
 <br/>
 

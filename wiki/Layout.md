@@ -95,7 +95,7 @@ Positions children at explicit coordinates.
 
 ![layout-absolute](https://github.sec.samsung.net/NUI/dali-ui/assets/1000/7be0b741-8c9c-404b-940d-ffbfeea99f06)
 
-**When to use**: Overlays, floating UI elements, or any layout requiring pixel-precise positioning.
+**When to use**: Overlays, floating UI elements, or any layout requiring exact positions in logical pixels.
 
 ```cpp
 icon.SetLayoutParams(
@@ -118,7 +118,7 @@ absolute.AddChildren({icon, badge});
 
 | Flag | Meaning |
 |---|---|
-| `NONE` | Absolute pixel values |
+| `NONE` | Absolute values in logical pixels |
 | `POSITION_PROPORTIONAL` | x, y interpreted as a ratio (0.0–1.0) relative to parent size |
 | `SIZE_PROPORTIONAL` | width, height interpreted as a ratio relative to parent size |
 | `ALL` | Both position and size are proportional |
@@ -178,7 +178,7 @@ grid.AddChildren({header, sideBar, main, footer});
 
 | Type | Constructor | Meaning |
 |---|---|---|
-| Absolute | `GridLength::Absolute(100_spx)` | Fixed pixel size |
+| Absolute | `GridLength::Absolute(100_spx)` | Fixed size in logical pixels, multiplied by the grid's effective scale |
 | Star | `GridLength::Star(1.0f)` | Proportional share of remaining space |
 | Auto | `GridLength::Auto()` | Sizes to child's natural size |
 

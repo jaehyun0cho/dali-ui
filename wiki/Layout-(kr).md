@@ -90,7 +90,7 @@ viewB.SetLayoutParams(StackLayoutParams::New().SetWeight(1.0f));
 
 ![layout-absolute](https://github.sec.samsung.net/NUI/dali-ui/assets/1000/7be0b741-8c9c-404b-940d-ffbfeea99f06)
 
-**언제 사용하면 좋은가**: 자유로운 오버레이, 떠있는 UI 요소, 또는 픽셀 단위 정밀 제어가 필요할 때.
+**언제 사용하면 좋은가**: 자유로운 오버레이, 떠있는 UI 요소, 또는 위치를 logical pixels로 정확히 지정해야 할 때.
 
 ```cpp
 icon.SetLayoutParams(
@@ -113,7 +113,7 @@ absolute.AddChildren({icon, badge});
 
 | 플래그 | 의미 |
 |---|---|
-| `NONE` | 픽셀 절대값 |
+| `NONE` | logical pixels 절대값 |
 | `POSITION_PROPORTIONAL` | x, y를 부모 크기 대비 비율(0.0~1.0)로 해석 |
 | `SIZE_PROPORTIONAL` | width, height를 부모 크기 대비 비율로 해석 |
 | `ALL` | 위치와 크기 모두 비율 |
@@ -173,7 +173,7 @@ grid.AddChildren({header, sideBar, main, footer});
 
 | 타입 | 생성 | 의미 |
 |---|---|---|
-| Absolute | `GridLength::Absolute(100_spx)` | 고정 크기 |
+| Absolute | `GridLength::Absolute(100_spx)` | logical pixels로 지정한 고정 크기(grid의 유효 스케일이 곱해짐) |
 | Star | `GridLength::Star(1.0f)` | 남은 공간 비율 분배 |
 | Auto | `GridLength::Auto()` | 자식의 자연 크기에 맞춤 |
 

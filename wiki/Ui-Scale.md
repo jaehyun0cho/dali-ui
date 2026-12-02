@@ -114,7 +114,7 @@ The window scale is **independent** of `UiScalePolicy`, but not of the master sw
 - Like the system scale, it is turned off by `SetScalable(false)` and re-applied by `SetScalable(true)`; a value set while scaling is disabled takes effect on re-enable.
 - It is scoped to one window: setting it invalidates only the layout roots currently in that window, and other windows are untouched.
 
-It does **not** change the window's own pixel size — it changes how much logical content fits in it. A `MATCH_PARENT` root still fills the window exactly, while the content inside it is laid out at the effective scale, so raising the window scale makes content bigger and fits *less* of it on screen.
+It does **not** change the window's own size in physical pixels — it changes how many logical pixels fit in it. A `MATCH_PARENT` root still fills the window exactly, while the content inside it is laid out at the effective scale, so raising the window scale makes content bigger and fits *less* of it on screen.
 
 Passing `1.0` is the reset: it restores the default and drops the window's record. There is no separate reset method.
 

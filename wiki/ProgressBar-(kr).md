@@ -63,10 +63,10 @@ View CreateProgressContent()
 | Value / divider step count | `0` / `0` |
 | 요청 너비 / 높이 | `MATCH_PARENT` / `WRAP_CONTENT` |
 | 스타일 padding (`start, end, top, bottom`) | `Insets(0, 0, 10, 10)` |
-| Track 두께 | 논리 단위 `10` |
+| Track 두께 | `10` logical pixels |
 | Track / trail / divider 색상 | `UiColor(0x1C1C1Eu, 0.1f)` / `UiColor::PRIMARY` / `UiColor(0xFFFFFFu, 0.6f)` |
 
-내장 스타일의 자연 높이는 유효 배율 적용 전 논리 단위 30입니다. 자연 너비에는 가로 padding만 포함되므로 너비가 정해진 부모나 명시적인 요청 너비를 제공해야 합니다. Track은 padding 안쪽 콘텐츠의 세로 중앙에 배치되며, 사용 가능한 높이에 따라 두께가 제한됩니다.
+내장 스타일의 자연 높이는 30 logical pixels이며, bar는 이 값에 자신의 유효 배율을 곱합니다. 자연 너비에는 가로 padding만 포함되므로 너비가 정해진 부모나 명시적인 요청 너비를 제공해야 합니다. Track은 padding 안쪽 콘텐츠의 세로 중앙에 배치되며, 사용 가능한 높이에 따라 두께가 제한됩니다.
 
 애플리케이션 공통 기본값은 `config.Apply()` **이전**에 `config.StyleSheet().SetStyle(ProgressBarStyle::DefaultKey(), creator)`로 스타일 생성 함수를 등록합니다. [설정 API](https://github.sec.samsung.net/NUI/dali-ui/blob/devel/dali-ui-components/public-api/components-ui-config.h)와 아래에 연결한 default-key 재정의 테스트를 참고하세요.
 
@@ -109,7 +109,7 @@ Reversal은 determinate fill의 시작 방향을 바꾸며 divider 인덱스에�
 컴포넌트는 툴팁이나 divider 라벨을 생성하지 않습니다. 애플리케이션 소유 오버레이는 다음과 같이 동기화합니다.
 
 1. 오버레이 수명 동안 유지되는 `ConnectionTracker`로 위치 callback을 연결한 뒤, 즉시 getter를 읽어 초기 상태를 동기화합니다.
-2. `GetTrailEndPosition()`으로 툴팁 위치를 구합니다. 좌상단 원점의 ProgressBar-local 시각 좌표이며 RTL/reversal을 반영한 수학적 끝점입니다. 아주 작은 0이 아닌 값에서는 둥근 trail의 실제 외형이 끝점을 넘어갈 수 있습니다.
+2. `GetTrailEndPosition()`으로 툴팁 위치를 구합니다. 좌상단 원점의 ProgressBar-local 좌표를 physical pixels로 나타낸 값으로, RTL/reversal을 반영한 수학적 끝점입니다. 아주 작은 0이 아닌 값에서는 둥근 trail의 실제 외형이 끝점을 넘어갈 수 있습니다.
 3. Divider signal마다 `GetDividerCount()`와 `index < count`인 모든 위치를 다시 읽어 라벨 집합을 재구성하거나 전체 동기화합니다.
 4. 로컬 좌표를 오버레이 부모의 좌표로 변환합니다. 오버레이가 다른 곳에 있다면 부모/월드 이동에 대한 동기화도 애플리케이션이 처리합니다.
 5. 값 변경으로 텍스트를 갱신하고 모드 변경으로 오버레이를 숨기거나 표시합니다. 위치 signal은 `DeterminateChangedSignal()`을 대신하지 않습니다.

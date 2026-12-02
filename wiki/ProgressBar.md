@@ -63,10 +63,10 @@ View CreateProgressContent()
 | Value / divider step count | `0` / `0` |
 | Requested width / height | `MATCH_PARENT` / `WRAP_CONTENT` |
 | Style padding (`start, end, top, bottom`) | `Insets(0, 0, 10, 10)` |
-| Track thickness | `10` logical units |
+| Track thickness | `10` logical pixels |
 | Track / trail / divider color | `UiColor(0x1C1C1Eu, 0.1f)` / `UiColor::PRIMARY` / `UiColor(0xFFFFFFu, 0.6f)` |
 
-With the built-in style, natural height is 30 logical units before effective scaling. Natural width only includes horizontal padding: provide a bounded parent width or an explicit requested width. The track is vertically centered inside the padded content and its thickness is limited by available height.
+With the built-in style, natural height is 30 logical pixels, which the bar multiplies by its effective scale. Natural width only includes horizontal padding: provide a bounded parent width or an explicit requested width. The track is vertically centered inside the padded content and its thickness is limited by available height.
 
 For an application-wide default, register a style creator with `config.StyleSheet().SetStyle(ProgressBarStyle::DefaultKey(), creator)` **before** `config.Apply()`. See the [configuration API](https://github.sec.samsung.net/NUI/dali-ui/blob/devel/dali-ui-components/public-api/components-ui-config.h) and the default-key override test linked below.
 
@@ -109,7 +109,7 @@ Do not treat `SetReversed()` as an indeterminate-animation direction API.
 The component does not create tooltips or divider labels. To synchronize application-owned overlays:
 
 1. Connect geometry callbacks with a `ConnectionTracker` whose lifetime covers the overlay, then immediately read the getters for initial synchronization.
-2. Read `GetTrailEndPosition()` to position the tooltip. It is a mathematical endpoint in top-left-origin, ProgressBar-local visual coordinates, including RTL/reversal. At very small nonzero values the rounded trail can extend beyond that endpoint.
+2. Read `GetTrailEndPosition()` to position the tooltip. It is a mathematical endpoint in top-left-origin, ProgressBar-local coordinates in physical pixels, including RTL/reversal. At very small nonzero values the rounded trail can extend beyond that endpoint.
 3. On every divider signal, re-read `GetDividerCount()` and all positions with `index < count`; rebuild or fully synchronize the label collection.
 4. Convert these local coordinates into the overlay parent's coordinates. Parent/world movement requires application-side synchronization if the overlay is elsewhere.
 5. Update text from value changes and hide/show your own overlays from mode changes. Geometry signals are not a substitute for `DeterminateChangedSignal()`.

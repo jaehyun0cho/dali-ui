@@ -89,7 +89,7 @@ StackLayout hStack = StackLayout::New(StackOrientation::HORIZONTAL);
 vStack.SetOrientation(StackOrientation::HORIZONTAL);
 StackOrientation ori = vStack.GetOrientation();
 
-// Set spacing between children (pixels)
+// Set spacing between children (logical pixels)
 vStack.SetSpacing(10.0f);
 float spacing = vStack.GetSpacing();
 ```
@@ -329,7 +329,7 @@ grid.ClearColumnDefinitions();
 
 | Factory | Behavior |
 |---|---|
-| `GridLength::Absolute(float pixels)` | Fixed pixel size. |
+| `GridLength::Absolute(float pixels)` | Fixed size in logical pixels, multiplied by the grid's effective scale. |
 | `GridLength::Star(float factor)` | Proportional share of remaining space. Default factor is `1.0`. |
 | `GridLength::Auto()` | Size to fit the largest child in that row/column. |
 
@@ -474,7 +474,7 @@ absolute.Add(greenBox);
 
 | Value | Behavior |
 |---|---|
-| `AbsoluteLayoutFlags::NONE` | Pixel values for both position and size. Default. |
+| `AbsoluteLayoutFlags::NONE` | Logical pixels for both position and size. Default. |
 | `AbsoluteLayoutFlags::POSITION_PROPORTIONAL` | Position is proportional to parent size. |
 | `AbsoluteLayoutFlags::SIZE_PROPORTIONAL` | Size is proportional to parent size. |
 | `AbsoluteLayoutFlags::ALL` | Both position and size are proportional. |
@@ -494,7 +494,7 @@ view.SetRequestedWidth(WRAP_CONTENT);   // -1.0f
 // Fill parent container
 view.SetRequestedHeight(MATCH_PARENT);  // -2.0f
 
-// Fixed pixel size
+// Fixed size in logical pixels
 view.SetRequestedWidth(200.0f);
 ```
 

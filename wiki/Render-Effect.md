@@ -163,12 +163,12 @@ Use the following factory to specify the mode, position, and scale.
 MaskEffect mask = MaskEffect::New(
   maskView,
   MaskEffect::MaskMode::LUMINANCE,
-  Dali::Vector2(20.0f, 0.0f),
+  Dali::Vector2(0.2f, 0.0f),
   Dali::Vector2(0.8f, 0.8f));
 targetView.SetRenderEffect(mask);
 ```
 
-Position is an offset in pixels relative to the owner View. Scale `(1, 1)` keeps the mask source at its own size. The simple `New(maskView)` factory defaults to position `(0, 0)` and scale `(1, 1)`. A zero scale component does not disable the effect: it is clamped internally to a small nonzero value.
+Position is the offset of the mask source relative to the owner View, in texture coordinates: 1.0 is the full size. Scale `(1, 1)` keeps the mask source at its own size. The simple `New(maskView)` factory defaults to position `(0, 0)` and scale `(1, 1)`. A zero scale component does not disable the effect: it is clamped internally to a small nonzero value.
 
 <!-- Add image: assets/RenderEffect/mask-comparison.png
 Use a shape on a transparent background for ALPHA in the top row and a black/white gradient
@@ -207,7 +207,7 @@ blur.SetBlurDownscaleFactor(0.5f);
 
 `SetBlurDownscaleFactor()` specifies the input texture's downscale factor, clamped to `[0.25, 1.0]`. `1.0` uses the original resolution; smaller values use downscaled input.
 
-Downscaling and kernel optimization cause the effective radius to change in steps of `2 / downscaleFactor` pixels. For example, a factor of `0.25` produces 8-pixel steps, so small radius adjustments may have no visible effect.
+Downscaling and kernel optimization cause the effective radius to change in steps of `2 / downscaleFactor` physical pixels. For example, a factor of `0.25` produces steps of 8 physical pixels, so small radius adjustments may have no visible effect.
 
 <br/>
 

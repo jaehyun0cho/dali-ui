@@ -259,8 +259,8 @@ detector.SetDragActivationMode(DragActivationMode::PAN);
 detector.SetDragStartThreshold(48.0f);
 ```
 
-The additional threshold is measured from the activation origin in screen
-pixels. The underlying DALi gesture recognizer can still have its own platform
+The additional threshold is measured from the activation origin in fixed
+physical pixels. The underlying DALi gesture recognizer can still have its own platform
 threshold.
 
 ### 3.3 Per-device settings
@@ -593,7 +593,7 @@ that session without a preview.
 `GetPreviewRequestedWidth()`/`GetPreviewRequestedHeight()` are the source's
 laid-out size and `GetPreviewRequestedX()`/`GetPreviewRequestedY()` are the
 pointer, all already divided by the effective scale -- the source's and the preview's
-own effective scale respectively -- so they are in the units
+own effective scale respectively -- so they are in the logical pixels that
 `SetRequestedWidth()`/`SetRequestedHeight()` and
 `SetRequestedX()`/`SetRequestedY()` take (see
 [UI Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Ui-Scale)). The
@@ -622,7 +622,7 @@ detector.SetDragPreviewContainer(dragOverlay);
 
 `previewLocalPosition` is already converted into the configured container's
 coordinate space, and `previewRequestedX`/`previewRequestedY` are the same point
-in the preview's requested units. `sourceAnchor` is the normalized point grabbed
+in the preview's logical pixels. `sourceAnchor` is the normalized point grabbed
 inside the source. Using them keeps the preview attached to the pointer even when
 the source and overlay have different scale or rotation.
 
@@ -630,7 +630,7 @@ Keep the overlay an ordinary View. A preview inherits its effective scale from t
 overlay like any other child, so with `Extension::UiScalePolicy::DISABLED` on the overlay (`Extension::View::SetUiScalePolicy()`)
 an inheriting preview stops following the system scale while its source still
 follows it. If you size the overlay, use `MATCH_PARENT`: a requested size is
-multiplied by the effective scale, so an overlay given the window's pixel size would be
+multiplied by the effective scale, so an overlay given the window's size in physical pixels would be
 larger than the window whenever that scale is above 1.0.
 
 ### 5.3 Simpler alternatives
@@ -645,10 +645,10 @@ If no updater or `DragPreviewPositionSignal` is connected, the detector applies
 default anchor-aware positioning with `previewRequestedX`/`previewRequestedY`
 and restores the reusable view's original layout properties when the session
 ends. It does not change the preview's `UiScalePolicy`: build the reusable
-preview in the same units as the rest of the UI, and it and its children are
+preview in logical pixels like the rest of the UI, and it and its children are
 laid out at the scale of the container it is added to. Earlier releases set
 `Extension::UiScalePolicy::DISABLED` on the preview while positioning it. A preview
-positioned this way that relied on it -- sized in pixels, or copying a source
+positioned this way that relied on it -- sized in physical pixels, or copying a source
 that sits in an `Extension::UiScalePolicy::DISABLED` subtree, whether reusable or created
 by a factory without an updater -- keeps its earlier geometry when it sets
 `Extension::UiScalePolicy::DISABLED` itself with `Extension::View::SetUiScalePolicy()`; without a window scale the result is the same
@@ -983,7 +983,7 @@ per-session `ImageView` preview creation and updating application state from
 | `GetDragSessionOrigin` | Distinguish gesture/explicit sessions |
 | `GetDragSource`, `GetDragTarget`, `GetDragPayload` | Query session data |
 | `DragAndDropEvent` | Stable source, target, coordinates, payload, proposal, and result |
-| `GetPreviewRequestedX/Y/Width/Height` on `DragAndDropEvent` | Preview position and source size in requested units for `SetRequestedX/Y/Width/Height` |
+| `GetPreviewRequestedX/Y/Width/Height` on `DragAndDropEvent` | Preview position and source size in logical pixels for `SetRequestedX/Y/Width/Height` |
 | `Started`, `Entered`, `Moved`, `Exited`, `Dropped`, `Cancelled`, `Ended` | Event-based lifecycle signals |
 | `TargetFeedbackChangedSignal` | Accepted/rejected/none feedback |
 

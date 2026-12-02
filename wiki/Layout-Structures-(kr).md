@@ -88,7 +88,7 @@ StackLayout hStack = StackLayout::New(StackOrientation::HORIZONTAL);
 vStack.SetOrientation(StackOrientation::HORIZONTAL);
 StackOrientation ori = vStack.GetOrientation();
 
-// 자식 간 간격 설정 (픽셀)
+// 자식 간 간격 설정 (logical pixels)
 vStack.SetSpacing(10.0f);
 float spacing = vStack.GetSpacing();
 ```
@@ -327,7 +327,7 @@ grid.ClearColumnDefinitions();
 
 | 팩토리 메서드 | 동작 |
 |---|---|
-| `GridLength::Absolute(float pixels)` | 고정 픽셀 크기. |
+| `GridLength::Absolute(float pixels)` | logical pixels로 지정한 고정 크기이며, grid의 유효 스케일이 곱해집니다. |
 | `GridLength::Star(float factor)` | 남은 공간의 비례 배분. 기본 factor는 `1.0`. |
 | `GridLength::Auto()` | 해당 행/열에서 가장 큰 자식에 맞게 크기 조정. |
 
@@ -470,7 +470,7 @@ greenBox.SetLayoutParams(AbsoluteLayoutParams::New()
 absolute.Add(greenBox);                                                                                                                                                                                                                                                                    ```
                                                                                                                                                                                                                                                                                            | 값 | 동작 |
 |---|---|
-| `AbsoluteLayoutFlags::NONE` | 위치와 크기 모두 픽셀 값. 기본값. |
+| `AbsoluteLayoutFlags::NONE` | 위치와 크기 모두 logical pixels. 기본값. |
 | `AbsoluteLayoutFlags::POSITION_PROPORTIONAL` | 위치가 부모 크기에 비례. |
 | `AbsoluteLayoutFlags::SIZE_PROPORTIONAL` | 크기가 부모 크기에 비례. |
 | `AbsoluteLayoutFlags::ALL` | 위치와 크기 모두 비례. |
@@ -490,7 +490,7 @@ view.SetRequestedWidth(WRAP_CONTENT);   // -1.0f
 // 부모 컨테이너 채우기
 view.SetRequestedHeight(MATCH_PARENT);  // -2.0f
 
-// 고정 픽셀 크기
+// logical pixels로 지정한 고정 크기
 view.SetRequestedWidth(200.0f);
 ```
 

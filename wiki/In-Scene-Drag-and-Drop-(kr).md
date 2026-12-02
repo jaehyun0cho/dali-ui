@@ -257,7 +257,7 @@ detector.SetDragActivationMode(DragActivationMode::PAN);
 detector.SetDragStartThreshold(48.0f);
 ```
 
-추가 threshold는 activation 시작 위치로부터 screen pixel 단위로 계산됩니다.
+추가 threshold는 activation 시작 위치로부터 fixed physical pixels로 계산됩니다.
 DALi recognizer 자체의 platform threshold는 별도로 적용될 수 있습니다.
 
 ### 3.3 Device별 설정
@@ -583,7 +583,7 @@ factory는 activation 때 preview가 만들어지기 전에 한 번 호출되므
 스케일(각각 source와 preview 자신의 것)로 이미 나눈 값이라
 `SetRequestedWidth()`/`SetRequestedHeight()`와
 `SetRequestedX()`/`SetRequestedY()`가 받는
-단위입니다([UI Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Ui-Scale-(Kr))
+logical pixels입니다([UI Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Ui-Scale-(Kr))
 참고). preview에는 별도의 `UiScalePolicy`가 필요 없으며, preview와 그 안에 추가한
 `Label` 같은 자식은 다른 View처럼 시스템 스케일과 윈도우 스케일을 따릅니다.
 `GetPreviewLocalPosition()`이나 actor의 `SIZE`는 유효 스케일이 이미 적용된 값이므로
@@ -607,7 +607,7 @@ detector.SetDragPreviewContainer(dragOverlay);
 ```
 
 `previewLocalPosition`은 설정한 container 좌표로 이미 변환된 pointer 위치이고,
-`previewRequestedX`/`previewRequestedY`는 같은 위치를 preview의 requested 단위로 나타낸 값입니다.
+`previewRequestedX`/`previewRequestedY`는 같은 위치를 preview의 logical pixels로 나타낸 값입니다.
 `sourceAnchor`는 source 안에서 grab한 지점을 정규화한 값입니다. 이 값들을 함께 쓰면
 source와 overlay의 scale/rotation이 달라도 preview의 grab point가 pointer에 붙어
 있습니다.
@@ -615,8 +615,8 @@ source와 overlay의 scale/rotation이 달라도 preview의 grab point가 pointe
 overlay는 일반 View로 유지합니다. preview는 다른 자식처럼 overlay의 유효 스케일을
 상속하므로, overlay에 `Extension::View::SetUiScalePolicy()`로 `Extension::UiScalePolicy::DISABLED`를 지정하면 scale을 상속하는 preview는
 시스템 스케일을 따르지 않지만 source는 계속 따릅니다. overlay 크기를 지정한다면
-`MATCH_PARENT`를 사용합니다. requested 크기에는 유효 스케일이 곱해지므로 window의 pixel
-크기를 그대로 지정하면 유효 스케일이 1.0보다 클 때 overlay가 window보다 커집니다.
+`MATCH_PARENT`를 사용합니다. requested 크기에는 유효 스케일이 곱해지므로 physical pixels로 나타낸
+window 크기를 그대로 지정하면 유효 스케일이 1.0보다 클 때 overlay가 window보다 커집니다.
 
 ### 5.3 단순한 방법
 
@@ -629,10 +629,10 @@ detector.SetDragPreview(reusablePreview);
 updater나 `DragPreviewPositionSignal`이 없으면 detector가
 `previewRequestedX`/`previewRequestedY`로 anchor-aware 기본 위치를 적용하고 session 종료 시
 reusable View의 원래 layout 속성을 복구합니다. detector는 preview의 `UiScalePolicy`를
-바꾸지 않으므로, reusable preview를 나머지 UI와 같은 단위로 만들면 preview와 자식은
+바꾸지 않으므로, reusable preview를 나머지 UI처럼 logical pixels로 만들면 preview와 자식은
 추가된 container의 scale로 배치됩니다. 이전 릴리스는 배치하는 동안 preview에
 `Extension::UiScalePolicy::DISABLED`를 설정했습니다. 이 방식으로 배치되면서 그 동작을 전제로 한
-preview(pixel 크기로 만들었거나 `Extension::UiScalePolicy::DISABLED` 서브트리 안의 source를
+preview(physical pixels로 크기를 지정했거나 `Extension::UiScalePolicy::DISABLED` 서브트리 안의 source를
 복사한 preview로, reusable preview와 updater 없는 factory preview 모두 해당)는
 preview에 `Extension::View::SetUiScalePolicy()`로 직접 `Extension::UiScalePolicy::DISABLED`를 지정하면 이전 배치를 유지하며, 윈도우
 스케일이 없으면 결과가 이전과 같습니다.
@@ -961,7 +961,7 @@ preview 생성과 `DroppedSignal`에서의 application state 갱신도 함께 �
 | `GetDragSessionOrigin` | Gesture/explicit session 구분 |
 | `GetDragSource`, `GetDragTarget`, `GetDragPayload` | Session data 조회 |
 | `DragAndDropEvent` | 안정적인 source, target, 좌표, payload, proposal, 결과 |
-| `DragAndDropEvent`의 `GetPreviewRequestedX/Y/Width/Height` | `SetRequestedX/Y/Width/Height`에 넣을 preview 위치와 source 크기(requested 단위) |
+| `DragAndDropEvent`의 `GetPreviewRequestedX/Y/Width/Height` | `SetRequestedX/Y/Width/Height`에 넣을 preview 위치와 source 크기(logical pixels) |
 | `Started`, `Entered`, `Moved`, `Exited`, `Dropped`, `Cancelled`, `Ended` | Event 기반 lifecycle signal |
 | `TargetFeedbackChangedSignal` | Accepted/rejected/none feedback |
 
