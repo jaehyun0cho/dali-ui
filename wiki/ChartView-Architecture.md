@@ -373,15 +373,15 @@ ComputeLayout(totalSize, model, scale)
 
 `LayoutResult` is cached in `ChartViewImpl::mLastLayout` and reused by all three renderers and the `ChartHitTester`.
 
-Key constants (natural units; the canvas view box maps them to rendered pixels):
+Key constants (logical pixels; the canvas view box maps them to physical pixels):
 
 | Constant | Value | Purpose |
 |----------|-------|---------|
-| `PADDING` | 10 units | Outer chart padding |
-| `TICK_LENGTH` | 5 units | Tick mark length |
-| `TICK_LABEL_GAP` | 4 units | Gap between tick and label |
-| `LEGEND_SWATCH` | 12 units | Legend color swatch size |
-| `LEGEND_GAP` | 6 units | Gap between swatch and label text |
+| `PADDING` | 10 logical pixels | Outer chart padding |
+| `TICK_LENGTH` | 5 logical pixels | Tick mark length |
+| `TICK_LABEL_GAP` | 4 logical pixels | Gap between tick and label |
+| `LEGEND_SWATCH` | 12 logical pixels | Legend color swatch size |
+| `LEGEND_GAP` | 6 logical pixels | Gap between swatch and label text |
 
 ---
 
@@ -426,7 +426,7 @@ class ChartModel
 
 ## 8. ScaleEngine
 
-`ScaleEngine` maps between **data coordinates** and **canvas coordinates** (the chart's natural units). It is updated by `ChartViewImpl::UpdateScale()` after every `ComputeAutoRange()` call (or after zoom/pan changes the viewport).
+`ScaleEngine` maps between **data coordinates** and **canvas coordinates** (the chart's logical pixels). It is updated by `ChartViewImpl::UpdateScale()` after every `ComputeAutoRange()` call (or after zoom/pan changes the viewport).
 
 ```cpp
 class ScaleEngine
@@ -457,7 +457,7 @@ When zoom/pan is active (`mViewportActive == true`), `UpdateScale()` uses the vi
 
 ## 9. HitTester
 
-`ChartHitTester` finds data points closest to a touch position in canvas coordinates. The three `CanvasView` layers cover `Self()` with the chart's natural size as view box, so `ChartViewImpl` divides actor-local touch positions by the effective scale before hit testing, and divides the hit threshold, a screen distance, the same way.
+`ChartHitTester` finds data points closest to a touch position in canvas coordinates. The three `CanvasView` layers cover `Self()` with the chart's size in logical pixels as view box, so `ChartViewImpl` divides actor-local touch positions, which are physical pixels, by the effective scale before hit testing, and divides the hit threshold, which is in fixed physical pixels, the same way.
 
 ```cpp
 class ChartHitTester

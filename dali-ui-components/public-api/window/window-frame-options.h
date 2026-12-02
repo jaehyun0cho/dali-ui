@@ -91,7 +91,7 @@ public:
    * @brief Sets normal frame size used for the first restore after an initial
    *        full-size launch.
    * @SINCE_3_0.0
-   * @param[in] size Restore frame size, in window surface pixels
+   * @param[in] size @PHYSICAL_PIXELS Restore frame size
    */
   void SetInitialRestoreFrameSize(const Dali::Vector2& size);
 
@@ -106,7 +106,7 @@ public:
    *
    * The output is not modified when no size is configured.
    * @SINCE_3_0.0
-   * @param[out] size Configured restore size
+   * @param[out] size @PHYSICAL_PIXELS Configured restore size
    * @return true when configured
    */
   bool GetInitialRestoreFrameSize(Dali::Vector2& size) const;

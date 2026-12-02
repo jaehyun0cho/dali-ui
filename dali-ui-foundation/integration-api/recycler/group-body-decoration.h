@@ -59,11 +59,13 @@ public:
   ~GroupBodyDecoration() override;
 
   void SetBodyColor(UiColor color);
-  // Sets the horizontal margins reserved around body items, in natural units.
-  // This value is returned from GetItemOffsets(); RecyclerView multiplies it by its effective scale.
+  // Sets the horizontal margins reserved around body items.
+  // This value is returned from GetItemOffsets().
   // Do NOT combine with GroupLinearItemsLayouter::SetBodyHorizontalMargin() on the
   // same RecyclerView — the two margins would be additive.
+  /// @brief @LOGICAL_PIXELS Sets the body horizontal margin.
   void SetBodyHorizontalMargin(float left, float right);
+  /// @brief @LOGICAL_PIXELS Sets the body corner radius.
   void SetBodyCornerRadius(float radius);
 
   /**
@@ -74,7 +76,7 @@ public:
    * Top and bottom are always zero. Non-body items receive zero offsets.
    *
    * @param[in] holder The item whose row type determines whether margins apply.
-   * @return Insets reserved around the item, in natural units.
+   * @return @LOGICAL_PIXELS Insets reserved around the item.
    */
   Insets GetItemOffsets(const ItemViewHolder& holder) const override;
 

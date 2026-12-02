@@ -35,7 +35,7 @@ namespace Ui
 enum class CornerRadiusPolicy
 {
   RELATIVE = 0, ///< Relative to the view size (percentage [0.0, 0.5] of the shorter side) @SINCE_3_0.0
-  ABSOLUTE = 1, ///< Absolute value in world units (default) @SINCE_3_0.0
+  ABSOLUTE = 1, ///< Absolute length in logical pixels (default) @SINCE_3_0.0
 };
 
 /**

@@ -229,14 +229,14 @@ public: // Layout
   /**
    * @brief Sets the spacing between the header, body and footer sections.
    * @SINCE_3_0.0
-   * @param[in] spacing The spacing in pixels
+   * @param[in] spacing @LOGICAL_PIXELS The spacing
    */
   void SetSpacing(float spacing);
 
   /**
    * @brief Gets the spacing between sections.
    * @SINCE_3_0.0
-   * @return The spacing in pixels
+   * @return @LOGICAL_PIXELS The spacing
    */
   float GetSpacing() const;
 

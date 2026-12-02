@@ -294,7 +294,7 @@ public: // Size & Fitting Control
    * decoded texture size when applicable. It may differ from the laid-out View size.
    *
    * @SINCE_3_0.0
-   * @return The natural size of the image content
+   * @return @LOGICAL_PIXELS The natural size of the image content
    */
   Vector3 GetNaturalSize() const;
 
@@ -336,7 +336,7 @@ public: // Size & Fitting Control
    * @brief Sets the desired rasterization width as a hint for the image loader.
    *
    * @SINCE_3_0.0
-   * @param[in] width The desired width in pixels (0 to use natural size)
+   * @param[in] width The desired width in image pixels: the image is decoded at this size (0 to use natural size)
    */
   void SetDesiredWidth(int width);
 
@@ -344,7 +344,7 @@ public: // Size & Fitting Control
    * @brief Gets the desired rasterization width hint.
    *
    * @SINCE_3_0.0
-   * @return The desired width in pixels, or 0 if not set
+   * @return The desired width in image pixels, or 0 if not set
    */
   int GetDesiredWidth() const;
 
@@ -352,7 +352,7 @@ public: // Size & Fitting Control
    * @brief Sets the desired rasterization height as a hint for the image loader.
    *
    * @SINCE_3_0.0
-   * @param[in] height The desired height in pixels (0 to use natural size)
+   * @param[in] height The desired height in image pixels: the image is decoded at this size (0 to use natural size)
    */
   void SetDesiredHeight(int height);
 
@@ -360,7 +360,7 @@ public: // Size & Fitting Control
    * @brief Gets the desired rasterization height hint.
    *
    * @SINCE_3_0.0
-   * @return The desired height in pixels, or 0 if not set
+   * @return The desired height in image pixels, or 0 if not set
    */
   int GetDesiredHeight() const;
 
@@ -375,7 +375,7 @@ public: // Size & Fitting Control
    *
    * @SINCE_3_0.0
    * @note Do NOT use together with aspect-ratio layout on the same ImageView.
-   *       ImageLoadWithViewSize causes GetNaturalSize to return the current view size, in natural units,
+   *       ImageLoadWithViewSize causes GetNaturalSize to return the current view size, in logical pixels,
    *       instead of the true image dimensions, making aspect-ratio adjustment ineffective.
    *
    * @param[in] enabled True to enable loading image with view size
@@ -574,8 +574,9 @@ public: // N-Patch Border
    * @brief Sets which part of the image is a fixed frame that does not stretch.
    *
    * Each value is a distance measured inward from its own edge of the source image, in
-   * source pixels. What lies outside them keeps its size, drawn at the effective scale of the
-   * View like the image's natural size, while the region they enclose is stretched to fill the
+   * image pixels. What lies outside them keeps its size, drawn one logical pixel per image pixel
+   * like the image's natural size (smaller only when the visual cannot hold it), while the
+   * region they enclose is stretched to fill the
    * view. Giving an ordinary image a non-zero border makes it behave as an n-patch image.
    *
    * @SINCE_3_0.0

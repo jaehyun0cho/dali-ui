@@ -99,7 +99,9 @@ public:
   void SetInnerAdapter(ItemAdapter inner);
 
   // Height of injected GAP rows between groups. Default: 16.
-  void  SetGapHeight(float height);
+  /// @brief @LOGICAL_PIXELS Sets the gap height.
+  void SetGapHeight(float height);
+  /// @brief @LOGICAL_PIXELS Returns the gap height.
   float GetGapHeight() const;
 
   // Header view signals — connect these to supply header views.

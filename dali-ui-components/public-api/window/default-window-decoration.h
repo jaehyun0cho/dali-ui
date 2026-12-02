@@ -77,28 +77,28 @@ public:
   /**
    * @brief Sets the height of the bottom bar.
    * @SINCE_3_0.0
-   * @param[in] height Bar height, defaults to 50
+   * @param[in] height @LOGICAL_PIXELS Bar height, defaults to 50
    */
   void SetBarHeight(float height);
 
   /**
    * @brief Returns the height of the bottom bar.
    * @SINCE_3_0.0
-   * @return Bar height
+   * @return @LOGICAL_PIXELS Bar height
    */
   float GetBarHeight() const;
 
   /**
    * @brief Sets the width of the left and right frame edges.
    * @SINCE_3_0.0
-   * @param[in] thickness Edge thickness, defaults to 5
+   * @param[in] thickness @LOGICAL_PIXELS Edge thickness, defaults to 5
    */
   void SetEdgeThickness(float thickness);
 
   /**
    * @brief Returns the width of the left and right frame edges.
    * @SINCE_3_0.0
-   * @return Edge thickness
+   * @return @LOGICAL_PIXELS Edge thickness
    */
   float GetEdgeThickness() const;
 
@@ -115,28 +115,28 @@ public:
    * uninitialized. A height below the edge thickness is raised to it, since the
    * frame still needs its border.
    * @SINCE_3_0.0
-   * @param[in] height Top area height, defaults to 0
+   * @param[in] height @LOGICAL_PIXELS Top area height, defaults to 0
    */
   void SetTopAreaHeight(float height);
 
   /**
    * @brief Returns the configured top area height.
    * @SINCE_3_0.0
-   * @return Top area height, or 0 when the top is a thin edge
+   * @return @LOGICAL_PIXELS Top area height, or 0 when the top is a thin edge
    */
   float GetTopAreaHeight() const;
 
   /**
    * @brief Sets the frame corner radius used while the window is not maximized.
    * @SINCE_3_0.0
-   * @param[in] radius Corner radius, defaults to 12
+   * @param[in] radius @LOGICAL_PIXELS Corner radius, defaults to 12
    */
   void SetCornerRadius(float radius);
 
   /**
    * @brief Returns the frame corner radius.
    * @SINCE_3_0.0
-   * @return Corner radius
+   * @return @LOGICAL_PIXELS Corner radius
    */
   float GetCornerRadius() const;
 
@@ -400,9 +400,9 @@ public:
    * The decoration does not apply this itself, because the window's size
    * constraints belong to the application.
    * @SINCE_3_0.0
-   * @return Smallest frame size that lays out without overlap, excluding shadow, in window
-   *         surface pixels at the frame's current effective scale. It grows with the window
-   *         scale and the UI scale, so apply it again after either changes.
+   * @return @PHYSICAL_PIXELS Smallest frame size that lays out without overlap, excluding shadow, at the
+   *         frame's current effective scale. It grows with the window scale and the UI scale,
+   *         so apply it again after either changes.
    */
   Dali::Vector2 GetMinimumFrameSize() const;
 

@@ -78,7 +78,7 @@ public:
    * @SINCE_3_0.0
    * @param[in] maskView The View used as the mask source.
    * @param[in] maskMode Defines pixel data type (alpha, luminance) used as the mask source.
-   * @param[in] maskPosition The offset of the mask source against the owner View, in pixels.
+   * @param[in] maskPosition The offset of the mask source against the owner View, in texture coordinates: 1.0 is the full size.
    * @param[in] maskScale The scale of the mask source. Vector2(1.f, 1.f) leaves it at its own size.
    *
    * @return A handle to a newly allocated Dali resource

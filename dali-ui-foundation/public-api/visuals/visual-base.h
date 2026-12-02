@@ -217,7 +217,8 @@ public: // Accessors
    * @brief Gets the X offset of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The X offset of the VisualBase
+   * @return @LOGICAL_PIXELS The X offset of the VisualBase.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   float GetOffsetX() const;
 
@@ -225,7 +226,8 @@ public: // Accessors
    * @brief Sets the X offset of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @param[in] x The X offset to set
+   * @param[in] x @LOGICAL_PIXELS The X offset to set.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   void SetOffsetX(float x);
 
@@ -233,7 +235,8 @@ public: // Accessors
    * @brief Gets the Y offset of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The Y offset of the VisualBase
+   * @return @LOGICAL_PIXELS The Y offset of the VisualBase.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   float GetOffsetY() const;
 
@@ -241,7 +244,8 @@ public: // Accessors
    * @brief Sets the Y offset of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @param[in] y The Y offset to set
+   * @param[in] y @LOGICAL_PIXELS The Y offset to set.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   void SetOffsetY(float y);
 
@@ -249,7 +253,8 @@ public: // Accessors
    * @brief Gets the width of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The width of the VisualBase
+   * @return @LOGICAL_PIXELS The width of the VisualBase.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   float GetWidth() const;
 
@@ -257,7 +262,8 @@ public: // Accessors
    * @brief Sets the width of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @param[in] width The width to set
+   * @param[in] width @LOGICAL_PIXELS The width to set.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   void SetWidth(float width);
 
@@ -265,7 +271,8 @@ public: // Accessors
    * @brief Gets the height of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The height of the VisualBase
+   * @return @LOGICAL_PIXELS The height of the VisualBase.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   float GetHeight() const;
 
@@ -273,7 +280,8 @@ public: // Accessors
    * @brief Sets the height of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @param[in] height The height to set
+   * @param[in] height @LOGICAL_PIXELS The height to set.
+   * With a set ProportionFlags flag (the default ALL) it is a fraction of the View's size.
    */
   void SetHeight(float height);
 
@@ -289,8 +297,8 @@ public: // Accessors
    * @brief Sets the transform proportion flags of the VisualBase.
    *
    * A flag selects one of the offset and size values. A value whose flag is set is a fraction of
-   * the attached View's size, where 1.0f is the full size; a value whose flag is left unset is an
-   * absolute length in pixels.
+   * the attached View's size, where 1.0f is the full size; a value whose flag is left unset is a
+   * length in logical pixels.
    *
    * @SINCE_3_0.0
    * @note ExtraWidth and ExtraHeight are always absolute and are unaffected by these flags.
@@ -303,7 +311,9 @@ public: // Accessors
    * @brief Gets the extra width of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The extra width of the VisualBase
+   * @return @LOGICAL_PIXELS The extra width of the VisualBase.
+   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
+   * size is added in physical pixels.
    */
   float GetExtraWidth() const;
 
@@ -312,7 +322,9 @@ public: // Accessors
    * This width is added to the final width absolutely, independent of the transform proportion flags.
    *
    * @SINCE_3_0.0
-   * @param[in] extraWidth The extra width to set
+   * @param[in] extraWidth @LOGICAL_PIXELS The extra width to set.
+   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
+   * size is added in physical pixels.
    */
   void SetExtraWidth(float extraWidth);
 
@@ -320,7 +332,9 @@ public: // Accessors
    * @brief Gets the extra height of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The extra height of the VisualBase
+   * @return @LOGICAL_PIXELS The extra height of the VisualBase.
+   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
+   * size is added in physical pixels.
    */
   float GetExtraHeight() const;
 
@@ -329,7 +343,9 @@ public: // Accessors
    * This height is added to the final height absolutely, independent of the transform proportion flags.
    *
    * @SINCE_3_0.0
-   * @param[in] extraHeight The extra height to set
+   * @param[in] extraHeight @LOGICAL_PIXELS The extra height to set.
+   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
+   * size is added in physical pixels.
    */
   void SetExtraHeight(float extraHeight);
 
@@ -380,7 +396,8 @@ public: // Accessors
    * @brief Gets the corner radius of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The corner radius as Vector4 (topLeft, topRight, bottomRight, bottomLeft)
+   * @return @LOGICAL_PIXELS The corner radius as Vector4 (topLeft, topRight, bottomRight, bottomLeft).
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the visual's size.
    */
   Vector4 GetCornerRadius() const;
 
@@ -391,7 +408,8 @@ public: // Accessors
    * LottieAnimationVisual. It has no effect on other visuals, including an ImageVisual that is
    * showing an n-patch image.
    *
-   * @param[in] radius The corner radius to apply to all corners
+   * @param[in] radius @LOGICAL_PIXELS The corner radius to apply to all corners.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the visual's size.
    */
   void SetCornerRadius(float radius);
 
@@ -402,10 +420,11 @@ public: // Accessors
    * LottieAnimationVisual. It has no effect on other visuals, including an ImageVisual that is
    * showing an n-patch image.
    *
-   * @param[in] topLeft     The radius for the top-left corner
-   * @param[in] topRight    The radius for the top-right corner
-   * @param[in] bottomRight The radius for the bottom-right corner
-   * @param[in] bottomLeft  The radius for the bottom-left corner
+   * @param[in] topLeft     @LOGICAL_PIXELS The radius for the top-left corner
+   * @param[in] topRight    @LOGICAL_PIXELS The radius for the top-right corner
+   * @param[in] bottomRight @LOGICAL_PIXELS The radius for the bottom-right corner
+   * @param[in] bottomLeft  @LOGICAL_PIXELS The radius for the bottom-left corner.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the visual's size.
    */
   void SetCornerRadius(float topLeft, float topRight, float bottomRight, float bottomLeft);
 
@@ -416,7 +435,8 @@ public: // Accessors
    * LottieAnimationVisual. It has no effect on other visuals, including an ImageVisual that is
    * showing an n-patch image.
    *
-   * @param[in] radius Corner radii as Vector4 (x=topLeft, y=topRight, z=bottomRight, w=bottomLeft)
+   * @param[in] radius @LOGICAL_PIXELS Corner radii as Vector4 (x=topLeft, y=topRight, z=bottomRight, w=bottomLeft).
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the visual's size.
    */
   void SetCornerRadius(const Vector4& radius);
 
@@ -508,7 +528,7 @@ public: // Accessors
    * @brief Gets the borderline width of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return The borderline width
+   * @return @LOGICAL_PIXELS The borderline width
    */
   float GetBorderlineWidth() const;
 
@@ -519,7 +539,7 @@ public: // Accessors
    * LottieAnimationVisual. It has no effect on other visuals, including an ImageVisual that is
    * showing an n-patch image.
    *
-   * @param[in] width The borderline width to set
+   * @param[in] width @LOGICAL_PIXELS The borderline width to set
    */
   void SetBorderlineWidth(float width);
 

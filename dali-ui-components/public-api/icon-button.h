@@ -126,7 +126,7 @@ public:
   /**
    * @brief Sets the icon's requested width.
    * @SINCE_3_0.0
-   * @param[in] width The size in logical pixels. Zero is an explicit size;
+   * @param[in] width @LOGICAL_PIXELS The size. Zero is an explicit size;
    * WRAP_CONTENT prefers the natural size (or 56 if unavailable), while MATCH_PARENT uses the parent constraint.
    * A positive size on one axis with WRAP_CONTENT on the other preserves the image's aspect ratio.
    * @pre The size must be finite and non-negative or WRAP_CONTENT/MATCH_PARENT; a violation triggers an assertion.
@@ -136,14 +136,14 @@ public:
   /**
    * @brief Returns the requested width of the icon.
    * @SINCE_3_0.0
-   * @return The requested logical-pixel value or layout sentinel, not the actual measured width.
+   * @return @LOGICAL_PIXELS The requested value or layout sentinel, not the actual measured width.
    */
   float GetIconWidth() const;
 
   /**
    * @brief Sets the icon's requested height.
    * @SINCE_3_0.0
-   * @param[in] height The size in logical pixels. Zero is an explicit size;
+   * @param[in] height @LOGICAL_PIXELS The size. Zero is an explicit size;
    * WRAP_CONTENT prefers the natural size (or 56 if unavailable), while MATCH_PARENT uses the parent constraint.
    * @pre The size must be finite and non-negative or WRAP_CONTENT/MATCH_PARENT; a violation triggers an assertion.
    */
@@ -152,7 +152,7 @@ public:
   /**
    * @brief Returns the requested height of the icon.
    * @SINCE_3_0.0
-   * @return The requested logical-pixel value or layout sentinel, not the actual measured height.
+   * @return @LOGICAL_PIXELS The requested value or layout sentinel, not the actual measured height.
    */
   float GetIconHeight() const;
 
@@ -173,7 +173,7 @@ public:
   /**
    * @brief Sets the corner radii of the icon.
    * @SINCE_3_0.0
-   * @param[in] radius The corner radii in top-left, top-right, bottom-right,
+   * @param[in] radius @LOGICAL_PIXELS The corner radii in top-left, top-right, bottom-right,
    * and bottom-left order
    * @pre Each component must be finite and non-negative; a violation triggers an assertion. Zero means no rounding.
    */
@@ -182,7 +182,7 @@ public:
   /**
    * @brief Returns the corner radii of the icon.
    * @SINCE_3_0.0
-   * @return The icon corner radii
+   * @return @LOGICAL_PIXELS The icon corner radii
    */
   Vector4 GetIconCornerRadius() const;
 

@@ -127,17 +127,17 @@ public: // Scroll bar state
   /**
    * @brief Updates the size of the scroll bar based on the given scroll area and viewport size.
    * @SINCE_3_0.0
-   * @param[in] scrollWidth The width of the scrollable area.
-   * @param[in] scrollHeight The height of the scrollable area.
-   * @param[in] viewportWidth The width of the visible area.
-   * @param[in] viewportHeight The height of the visible area.
+   * @param[in] scrollWidth @PHYSICAL_PIXELS The width of the scrollable area.
+   * @param[in] scrollHeight @PHYSICAL_PIXELS The height of the scrollable area.
+   * @param[in] viewportWidth @PHYSICAL_PIXELS The width of the visible area.
+   * @param[in] viewportHeight @PHYSICAL_PIXELS The height of the visible area.
    */
   void UpdateBarSize(float scrollWidth, float scrollHeight, float viewportWidth, float viewportHeight);
 
   /**
    * @brief Updates the scroll position of the scroll bar based on the given position.
    * @SINCE_3_0.0
-   * @param[in] position The new scroll position.
+   * @param[in] position @PHYSICAL_PIXELS The new scroll position.
    */
   void UpdateScrollPosition(const Vector2& position);
 
@@ -153,10 +153,11 @@ public: // Properties
   /**
    * @brief Gets or sets the thickness of the scroll bar.
    * @SINCE_3_0.0
-   * @return The thickness of the scroll bar.
+   * @return @LOGICAL_PIXELS The thickness of the scroll bar.
    */
   float GetBarThickness() const;
-  void  SetBarThickness(float thickness);
+  /// @brief @LOGICAL_PIXELS Sets the thickness of the scroll bar.
+  void SetBarThickness(float thickness);
 
   /**
    * @brief Gets or sets the color of the scroll bar.
@@ -169,51 +170,53 @@ public: // Properties
   /**
    * @brief Gets or sets the minimum size of the scroll bar.
    *
-   * Like the thickness and the offset it is a length in natural units, multiplied by the effective
-   * scale. A value <= 0 selects a twentieth of the scroll bar's longer side; GetBarMinSize() then
-   * returns that length in natural units.
+   * A value <= 0 selects a twentieth of the scroll bar's longer side, which GetBarMinSize() then
+   * returns.
    * @SINCE_3_0.0
-   * @return The minimum size of the scroll bar.
+   * @return @LOGICAL_PIXELS The minimum size of the scroll bar.
    */
   float GetBarMinSize() const;
-  void  SetBarMinSize(float minSize);
+  /// @brief @LOGICAL_PIXELS Sets the minimum size of the scroll bar.
+  void SetBarMinSize(float minSize);
 
   /**
    * @brief Gets or sets the current scroll position of the target view.
    * @SINCE_3_0.0
-   * @return The current scroll position.
+   * @return @PHYSICAL_PIXELS The current scroll position.
    */
   Vector2 GetScrollPosition() const;
-  void    SetScrollPosition(const Vector2& position);
+  /// @brief @PHYSICAL_PIXELS Sets the current scroll position of the target view.
+  void SetScrollPosition(const Vector2& position);
 
   /**
    * @brief Gets or sets the offset of bars from the edges.
    * This creates a small gap between the bar and the scroll bar container edges.
    * Padding can be set using View::SetPadding() which is inherited by ScrollBar.
    * @SINCE_3_0.0
-   * @return The bar offset.
+   * @return @LOGICAL_PIXELS The bar offset.
    */
   float GetBarOffset() const;
-  void  SetBarOffset(float offset);
+  /// @brief @LOGICAL_PIXELS Sets the offset of bars from the edges.
+  void SetBarOffset(float offset);
 
   /**
    * @brief Gets the corner radius of the scroll bar.
    * @SINCE_3_0.0
-   * @return The corner radius for each corner (topLeft, topRight, bottomRight, bottomLeft).
+   * @return @LOGICAL_PIXELS The corner radius for each corner (topLeft, topRight, bottomRight, bottomLeft).
    */
   Vector4 GetBarCornerRadius() const;
 
   /**
    * @brief Sets the corner radius of the scroll bar (same for all corners).
    * @SINCE_3_0.0
-   * @param[in] radius The corner radius to apply to all corners.
+   * @param[in] radius @LOGICAL_PIXELS The corner radius to apply to all corners.
    */
   void SetBarCornerRadius(float radius);
 
   /**
    * @brief Sets the corner radius of the scroll bar for each corner individually.
    * @SINCE_3_0.0
-   * @param[in] radius The corner radius (topLeft, topRight, bottomRight, bottomLeft).
+   * @param[in] radius @LOGICAL_PIXELS The corner radius (topLeft, topRight, bottomRight, bottomLeft).
    */
   void SetBarCornerRadius(const Vector4& radius);
 

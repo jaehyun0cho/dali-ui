@@ -35,8 +35,8 @@ class CanvasViewImpl;
  * @brief CanvasView is a View for displaying vector primitives via ThorVG.
  *
  * Drawables (shapes, groups, pictures) are added with AddDrawable() and rendered
- * asynchronously by default.  The viewbox defines the logical coordinate space;
- * the view pixel size is controlled by the layout system.
+ * asynchronously by default.  The viewbox defines the coordinate space;
+ * the view size is controlled by the layout system.
  *
  * @code
  * using namespace Dali::Ui;
@@ -78,14 +78,14 @@ public: // Creation & Destruction
    * @brief Creates an initialized CanvasView with a zero viewbox.
    *
    * Unless a viewbox is set with SetViewBox() or the VIEW_BOX property first, the first layout
-   * that gives the view a size sets the viewbox, once, to that size in natural units: the
+   * that gives the view a size sets the viewbox, once, to that size in logical pixels: the
    * arranged size divided by the view's effective scale (window scale x UI scale). Drawables
-   * are then given in natural units of that first size (the units of the requested size),
+   * are then given in logical pixels of that first size (the units of the requested size),
    * whatever the window scale and UI scale at that layout. The viewbox then stays fixed, also
    * when a scale changes later, and the content follows the view's size: it stretches with
    * later resizes, and a view whose size does not follow the scale keeps its drawing.
-   * Drawables given in pixels, for example computed from the window size, need a viewbox of
-   * that pixel size: pass it to New(const Vector2&) or SetViewBox().
+   * Drawables given in physical pixels, for example computed from the window size, need a viewbox of
+   * that size in physical pixels: pass it to New(const Vector2&) or SetViewBox().
    *
    * @SINCE_3_0.0
    * @return A handle to a newly allocated CanvasView
@@ -96,7 +96,7 @@ public: // Creation & Destruction
    * @brief Creates an initialized CanvasView with the given viewbox.
    *
    * @SINCE_3_0.0
-   * @param[in] viewBox The logical width and height of the canvas coordinate space
+   * @param[in] viewBox The width and height of the canvas coordinate space
    * @return A handle to a newly allocated CanvasView
    */
   static CanvasView New(const Vector2& viewBox);
@@ -266,7 +266,7 @@ public: // Drawable management
 
 public: // Rasterization control
   /**
-   * @brief Sets the logical coordinate space (viewbox) of the canvas.
+   * @brief Sets the coordinate space (viewbox) of the canvas.
    *
    * @SINCE_3_0.0
    * @param[in] viewBox The new width and height of the viewbox

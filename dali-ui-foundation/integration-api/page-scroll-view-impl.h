@@ -68,16 +68,16 @@ public: // From ViewImpl
 
 public: // Page API
   /**
-   * @brief Sets the explicit page size.
+   * @brief @LOGICAL_PIXELS Sets the explicit page size.
    *
    * Only the component on the active scroll axis is used.
    * Set to (0, 0) to derive the page size from the current viewport.
-   * The size is in natural units: GetEffectivePageSize() multiplies it by the effective scale.
+   * GetEffectivePageSize() returns it multiplied by the effective scale.
    */
   void SetPageSize(const Vector2& size);
 
   /**
-   * @brief Gets the explicitly configured page size ((0,0) means auto).
+   * @brief @LOGICAL_PIXELS Gets the explicitly configured page size ((0,0) means auto).
    */
   Vector2 GetPageSize() const;
 
@@ -145,7 +145,7 @@ public: // Page API
 
 protected:
   /**
-   * @brief Overrides ScrollViewImpl hook to snap fling/drag targets to page boundaries.
+   * @brief @PHYSICAL_PIXELS Overrides ScrollViewImpl hook to snap fling/drag targets to page boundaries.
    *
    * @note ABI note: do NOT reorder or remove after first publication.
    */
@@ -199,7 +199,7 @@ private:
    * @brief Returns the effective page size.
    *
    * Uses mPageSize times the effective scale if non-zero; falls back to the current viewport
-   * dimensions. Rendered pixels either way.
+   * dimensions. Physical pixels either way.
    */
   Vector2 GetEffectivePageSize() const;
 

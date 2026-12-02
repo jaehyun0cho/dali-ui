@@ -65,7 +65,7 @@ public:
   /// @brief Title text color.
   /// @SINCE_3_0.0
   UiColor GetTitleTextColor() const;
-  /// @brief Title font size. Must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Title font size. Must be finite and non-negative.
   /// @SINCE_3_0.0
   float GetTitleFontSize() const;
   /// @brief Title font family. An empty string preserves the default Label font.
@@ -74,7 +74,7 @@ public:
   /// @brief Message text color.
   /// @SINCE_3_0.0
   UiColor GetMessageTextColor() const;
-  /// @brief Message font size. Must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Message font size. Must be finite and non-negative.
   /// @SINCE_3_0.0
   float GetMessageFontSize() const;
   /// @brief Message font family. An empty string preserves the default Label font.
@@ -83,13 +83,13 @@ public:
   /// @brief Explicit action appearance. An empty handle uses the Alert fallback and configured TextButton geometry.
   /// @SINCE_3_0.0
   TextButtonStyle GetActionButtonStyle() const;
-  /// @brief Generated action row height: WRAP_CONTENT (default), or a finite non-negative fixed height.
+  /// @brief @LOGICAL_PIXELS Generated action row height: WRAP_CONTENT (default), or a finite non-negative fixed height.
   /// @SINCE_3_0.0
   float GetActionRowHeight() const;
-  /// @brief Padding for the internally generated action row, not a user-supplied Footer.
+  /// @brief @LOGICAL_PIXELS Padding for the internally generated action row, not a user-supplied Footer.
   /// @SINCE_3_0.0
   Insets GetActionRowPadding() const;
-  /// @brief Spacing between actions. Must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Spacing between actions. Must be finite and non-negative.
   /// @SINCE_3_0.0
   float GetActionButtonSpacing() const;
 
@@ -123,7 +123,7 @@ public:
   Builder& SetTitleTextColor(const UiColor& value) &;
   /// @copydoc SetTitleTextColor
   Builder&& SetTitleTextColor(const UiColor& value) &&;
-  /// @brief Title font size. Must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Title font size. Must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetTitleFontSize(float value) &;
   /// @copydoc SetTitleFontSize
@@ -138,7 +138,7 @@ public:
   Builder& SetMessageTextColor(const UiColor& value) &;
   /// @copydoc SetMessageTextColor
   Builder&& SetMessageTextColor(const UiColor& value) &&;
-  /// @brief Message font size. Must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Message font size. Must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetMessageFontSize(float value) &;
   /// @copydoc SetMessageFontSize
@@ -153,17 +153,17 @@ public:
   Builder& SetActionButtonStyle(TextButtonStyle value) &;
   /// @copydoc SetActionButtonStyle
   Builder&& SetActionButtonStyle(TextButtonStyle value) &&;
-  /// @brief Generated action row height: WRAP_CONTENT, or a finite non-negative fixed height. Invalid values assert.
+  /// @brief @LOGICAL_PIXELS Generated action row height: WRAP_CONTENT, or a finite non-negative fixed height. Invalid values assert.
   /// @SINCE_3_0.0
   Builder& SetActionRowHeight(float value) &;
   /// @copydoc SetActionRowHeight
   Builder&& SetActionRowHeight(float value) &&;
-  /// @brief Padding for the generated action row only. All sides must be finite and non-negative; invalid values assert.
+  /// @brief @LOGICAL_PIXELS Padding for the generated action row only. All sides must be finite and non-negative; invalid values assert.
   /// @SINCE_3_0.0
   Builder& SetActionRowPadding(const Insets& value) &;
   /// @copydoc SetActionRowPadding
   Builder&& SetActionRowPadding(const Insets& value) &&;
-  /// @brief Spacing between actions. Must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Spacing between actions. Must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetActionButtonSpacing(float value) &;
   /// @copydoc SetActionButtonSpacing

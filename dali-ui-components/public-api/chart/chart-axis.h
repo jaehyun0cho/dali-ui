@@ -251,20 +251,20 @@ public:
   bool IsShowGridLinesEnabled() const;
 
   /**
-   * @brief Sets the point size of the tick labels.
+   * @brief Sets the font size of the tick labels.
    *
    * The default is 11.0.
    *
    * @SINCE_3_0.0
-   * @param[in] size The point size of the tick labels
+   * @param[in] size @LOGICAL_PIXELS The font size of the tick labels
    */
   void SetLabelSize(float size);
 
   /**
-   * @brief Retrieves the point size of the tick labels.
+   * @brief Retrieves the font size of the tick labels.
    *
    * @SINCE_3_0.0
-   * @return The point size of the tick labels
+   * @return @LOGICAL_PIXELS The font size of the tick labels
    */
   float GetLabelSize() const;
 
@@ -306,20 +306,20 @@ public:
   Vector4 GetAxisLineColor() const;
 
   /**
-   * @brief Sets the width of the axis line, in pixels.
+   * @brief Sets the width of the axis line.
    *
    * The default is 2.0.
    *
    * @SINCE_3_0.0
-   * @param[in] width The width of the axis line, in pixels
+   * @param[in] width @LOGICAL_PIXELS The width of the axis line
    */
   void SetAxisLineWidth(float width);
 
   /**
-   * @brief Retrieves the width of the axis line, in pixels.
+   * @brief Retrieves the width of the axis line.
    *
    * @SINCE_3_0.0
-   * @return The width of the axis line, in pixels
+   * @return @LOGICAL_PIXELS The width of the axis line
    */
   float GetAxisLineWidth() const;
 
@@ -330,8 +330,8 @@ public:
    * gapLength 4.0.
    *
    * @SINCE_3_0.0
-   * @param[in] dashLength The length of each dash, in pixels
-   * @param[in] gapLength The length of each gap between dashes, in pixels
+   * @param[in] dashLength @LOGICAL_PIXELS The length of each dash
+   * @param[in] gapLength @LOGICAL_PIXELS The length of each gap between dashes
    */
   void SetGridDash(float dashLength, float gapLength);
 
@@ -339,8 +339,8 @@ public:
    * @brief Retrieves the dash pattern of this axis' grid lines.
    *
    * @SINCE_3_0.0
-   * @param[out] dashLength The length of each dash, in pixels
-   * @param[out] gapLength The length of each gap between dashes, in pixels
+   * @param[out] dashLength @LOGICAL_PIXELS The length of each dash
+   * @param[out] gapLength @LOGICAL_PIXELS The length of each gap between dashes
    */
   void GetGridDash(float& dashLength, float& gapLength) const;
 

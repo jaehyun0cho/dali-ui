@@ -69,14 +69,17 @@ public:
   void          SetItemsLayouter(ItemsLayouter layouter);
   ItemsLayouter GetItemsLayouter() const;
 
-  // Distances realised before and after the viewport, in natural units: this view multiplies them
-  // by its effective scale (default 300 each).
+  /// @brief @LOGICAL_PIXELS Sets the distances realised before and after the viewport (default 300 each).
   void SetCacheExtent(float before, float after);
+  /// @brief @LOGICAL_PIXELS Returns the distances realised before and after the viewport.
   void GetCacheExtent(float& before, float& after) const;
 
-  void  ScrollToPosition(uint32_t position, bool animation = true);
-  void  ScrollBy(float distance, bool animation = true);
-  void  SetScrollOffset(float offset);
+  void ScrollToPosition(uint32_t position, bool animation = true);
+  /// @brief @PHYSICAL_PIXELS Scrolls by the given distance.
+  void ScrollBy(float distance, bool animation = true);
+  /// @brief @PHYSICAL_PIXELS Sets the scroll offset.
+  void SetScrollOffset(float offset);
+  /// @brief @PHYSICAL_PIXELS Returns the scroll offset.
   float GetScrollOffset() const;
 
   uint32_t GetFirstVisiblePosition() const;
@@ -100,17 +103,19 @@ public:
   bool IsScrolling() const;
 
   // Key-scroll configuration — mirrors ScrollView API.
-  // The step is in natural units, multiplied by this view's effective scale.
-  void  SetKeyScrollEnabled(bool enable);
-  bool  IsKeyScrollEnabled() const;
-  void  SetKeyScrollStep(float step);
+  void SetKeyScrollEnabled(bool enable);
+  bool IsKeyScrollEnabled() const;
+  /// @brief @LOGICAL_PIXELS Sets the key scroll step.
+  void SetKeyScrollStep(float step);
+  /// @brief @LOGICAL_PIXELS Returns the key scroll step.
   float GetKeyScrollStep() const;
 
   // Focus-scroll configuration — scroll to make focused item visible.
-  // The peek is in natural units, multiplied by this view's effective scale.
-  void  SetScrollOnFocus(bool enable);
-  bool  GetScrollOnFocus() const;
-  void  SetFocusScrollPeek(float peek);
+  void SetScrollOnFocus(bool enable);
+  bool GetScrollOnFocus() const;
+  /// @brief @LOGICAL_PIXELS Sets the focus scroll peek.
+  void SetFocusScrollPeek(float peek);
+  /// @brief @LOGICAL_PIXELS Returns the focus scroll peek.
   float GetFocusScrollPeek() const;
 
   // Item decoration — add overlay/background views around items.

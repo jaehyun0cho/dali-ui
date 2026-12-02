@@ -4,8 +4,10 @@
 
 dali-ui provides a device-independent unit system to render consistent UI across displays
 with varying pixel densities (DPI).
-All units are converted to physical pixel values at runtime based on the settings defined
+All units are converted to plain `float` values at runtime based on the settings defined
 in [Configuration](https://github.sec.samsung.net/NUI/dali-ui/wiki/Configuration#configuration-options).
+The results are logical pixels: dali-ui multiplies a length by the effective scale of the View that
+owns it (see [UI Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Ui-Scale)).
 
 <br/>
 
@@ -13,7 +15,7 @@ in [Configuration](https://github.sec.samsung.net/NUI/dali-ui/wiki/Configuration
 
 | Unit | Literal | Conversion | Description |
 |---|---|---|---|
-| `px` | none (plain `float`) | — | Physical pixels. Maps directly to device resolution |
+| `px` | none (plain `float`) | — | Logical pixels (plain float). dali-ui multiplies them by the View's effective scale |
 | `spx` | `100_spx` | `value × ScalingFactor` | Reflects ScalingFactor only. Useful for values that scale with user preferences |
 | `dp` | `100_dp` | `value × (DPI / BaselineDPI)` | Density-independent pixels. Reflects screen density |
 | `sdp` | `100_sdp` | `value × (DPI / BaselineDPI) × ScalingFactor` | Reflects both screen density and ScalingFactor |
@@ -34,11 +36,11 @@ config.Apply();
 
 With the above configuration, each unit converts as follows:
 
-| Expression | Calculation | Result |
+| Expression | Calculation | Result (logical pixels) |
 |---|---|---|
-| `100_spx` | `100 × 1.5` | `150.0f px` |
-| `100_dp` | `100 × (320 / 160)` | `200.0f px` |
-| `100_sdp` | `100 × (320 / 160) × 1.5` | `300.0f px` |
+| `100_spx` | `100 × 1.5` | `150.0f` |
+| `100_dp` | `100 × (320 / 160)` | `200.0f` |
+| `100_sdp` | `100 × (320 / 160) × 1.5` | `300.0f` |
 
 <br/>
 
@@ -49,6 +51,21 @@ view.SetRequestedWidth(200_dp);
 view.SetRequestedHeight(100_spx);
 view.SetRequestedX(50_sdp);
 ```
+
+<br/>
+
+## Units and the Effective Scale
+
+A unit literal is a plain `float` computed once from `UiConfig`. The dynamic scale is applied later,
+by the layout: every length it consumes — requested size and position, margin, padding, spacing,
+`GridLength::Absolute()`, `AbsoluteLayoutParams` bounds and a `LayoutTransition`
+`LayoutBoundsLength::Pixel()` offset — is multiplied by the effective scale of the View that owns it.
+With the configuration above and an effective scale of `2.0`, `view.SetRequestedWidth(100_spx)` is
+`150` logical pixels and `300` physical pixels wide.
+
+APIs that take physical pixels do not apply the effective scale, so the same literal renders smaller
+there by that factor: the `Dali::Ui::Extension::View` geometry setters, `ViewAnimationSpec` position and
+size entries, `LayoutAnimatorContext` bounds and `ScrollView` scroll positions.
 
 <br/>
 

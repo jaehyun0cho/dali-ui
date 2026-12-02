@@ -52,10 +52,10 @@ public:
    * @brief Creates a shadow with custom values.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The blur radius in pixels
-   * @param[in] offset The shadow offset in pixels
+   * @param[in] blurRadius @LOGICAL_PIXELS The blur radius
+   * @param[in] offset @LOGICAL_PIXELS The shadow offset
    * @param[in] color The shadow color
-   * @param[in] extents Extra size to add to the shadow visual in pixels
+   * @param[in] extents @LOGICAL_PIXELS Extra size to add to the shadow visual
    * @param[in] cutoutPolicy How the View bounds area is cut out from the shadow
    */
   explicit Shadow(float blurRadius, const Vector2& offset = Vector2::ZERO, const UiColor& color = UiColor(0x000000, 0.5f), const Vector2& extents = Vector2::ZERO, CutoutPolicy cutoutPolicy = CutoutPolicy::NONE);
@@ -64,7 +64,7 @@ public:
    * @brief Creates a shadow with custom blur radius and color.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The blur radius in pixels
+   * @param[in] blurRadius @LOGICAL_PIXELS The blur radius
    * @param[in] color The shadow color
    */
   Shadow(float blurRadius, const UiColor& color);
@@ -127,7 +127,7 @@ public:
    * Negative values are clamped to zero.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The blur radius in pixels
+   * @param[in] blurRadius @LOGICAL_PIXELS The blur radius
    * @return This shadow
    */
   Shadow& SetBlurRadius(float blurRadius);
@@ -136,7 +136,7 @@ public:
    * @brief Gets the blur radius.
    *
    * @SINCE_3_0.0
-   * @return The blur radius in pixels
+   * @return @LOGICAL_PIXELS The blur radius
    */
   float GetBlurRadius() const;
 
@@ -164,7 +164,7 @@ public:
    * @brief Sets the shadow offset.
    *
    * @SINCE_3_0.0
-   * @param[in] offset The offset in pixels
+   * @param[in] offset @LOGICAL_PIXELS The offset
    * @return This shadow
    */
   Shadow& SetOffset(const Vector2& offset);
@@ -173,7 +173,7 @@ public:
    * @brief Gets the shadow offset.
    *
    * @SINCE_3_0.0
-   * @return The offset in pixels
+   * @return @LOGICAL_PIXELS The offset
    */
   const Vector2& GetOffset() const;
 
@@ -181,7 +181,7 @@ public:
    * @brief Sets the extra shadow size.
    *
    * @SINCE_3_0.0
-   * @param[in] extents Extra size in pixels
+   * @param[in] extents @LOGICAL_PIXELS Extra size
    * @return This shadow
    */
   Shadow& SetExtents(const Vector2& extents);
@@ -190,7 +190,7 @@ public:
    * @brief Gets the extra shadow size.
    *
    * @SINCE_3_0.0
-   * @return Extra size in pixels
+   * @return @LOGICAL_PIXELS Extra size
    */
   const Vector2& GetExtents() const;
 

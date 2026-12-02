@@ -34,6 +34,11 @@ namespace Ui
 namespace Integration
 {
 
+/**
+ * @brief Implementation of Ui::BarSeries.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
+ */
 class BarSeries : public ChartSeries
 {
 public:

@@ -133,20 +133,20 @@ public:
   static LineSeries DownCast(BaseHandle handle);
 
   /**
-   * @brief Sets the width of the line, in pixels.
+   * @brief Sets the width of the line.
    *
    * The default is 2.5.
    *
    * @SINCE_3_0.0
-   * @param[in] width The width of the line, in pixels
+   * @param[in] width @LOGICAL_PIXELS The width of the line
    */
   void SetLineWidth(float width);
 
   /**
-   * @brief Retrieves the width of the line, in pixels.
+   * @brief Retrieves the width of the line.
    *
    * @SINCE_3_0.0
-   * @return The width of the line, in pixels
+   * @return @LOGICAL_PIXELS The width of the line
    */
   float GetLineWidth() const;
 
@@ -208,20 +208,20 @@ public:
   bool IsMarkersVisible() const;
 
   /**
-   * @brief Sets the radius of each marker, in pixels.
+   * @brief Sets the radius of each marker.
    *
    * The default is 4.0.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The marker radius, in pixels
+   * @param[in] radius @LOGICAL_PIXELS The marker radius
    */
   void SetMarkerRadius(float radius);
 
   /**
-   * @brief Retrieves the radius of each marker, in pixels.
+   * @brief Retrieves the radius of each marker.
    *
    * @SINCE_3_0.0
-   * @return The marker radius, in pixels
+   * @return @LOGICAL_PIXELS The marker radius
    */
   float GetMarkerRadius() const;
 
@@ -282,20 +282,20 @@ public:
   Vector4 GetMarkerBorderColor() const;
 
   /**
-   * @brief Sets the border width of each marker, in pixels.
+   * @brief Sets the border width of each marker.
    *
    * The default is 0.0.
    *
    * @SINCE_3_0.0
-   * @param[in] width The marker border width, in pixels
+   * @param[in] width @LOGICAL_PIXELS The marker border width
    */
   void SetMarkerBorderWidth(float width);
 
   /**
-   * @brief Retrieves the border width of each marker, in pixels.
+   * @brief Retrieves the border width of each marker.
    *
    * @SINCE_3_0.0
-   * @return The marker border width, in pixels
+   * @return @LOGICAL_PIXELS The marker border width
    */
   float GetMarkerBorderWidth() const;
 
@@ -355,20 +355,20 @@ public:
   Vector4 GetDataLabelColor() const;
 
   /**
-   * @brief Sets the point size of the data label text.
+   * @brief Sets the font size of the data label text.
    *
    * The default is 8.0.
    *
    * @SINCE_3_0.0
-   * @param[in] pointSize The point size of the data label text
+   * @param[in] pointSize @LOGICAL_PIXELS The font size of the data label text
    */
   void SetDataLabelSize(float pointSize);
 
   /**
-   * @brief Retrieves the point size of the data label text.
+   * @brief Retrieves the font size of the data label text.
    *
    * @SINCE_3_0.0
-   * @return The point size of the data label text
+   * @return @LOGICAL_PIXELS The font size of the data label text
    */
   float GetDataLabelSize() const;
 
@@ -470,8 +470,8 @@ public:
   /**
    * @brief Sets the dash pattern; a zero gap produces a solid stroke.
    * @SINCE_3_0.0
-   * @param[in] dashLength Finite positive dash length in pixels
-   * @param[in] gapLength Finite non-negative gap length in pixels
+   * @param[in] dashLength @LOGICAL_PIXELS Finite positive dash length
+   * @param[in] gapLength @LOGICAL_PIXELS Finite non-negative gap length
    */
   void SetLineDash(float dashLength, float gapLength);
 
@@ -483,8 +483,8 @@ public:
    * @param[in] firstPoint The first point index
    * @param[in] lastPoint The final point index
    * @param[in] color The stroke color; theme identifiers are retained
-   * @param[in] dashLength The dash length in pixels
-   * @param[in] gapLength The gap length, or zero for solid
+   * @param[in] dashLength @LOGICAL_PIXELS The dash length
+   * @param[in] gapLength @LOGICAL_PIXELS The gap length, or zero for solid
    */
   void SetSegmentStyle(uint32_t firstPoint, uint32_t lastPoint, const UiColor& color, float dashLength = 5.0f, float gapLength = 0.0f);
 

@@ -138,7 +138,7 @@ public:
    * View's measured size, layout bounds, hit area, or recoil target.
    *
    * @SINCE_3_0.0
-   * @return The overlay padding
+   * @return @LOGICAL_PIXELS The overlay padding
    */
   Insets GetOverlayPadding() const;
 
@@ -150,7 +150,8 @@ public:
    * the target View corner radius is used at runtime.
    *
    * @SINCE_3_0.0
-   * @return The configured corner radius
+   * @return @LOGICAL_PIXELS The configured corner radius.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    */
   Vector4 GetCornerRadius() const;
 
@@ -250,7 +251,7 @@ public:
    * side. Start and end follow the target View's effective layout direction.
    *
    * @SINCE_3_0.0
-   * @param[in] padding The overlay padding
+   * @param[in] padding @LOGICAL_PIXELS The overlay padding
    * @return Reference to this builder
    */
   Builder& SetOverlayPadding(const Insets& padding) &;
@@ -259,7 +260,7 @@ public:
    * @brief Sets the overlay padding on a temporary builder.
    *
    * @SINCE_3_0.0
-   * @param[in] padding The overlay padding
+   * @param[in] padding @LOGICAL_PIXELS The overlay padding
    * @return Rvalue reference to this builder
    */
   Builder&& SetOverlayPadding(const Insets& padding) &&;
@@ -268,7 +269,8 @@ public:
    * @brief Sets a uniform explicit corner radius.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The radius for all corners
+   * @param[in] radius @LOGICAL_PIXELS The radius for all corners.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    * @return Reference to this builder
    */
   Builder& SetCornerRadius(float radius) &;
@@ -277,7 +279,8 @@ public:
    * @brief Sets a uniform explicit corner radius on a temporary builder.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The radius for all corners
+   * @param[in] radius @LOGICAL_PIXELS The radius for all corners.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    * @return Rvalue reference to this builder
    */
   Builder&& SetCornerRadius(float radius) &&;
@@ -286,10 +289,11 @@ public:
    * @brief Sets explicit corner radii.
    *
    * @SINCE_3_0.0
-   * @param[in] topLeft The top-left radius
-   * @param[in] topRight The top-right radius
-   * @param[in] bottomRight The bottom-right radius
-   * @param[in] bottomLeft The bottom-left radius
+   * @param[in] topLeft @LOGICAL_PIXELS The top-left radius
+   * @param[in] topRight @LOGICAL_PIXELS The top-right radius
+   * @param[in] bottomRight @LOGICAL_PIXELS The bottom-right radius
+   * @param[in] bottomLeft @LOGICAL_PIXELS The bottom-left radius.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    * @return Reference to this builder
    */
   Builder& SetCornerRadius(float topLeft, float topRight, float bottomRight, float bottomLeft) &;
@@ -298,10 +302,11 @@ public:
    * @brief Sets explicit corner radii on a temporary builder.
    *
    * @SINCE_3_0.0
-   * @param[in] topLeft The top-left radius
-   * @param[in] topRight The top-right radius
-   * @param[in] bottomRight The bottom-right radius
-   * @param[in] bottomLeft The bottom-left radius
+   * @param[in] topLeft @LOGICAL_PIXELS The top-left radius
+   * @param[in] topRight @LOGICAL_PIXELS The top-right radius
+   * @param[in] bottomRight @LOGICAL_PIXELS The bottom-right radius
+   * @param[in] bottomLeft @LOGICAL_PIXELS The bottom-left radius.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    * @return Rvalue reference to this builder
    */
   Builder&& SetCornerRadius(float topLeft, float topRight, float bottomRight, float bottomLeft) &&;
@@ -310,7 +315,8 @@ public:
    * @brief Sets explicit corner radii.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The corner radii
+   * @param[in] radius @LOGICAL_PIXELS The corner radii.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    * @return Reference to this builder
    */
   Builder& SetCornerRadius(const Vector4& radius) &;
@@ -319,7 +325,8 @@ public:
    * @brief Sets explicit corner radii on a temporary builder.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The corner radii
+   * @param[in] radius @LOGICAL_PIXELS The corner radii.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    * @return Rvalue reference to this builder
    */
   Builder&& SetCornerRadius(const Vector4& radius) &&;

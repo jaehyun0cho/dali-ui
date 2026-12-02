@@ -66,7 +66,7 @@ public:
   /// @brief Built-in scrim color. Not applied to a custom scrim.
   /// @SINCE_3_0.0
   UiColor GetScrimColor() const;
-  /// @brief Built-in scrim blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied.
+  /// @brief @PHYSICAL_PIXELS_FIXED Built-in scrim blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied.
   /// @SINCE_3_0.0
   float GetScrimBlurRadius() const;
 
@@ -95,7 +95,7 @@ public:
   Builder& SetScrimColor(const UiColor& value) &;
   /// @copydoc SetScrimColor
   Builder&& SetScrimColor(const UiColor& value) &&;
-  /// @brief Built-in scrim blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied. Invalid values trigger an assertion.
+  /// @brief @PHYSICAL_PIXELS_FIXED Built-in scrim blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetScrimBlurRadius(float value) &;
   /// @copydoc SetScrimBlurRadius

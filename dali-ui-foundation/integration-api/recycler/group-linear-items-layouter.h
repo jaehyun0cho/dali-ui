@@ -69,10 +69,12 @@ public:
   // row-type information needed by GetItemBounds.
   void SetGroupAdapter(GroupAdapter adapter);
 
-  // Horizontal inset applied to BODY_* items, in natural units: the layouter multiplies it by the
-  // RecyclerView's effective scale. Decorations should match these margins.
-  void  SetBodyHorizontalMargin(float left, float right);
+  // Horizontal inset applied to BODY_* items. Decorations should match these margins.
+  /// @brief @LOGICAL_PIXELS Sets the body horizontal margin.
+  void SetBodyHorizontalMargin(float left, float right);
+  /// @brief @LOGICAL_PIXELS Returns the left body margin.
   float GetBodyMarginLeft() const;
+  /// @brief @LOGICAL_PIXELS Returns the right body margin.
   float GetBodyMarginRight() const;
 
 public: // Not intended for application developers

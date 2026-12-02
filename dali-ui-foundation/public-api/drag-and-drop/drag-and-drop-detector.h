@@ -421,7 +421,7 @@ public:
    * DALi recognizers can still apply their platform gesture conditions.
    *
    * @SINCE_3_0.0
-   * @param[in] threshold Non-negative distance in screen pixels.
+   * @param[in] threshold @PHYSICAL_PIXELS_FIXED Non-negative distance.
    * @pre No drag activation may be pending and no drag may be active or finishing.
    */
   void SetDragStartThreshold(float threshold);
@@ -430,7 +430,7 @@ public:
    * @brief Returns the additional movement required to activate a drag.
    *
    * @SINCE_3_0.0
-   * @return The non-negative threshold in screen pixels.
+   * @return @PHYSICAL_PIXELS_FIXED The non-negative threshold.
    */
   float GetDragStartThreshold() const;
 
@@ -663,7 +663,7 @@ public:
    * The application remains responsible for positioning a custom preview
    * through DragPreviewUpdater or DragPreviewPositionSignal. Their event exposes
    * the pointer in the selected container as previewLocalPosition, the same
-   * point in the preview's requested units as previewRequestedX and
+   * point in the preview's logical pixels as previewRequestedX and
    * previewRequestedY, and the normalized source grab point as sourceAnchor. The
    * default updater applies those values automatically.
    *
@@ -745,8 +745,8 @@ public:
    * event.GetPreviewLocalPosition() is the pointer in the coordinate space of the
    * configured drag preview container, or the source View's parent when no
    * container is configured, and event.GetPreviewRequestedX() and
-   * event.GetPreviewRequestedY() are the same point in the preview's requested
-   * units. event.GetSourceAnchor() is the normalized source grab point. A
+   * event.GetPreviewRequestedY() are the same point in the preview's logical
+   * pixels. event.GetSourceAnchor() is the normalized source grab point. A
    * layout-safe implementation uses STANDALONE layout, sets PARENT_ORIGIN to
    * TOP_LEFT and PIVOT to sourceAnchor, enables POSITION_USES_PIVOT, then sets the
    * requested X/Y position to previewRequestedX and previewRequestedY. It needs no
@@ -779,7 +779,7 @@ public:
    *
    * This is the dropped position when an object is dropped.
    * @SINCE_3_0.0
-   * @return The current screen position.
+   * @return @PHYSICAL_PIXELS The current screen position.
    */
   const Vector2& GetCurrentScreenPosition() const;
 

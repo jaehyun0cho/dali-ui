@@ -91,7 +91,7 @@ enum
   SPREAD_METHOD,
 
   /**
-   * @brief The start position of a linear gradient.
+   * @brief @LOGICAL_PIXELS The start position of a linear gradient.
    * @details Name "startPosition", type Property::VECTOR2.
    * Gradient is drawn in a rectangular area, depend on Units type.
    * For Units::OBJECT_BOUNDING_BOX case, TopLeft is (-0.5, -0.5) and BottomRight is (0.5, 0.5).
@@ -105,7 +105,7 @@ enum
   START_POSITION,
 
   /**
-   * @brief The end position of a linear gradient.
+   * @brief @LOGICAL_PIXELS The end position of a linear gradient.
    * @details Name "endPosition", type Property::VECTOR2.
    * Gradient is drawn in a rectangular area, depend on Units type.
    * For Units::OBJECT_BOUNDING_BOX case, TopLeft is (-0.5, -0.5) and BottomRight is (0.5, 0.5).
@@ -119,7 +119,8 @@ enum
   END_POSITION,
 
   /**
-   * @brief The center point of a radial gradient.
+   * @brief @LOGICAL_PIXELS The center point of a radial gradient.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    * @details Name "center", type Property::VECTOR2.
    * @note Mandatory for Radial and Conic.
    * @note Recommand to use GradientVisual::SetGradient() with a Gradient::Radial or Gradient::Conic value.
@@ -128,7 +129,8 @@ enum
   CENTER,
 
   /**
-   * @brief The size of the radius of a radial gradient.
+   * @brief @LOGICAL_PIXELS The size of the radius of a radial gradient.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    * @details Name "radius", type Property::FLOAT.
    * @note Mandatory for Radial.
    * @note Recommand to use GradientVisual::SetGradient() with a Gradient::Radial value.

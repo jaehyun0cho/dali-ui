@@ -124,14 +124,14 @@ public:
   /**
    * @brief Returns the requested width of the icon.
    * @SINCE_3_0.0
-   * @return The requested logical-pixel value or layout sentinel; WRAP_CONTENT when omitted.
+   * @return @LOGICAL_PIXELS The requested value or layout sentinel; WRAP_CONTENT when omitted.
    */
   float GetIconWidth() const;
 
   /**
    * @brief Returns the requested height of the icon.
    * @SINCE_3_0.0
-   * @return The requested logical-pixel value or layout sentinel; WRAP_CONTENT when omitted.
+   * @return @LOGICAL_PIXELS The requested value or layout sentinel; WRAP_CONTENT when omitted.
    */
   float GetIconHeight() const;
 
@@ -145,7 +145,7 @@ public:
   /**
    * @brief Returns the padding around the icon.
    * @SINCE_3_0.0
-   * @return The icon padding
+   * @return @LOGICAL_PIXELS The icon padding
    */
   Insets GetPadding() const;
 
@@ -219,7 +219,7 @@ public:
   /**
    * @brief Sets the requested width of the icon.
    * @SINCE_3_0.0
-   * @param[in] width The requested width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The requested width
    * @return A reference to this builder
    */
   Builder& SetIconWidth(float width) &;
@@ -227,7 +227,7 @@ public:
   /**
    * @brief Sets the requested width of the icon.
    * @SINCE_3_0.0
-   * @param[in] width The requested width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The requested width
    * @return This builder
    */
   Builder&& SetIconWidth(float width) &&;
@@ -235,7 +235,7 @@ public:
   /**
    * @brief Sets the requested height of the icon.
    * @SINCE_3_0.0
-   * @param[in] height The requested height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The requested height
    * @return A reference to this builder
    */
   Builder& SetIconHeight(float height) &;
@@ -243,7 +243,7 @@ public:
   /**
    * @brief Sets the requested height of the icon.
    * @SINCE_3_0.0
-   * @param[in] height The requested height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The requested height
    * @return This builder
    */
   Builder&& SetIconHeight(float height) &&;
@@ -267,7 +267,7 @@ public:
   /**
    * @brief Sets the padding around the icon.
    * @SINCE_3_0.0
-   * @param[in] padding The padding to apply
+   * @param[in] padding @LOGICAL_PIXELS The padding to apply
    * @return A reference to this builder
    */
   Builder& SetPadding(const Insets& padding) &;
@@ -275,7 +275,7 @@ public:
   /**
    * @brief Sets the padding around the icon.
    * @SINCE_3_0.0
-   * @param[in] padding The padding to apply
+   * @param[in] padding @LOGICAL_PIXELS The padding to apply
    * @return This builder
    */
   Builder&& SetPadding(const Insets& padding) &&;

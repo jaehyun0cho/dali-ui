@@ -31,6 +31,11 @@ namespace Ui
 namespace Integration
 {
 
+/**
+ * @brief Maps chart data coordinates to canvas positions inside the plot area.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
+ */
 class ScaleEngine
 {
 public:

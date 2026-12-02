@@ -64,22 +64,22 @@ public:
   /// @SINCE_3_0.0
   Builder Configure() const;
 
-  /// @brief Default requested width: non-negative or WRAP_CONTENT/MATCH_PARENT.
+  /// @brief @LOGICAL_PIXELS Default requested width: non-negative or WRAP_CONTENT/MATCH_PARENT.
   /// @SINCE_3_0.0
   float GetRequestedWidth() const;
-  /// @brief Default requested height: non-negative or WRAP_CONTENT/MATCH_PARENT.
+  /// @brief @LOGICAL_PIXELS Default requested height: non-negative or WRAP_CONTENT/MATCH_PARENT.
   /// @SINCE_3_0.0
   float GetRequestedHeight() const;
   /// @brief Background color. Preserves UiColor tokens unchanged.
   /// @SINCE_3_0.0
   UiColor GetBackgroundColor() const;
-  /// @brief Overall padding. Each component must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Overall padding. Each component must be finite and non-negative.
   /// @SINCE_3_0.0
   Insets GetPadding() const;
-  /// @brief Spacing between sections. Must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Spacing between sections. Must be finite and non-negative.
   /// @SINCE_3_0.0
   float GetSpacing() const;
-  /// @brief Corner radius. Each component must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Corner radius. Each component must be finite and non-negative.
   /// @SINCE_3_0.0
   Vector4 GetCornerRadius() const;
   /// @brief Absolute or relative interpretation of the corner radius.
@@ -88,7 +88,7 @@ public:
   /// @brief Shadow list, stored by value.
   /// @SINCE_3_0.0
   ShadowStack GetShadow() const;
-  /// @brief Borderline width. Must be finite and non-negative.
+  /// @brief @LOGICAL_PIXELS Borderline width. Must be finite and non-negative.
   /// @SINCE_3_0.0
   float GetBorderlineWidth() const;
   /// @brief Borderline offset. Must be finite; negative values are allowed.
@@ -97,7 +97,7 @@ public:
   /// @brief Borderline color.
   /// @SINCE_3_0.0
   UiColor GetBorderlineColor() const;
-  /// @brief Background blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied.
+  /// @brief @PHYSICAL_PIXELS_FIXED Background blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied.
   /// @SINCE_3_0.0
   float GetBackgroundBlurRadius() const;
 
@@ -121,12 +121,12 @@ public:
   Builder& operator=(const Builder&) = delete;
   ~Builder();
 
-  /// @brief Default requested width: non-negative or WRAP_CONTENT/MATCH_PARENT. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Default requested width: non-negative or WRAP_CONTENT/MATCH_PARENT. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetRequestedWidth(float value) &;
   /// @copydoc SetRequestedWidth
   Builder&& SetRequestedWidth(float value) &&;
-  /// @brief Default requested height: non-negative or WRAP_CONTENT/MATCH_PARENT. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Default requested height: non-negative or WRAP_CONTENT/MATCH_PARENT. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetRequestedHeight(float value) &;
   /// @copydoc SetRequestedHeight
@@ -136,17 +136,17 @@ public:
   Builder& SetBackgroundColor(const UiColor& value) &;
   /// @copydoc SetBackgroundColor
   Builder&& SetBackgroundColor(const UiColor& value) &&;
-  /// @brief Overall padding. Each component must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Overall padding. Each component must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetPadding(const Insets& value) &;
   /// @copydoc SetPadding
   Builder&& SetPadding(const Insets& value) &&;
-  /// @brief Spacing between sections. Must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Spacing between sections. Must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetSpacing(float value) &;
   /// @copydoc SetSpacing
   Builder&& SetSpacing(float value) &&;
-  /// @brief Corner radius. Each component must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Corner radius. Each component must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetCornerRadius(const Vector4& value) &;
   /// @copydoc SetCornerRadius
@@ -161,7 +161,7 @@ public:
   Builder& SetShadow(const ShadowStack& value) &;
   /// @copydoc SetShadow
   Builder&& SetShadow(const ShadowStack& value) &&;
-  /// @brief Borderline width. Must be finite and non-negative. Invalid values trigger an assertion.
+  /// @brief @LOGICAL_PIXELS Borderline width. Must be finite and non-negative. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetBorderlineWidth(float value) &;
   /// @copydoc SetBorderlineWidth
@@ -176,7 +176,7 @@ public:
   Builder& SetBorderlineColor(const UiColor& value) &;
   /// @copydoc SetBorderlineColor
   Builder&& SetBorderlineColor(const UiColor& value) &&;
-  /// @brief Background blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied. Invalid values trigger an assertion.
+  /// @brief @PHYSICAL_PIXELS_FIXED Background blur radius. Must be finite and within [0, 4096]; zero disables blur. The fractional part is discarded when applied. Invalid values trigger an assertion.
   /// @SINCE_3_0.0
   Builder& SetBackgroundBlurRadius(float value) &;
   /// @copydoc SetBackgroundBlurRadius

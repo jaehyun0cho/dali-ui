@@ -42,7 +42,7 @@ public:
    *
    * @SINCE_3_0.0
    * @param[in] orientation Stack orientation (vertical or horizontal)
-   * @param[in] spacing Spacing between children
+   * @param[in] spacing @LOGICAL_PIXELS Spacing between children
    */
   StackLayoutManager(StackOrientation orientation, float spacing);
 
@@ -54,8 +54,10 @@ public:
 
   void             SetOrientation(StackOrientation orientation);
   StackOrientation GetOrientation() const;
-  void             SetSpacing(float spacing);
-  float            GetSpacing() const;
+  /// @brief @LOGICAL_PIXELS Sets the spacing.
+  void SetSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Returns the spacing.
+  float GetSpacing() const;
 
   MeasuredSize Measure(ViewImpl* view, float widthConstraint, float heightConstraint) override;
   void         Arrange(ViewImpl* view, const LayoutRect& bounds) override;

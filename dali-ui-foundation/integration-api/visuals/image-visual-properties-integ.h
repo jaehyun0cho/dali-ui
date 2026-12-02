@@ -199,7 +199,8 @@ enum
   /**
    * @brief The border of the image.
    * @details Name "border", type Property::INSETS, Property::RECTANGLE or Property::VECTOR4.
-   *          The border of the image in the order: left, right, top, bottom, rounded to whole pixels.
+   *          The border of the image in the order: left, right, top, bottom, in image pixels of the source image, rounded
+   *          to whole image pixels.
    * @note Optional.
    * @note For N-Patch images only.
    */

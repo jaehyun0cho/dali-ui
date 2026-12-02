@@ -506,7 +506,7 @@ public: // Size & Loading Behavior
    * The returned size may differ from the laid-out View size.
    *
    * @SINCE_3_0.0
-   * @return The natural size of the Lottie animation content
+   * @return @LOGICAL_PIXELS The natural size of the Lottie animation content
    */
   Vector3 GetNaturalSize() const;
 
@@ -514,7 +514,7 @@ public: // Size & Loading Behavior
    * @brief Sets the desired rasterization width as a hint for the renderer.
    *
    * @SINCE_3_0.0
-   * @param[in] width The desired width in pixels (0 to use natural size)
+   * @param[in] width The desired width in image pixels: the image is decoded at this size (0 to use natural size)
    */
   void SetDesiredWidth(int width);
 
@@ -522,7 +522,7 @@ public: // Size & Loading Behavior
    * @brief Gets the desired rasterization width hint.
    *
    * @SINCE_3_0.0
-   * @return The desired width in pixels, or 0 if not set
+   * @return The desired width in image pixels, or 0 if not set
    */
   int GetDesiredWidth() const;
 
@@ -530,7 +530,7 @@ public: // Size & Loading Behavior
    * @brief Sets the desired rasterization height as a hint for the renderer.
    *
    * @SINCE_3_0.0
-   * @param[in] height The desired height in pixels (0 to use natural size)
+   * @param[in] height The desired height in image pixels: the image is decoded at this size (0 to use natural size)
    */
   void SetDesiredHeight(int height);
 
@@ -538,7 +538,7 @@ public: // Size & Loading Behavior
    * @brief Gets the desired rasterization height hint.
    *
    * @SINCE_3_0.0
-   * @return The desired height in pixels, or 0 if not set
+   * @return The desired height in image pixels, or 0 if not set
    */
   int GetDesiredHeight() const;
 

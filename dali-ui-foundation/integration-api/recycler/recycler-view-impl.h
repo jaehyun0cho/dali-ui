@@ -65,12 +65,17 @@ public:
   void          SetItemsLayouter(ItemsLayouter layouter);
   ItemsLayouter GetItemsLayouter() const;
 
+  /// @brief @LOGICAL_PIXELS Sets the distances realised before and after the viewport.
   void SetCacheExtent(float before, float after);
+  /// @brief @LOGICAL_PIXELS Returns the distances realised before and after the viewport.
   void GetCacheExtent(float& before, float& after) const;
 
-  void  ScrollToPosition(uint32_t position, bool animation);
-  void  ScrollBy(float distance, bool animation);
-  void  SetScrollOffset(float offset);
+  void ScrollToPosition(uint32_t position, bool animation);
+  /// @brief @PHYSICAL_PIXELS Scrolls by the given distance.
+  void ScrollBy(float distance, bool animation);
+  /// @brief @PHYSICAL_PIXELS Sets the scroll offset.
+  void SetScrollOffset(float offset);
+  /// @brief @PHYSICAL_PIXELS Returns the scroll offset.
   float GetScrollOffset() const;
 
   uint32_t GetFirstVisiblePosition() const;
@@ -98,14 +103,18 @@ public:
   RecyclerView::DragStartedSignalType&    DragStartedSignal();
   RecyclerView::DragFinishedSignalType&   DragFinishedSignal();
 
-  void  SetKeyScrollEnabled(bool enable);
-  bool  IsKeyScrollEnabled() const;
-  void  SetKeyScrollStep(float step);
+  void SetKeyScrollEnabled(bool enable);
+  bool IsKeyScrollEnabled() const;
+  /// @brief @LOGICAL_PIXELS Sets the key scroll step.
+  void SetKeyScrollStep(float step);
+  /// @brief @LOGICAL_PIXELS Returns the key scroll step.
   float GetKeyScrollStep() const;
 
-  void  SetScrollOnFocus(bool enable);
-  bool  GetScrollOnFocus() const;
-  void  SetFocusScrollPeek(float peek);
+  void SetScrollOnFocus(bool enable);
+  bool GetScrollOnFocus() const;
+  /// @brief @LOGICAL_PIXELS Sets the focus scroll peek.
+  void SetFocusScrollPeek(float peek);
+  /// @brief @LOGICAL_PIXELS Returns the focus scroll peek.
   float GetFocusScrollPeek() const;
 
   void AddItemDecoration(ItemDecoration& decoration);
@@ -136,7 +145,7 @@ private:
    * The single entry point for ItemsLayouterImpl::OnLayoutChildren: routing every call
    * through here is what stops a future call site from silently losing the owner scope.
    * It first hands a built-in linear layouter this view's effective scale, which the
-   * layouter's natural lengths are multiplied by.
+   * layouter's lengths in logical pixels are multiplied by.
    * @pre mLayouter is non-null.
    */
   void LayoutChildrenScoped();

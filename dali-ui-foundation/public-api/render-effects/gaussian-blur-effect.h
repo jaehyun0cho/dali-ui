@@ -65,7 +65,7 @@ public:
   /**
    * @brief Creates an initialized GaussianBlurEffect.
    * @SINCE_3_0.0
-   * @param[in] blurRadius The radius of Gaussian kernel.
+   * @param[in] blurRadius @PHYSICAL_PIXELS_FIXED The radius of Gaussian kernel.
    * @return A handle to a newly allocated Dali resource
    * @note Due to the downscale factor and kernel optimizations, the actual applied blur changes only in fixed
    * increments.
@@ -132,7 +132,7 @@ public:
   /**
    * @brief Set blur radius value.
    * @SINCE_3_0.0
-   * @param[in] blurRadius The radius of Gaussian kernel.
+   * @param[in] blurRadius @PHYSICAL_PIXELS_FIXED The radius of Gaussian kernel.
    * @note Due to the downscale factor and kernel optimizations, the actual applied blur changes only in fixed
    * increments.
    * @note The increment size is (2 / downscaleFactor). For example, with downscaleFactor = 0.25, the effective blur
@@ -143,7 +143,7 @@ public:
   /**
    * @brief Retrieves blur radius value.
    * @SINCE_3_0.0
-   * @return The blur radius.
+   * @return @PHYSICAL_PIXELS_FIXED The blur radius.
    */
   uint32_t GetBlurRadius() const;
 

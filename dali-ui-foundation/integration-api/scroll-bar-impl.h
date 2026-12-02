@@ -103,12 +103,12 @@ public: // Scroll bar state
   void SetHorizontalScrollBarVisibility(ScrollBarVisibility visibility);
 
   /**
-   * @brief Updates the size of the scroll bar.
+   * @brief @PHYSICAL_PIXELS Updates the size of the scroll bar.
    */
   void UpdateBarSize(float scrollWidth, float scrollHeight, float viewportWidth, float viewportHeight);
 
   /**
-   * @brief Updates the scroll position.
+   * @brief @PHYSICAL_PIXELS Updates the scroll position.
    */
   void UpdateScrollPosition(const Vector2& position);
 
@@ -119,12 +119,12 @@ public: // Scroll bar state
 
 public: // Properties
   /**
-   * @brief Gets the bar thickness.
+   * @brief @LOGICAL_PIXELS Gets the bar thickness.
    */
   float GetBarThickness() const;
 
   /**
-   * @brief Sets the bar thickness.
+   * @brief @LOGICAL_PIXELS Sets the bar thickness.
    */
   void SetBarThickness(float thickness);
 
@@ -139,47 +139,47 @@ public: // Properties
   void SetBarColor(const Vector4& color);
 
   /**
-   * @brief Gets the bar minimum size.
+   * @brief @LOGICAL_PIXELS Gets the bar minimum size.
    */
   float GetBarMinSize() const;
 
   /**
-   * @brief Sets the bar minimum size.
+   * @brief @LOGICAL_PIXELS Sets the bar minimum size.
    */
   void SetBarMinSize(float minSize);
 
   /**
-   * @brief Gets the scroll position.
+   * @brief @PHYSICAL_PIXELS Gets the scroll position.
    */
   Vector2 GetScrollPosition() const;
 
   /**
-   * @brief Sets the scroll position.
+   * @brief @PHYSICAL_PIXELS Sets the scroll position.
    */
   void SetScrollPosition(const Vector2& position);
 
   /**
-   * @brief Gets the bar offset.
+   * @brief @LOGICAL_PIXELS Gets the bar offset.
    */
   float GetBarOffset() const;
 
   /**
-   * @brief Sets the bar offset.
+   * @brief @LOGICAL_PIXELS Sets the bar offset.
    */
   void SetBarOffset(float offset);
 
   /**
-   * @brief Gets the bar corner radius.
+   * @brief @LOGICAL_PIXELS Gets the bar corner radius.
    */
   Vector4 GetBarCornerRadius() const;
 
   /**
-   * @brief Sets the bar corner radius (same for all corners).
+   * @brief @LOGICAL_PIXELS Sets the bar corner radius (same for all corners).
    */
   void SetBarCornerRadius(float radius);
 
   /**
-   * @brief Sets the bar corner radius for each corner.
+   * @brief @LOGICAL_PIXELS Sets the bar corner radius for each corner.
    */
   void SetBarCornerRadius(const Vector4& radius);
 
@@ -215,7 +215,7 @@ protected:
   void PlayFadeOut();
 
   /**
-   * @brief Updates the position.
+   * @brief @PHYSICAL_PIXELS Updates the position.
    */
   void UpdatePosition(const Vector2& position);
 
@@ -250,12 +250,12 @@ protected:
   void UpdateHBarSize(float ratio);
 
   /**
-   * @brief Sets vertical bar bounds with change detection.
+   * @brief @LOGICAL_PIXELS Sets vertical bar bounds with change detection.
    */
   void SetVBarBounds(float x, float y, float width, float height);
 
   /**
-   * @brief Sets horizontal bar bounds with change detection.
+   * @brief @LOGICAL_PIXELS Sets horizontal bar bounds with change detection.
    */
   void SetHBarBounds(float x, float y, float width, float height);
 

@@ -144,7 +144,7 @@ public: // API
    * @brief Sets the spacing between children in the stack.
    *
    * @SINCE_3_0.0
-   * @param[in] spacing The spacing to set (in pixels)
+   * @param[in] spacing @LOGICAL_PIXELS The spacing to set
    */
   void SetSpacing(float spacing);
 
@@ -152,7 +152,7 @@ public: // API
    * @brief Gets the spacing between children in the stack.
    *
    * @SINCE_3_0.0
-   * @return The current spacing
+   * @return @LOGICAL_PIXELS The current spacing
    */
   float GetSpacing() const;
 

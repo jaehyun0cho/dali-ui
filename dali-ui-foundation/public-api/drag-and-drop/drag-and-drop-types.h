@@ -416,7 +416,7 @@ public:
   DragActivationConfiguration();
 
   /**
-   * @brief Creates a gesture activation configuration.
+   * @brief @PHYSICAL_PIXELS_FIXED Creates a gesture activation configuration.
    * @SINCE_3_0.0
    */
   DragActivationConfiguration(DragActivationMode mode, float movementThreshold = 0.0f);
@@ -458,7 +458,7 @@ public:
   DragActivationMode GetMode() const;
 
   /**
-   * @brief Returns the additional screen-space movement threshold in pixels.
+   * @brief @PHYSICAL_PIXELS_FIXED Returns the additional screen-space movement threshold.
    * @SINCE_3_0.0
    */
   float GetMovementThreshold() const;
@@ -533,25 +533,25 @@ public:
   Device::Class::Type GetDeviceClass() const;
 
   /**
-   * @brief Returns the activation origin in screen coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the activation origin in screen coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetInitialScreenPosition() const;
 
   /**
-   * @brief Returns the current pointer position in screen coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the current pointer position in screen coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetScreenPosition() const;
 
   /**
-   * @brief Returns the current pointer position in source coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the current pointer position in source coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetSourceLocalPosition() const;
 
   /**
-   * @brief Returns the current position minus the activation origin.
+   * @brief @PHYSICAL_PIXELS Returns the current position minus the activation origin.
    * @SINCE_3_0.0
    */
   const Vector2& GetScreenDisplacement() const;
@@ -661,31 +661,31 @@ public:
   DragSessionOrigin GetSessionOrigin() const;
 
   /**
-   * @brief Returns the current pointer position in screen coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the current pointer position in screen coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetScreenPosition() const;
 
   /**
-   * @brief Returns the drag-start pointer offset in source coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the drag-start pointer offset in source coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetSourceGrabPosition() const;
 
   /**
-   * @brief Returns the pointer position in source-parent coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the pointer position in source-parent coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetSourceParentPosition() const;
 
   /**
-   * @brief Returns the pointer position in target or candidate coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the pointer position in target or candidate coordinates.
    * @SINCE_3_0.0
    */
   const Vector2& GetTargetLocalPosition() const;
 
   /**
-   * @brief Returns the pointer position in preview-parent coordinates.
+   * @brief @PHYSICAL_PIXELS Returns the pointer position in preview-parent coordinates.
    *
    * The position is relative to the top-left corner of the configured drag preview
    * container, or of the source View's parent when no container is configured, in
@@ -704,7 +704,7 @@ public:
   const Vector2& GetSourceAnchor() const;
 
   /**
-   * @brief Returns the pointer X position in the drag preview's requested units.
+   * @brief Returns the pointer X position in the drag preview's logical pixels.
    *
    * This is the x of GetPreviewLocalPosition() divided by the effective scale of
    * the session's drag preview -- its window scale times the UI-scale term its
@@ -728,13 +728,13 @@ public:
    * GetPreviewLocalPosition().
    *
    * @SINCE_3_0.0
-   * @return The pointer X position to pass to View::SetRequestedX() of the drag
+   * @return @LOGICAL_PIXELS The pointer X position to pass to View::SetRequestedX() of the drag
    *         preview
    */
   float GetPreviewRequestedX() const;
 
   /**
-   * @brief Returns the pointer Y position in the drag preview's requested units.
+   * @brief Returns the pointer Y position in the drag preview's logical pixels.
    *
    * This is the y of GetPreviewLocalPosition() converted exactly as
    * GetPreviewRequestedX() describes, with the same timing and the same
@@ -742,13 +742,13 @@ public:
    * offsets the grab point by the margin times the preview's effective scale.
    *
    * @SINCE_3_0.0
-   * @return The pointer Y position to pass to View::SetRequestedY() of the drag
+   * @return @LOGICAL_PIXELS The pointer Y position to pass to View::SetRequestedY() of the drag
    *         preview
    */
   float GetPreviewRequestedY() const;
 
   /**
-   * @brief Returns the source's laid-out width in requested units.
+   * @brief Returns the source's laid-out width in logical pixels.
    *
    * This is the source's width when the drag started, as last rendered, divided by
    * the effective scale it was rendered at: the width to pass to
@@ -765,13 +765,13 @@ public:
    * requested width it is never WRAP_CONTENT or MATCH_PARENT.
    *
    * @SINCE_3_0.0
-   * @return The source's drag-start width in requested units, or zero for an empty
+   * @return @LOGICAL_PIXELS The source's drag-start width, or zero for an empty
    *         snapshot or a source that has not been rendered yet
    */
   float GetPreviewRequestedWidth() const;
 
   /**
-   * @brief Returns the source's laid-out height in requested units.
+   * @brief Returns the source's laid-out height in logical pixels.
    *
    * This is the source's height when the drag started, as last rendered, divided
    * by the effective scale it was rendered at, exactly as
@@ -780,7 +780,7 @@ public:
    * once when the drag starts and is never WRAP_CONTENT or MATCH_PARENT.
    *
    * @SINCE_3_0.0
-   * @return The source's drag-start height in requested units, or zero for an empty
+   * @return @LOGICAL_PIXELS The source's drag-start height, or zero for an empty
    *         snapshot or a source that has not been rendered yet
    */
   float GetPreviewRequestedHeight() const;
@@ -872,7 +872,7 @@ public:
   DragAutoScrollConfiguration();
 
   /**
-   * @brief Creates an auto-scroll configuration for a viewport.
+   * @brief @PHYSICAL_PIXELS_FIXED Creates an auto-scroll configuration for a viewport.
    * @SINCE_3_0.0
    */
   DragAutoScrollConfiguration(Dali::Ui::View viewport,
@@ -917,13 +917,13 @@ public:
   Dali::Ui::View GetViewport() const;
 
   /**
-   * @brief Returns the horizontal and vertical edge-zone widths.
+   * @brief @PHYSICAL_PIXELS_FIXED Returns the horizontal and vertical edge-zone widths.
    * @SINCE_3_0.0
    */
   const Vector2& GetEdgeThreshold() const;
 
   /**
-   * @brief Returns the maximum horizontal and vertical scroll speed.
+   * @brief @PHYSICAL_PIXELS_FIXED Returns the maximum horizontal and vertical scroll speed.
    * @SINCE_3_0.0
    */
   const Vector2& GetMaxSpeed() const;
@@ -1001,7 +1001,7 @@ public:
   const Vector2& GetEdgeIntensity() const;
 
   /**
-   * @brief Returns the suggested content delta for this tick.
+   * @brief @PHYSICAL_PIXELS Returns the suggested content delta for this tick.
    * @SINCE_3_0.0
    */
   const Vector2& GetSuggestedDelta() const;

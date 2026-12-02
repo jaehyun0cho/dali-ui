@@ -245,7 +245,7 @@ mWindowFrame.SetMinimumFrameSize(mDefaultDecoration.GetMinimumFrameSize());
 ```
 
 With default options that is `276 x 55` at an effective scale of 1.0. The size
-is in surface pixels at the frame's current scale (`552 x 110` at 2.0), so apply
+is in physical pixels at the frame's current scale (`552 x 110` at 2.0), so apply
 it again after the window scale or the UI scale changes. Turning off controls or
 the resize handles removes their columns and lowers it. The decoration does not apply this
 itself, because the window's size constraints belong to the application; take
@@ -336,13 +336,13 @@ layout.SetDecorationInsets(Insets(8.0f, 8.0f, 64.0f, 56.0f));
 
 This configuration means:
 
-- Left border: 8 units
-- Right border: 8 units
-- Top border: 64 units
-- Bottom border: 56 units
+- Left border: 8 logical pixels
+- Right border: 8 logical pixels
+- Top border: 64 logical pixels
+- Bottom border: 56 logical pixels
 - Normal inset content: the center area after removing those insets
 
-Insets are natural units, like the views in the slots: at an effective scale of 2.0 (window scale × UI scale) the 64-unit top border takes 128 surface pixels.
+Insets are logical pixels, like the views in the slots: at an effective scale of 2.0 (window scale × UI scale) the top border of 64 logical pixels takes 128 physical pixels.
 
 The layout drive both slot layout and `ContentRoot` size. Subtracting the same values in application code shrinks content twice. Place content from `(0, 0)` inside the root instead.
 
@@ -355,7 +355,7 @@ layout.SetBottomLeftResizeHandleSize(Vector2(36.0f, 36.0f));
 layout.SetBottomRightResizeHandleSize(Vector2(36.0f, 36.0f));
 ```
 
-A handle view should provide a comfortable touch target even when the icon is smaller. Native interaction also depends on the `RESIZE` feature and `WindowFrameInteractiveResizePolicy`. Handle sizes are natural units too.
+A handle view should provide a comfortable touch target even when the icon is smaller. Native interaction also depends on the `RESIZE` feature and `WindowFrameInteractiveResizePolicy`. Handle sizes are logical pixels too.
 
 ### 3.4 Value semantics and defaults
 
@@ -531,7 +531,7 @@ surface width  = (start outset + end outset) × effective scale + frame width
 surface height = (top outset + bottom outset) × effective scale + frame height
 ```
 
-Outsets are natural units that the frame multiplies by its effective scale; frame and surface sizes are surface pixels.
+Outsets are logical pixels that the frame multiplies by its effective scale; frame and surface sizes are physical pixels.
 
 Negative outset components are resolved as zero. Maximized state removes all client shadow outsets; restoring to normal reapplies the configured values.
 
@@ -613,9 +613,9 @@ Constraint and size details:
 - `RequestFrameResize()` and `RequestContentResize()` do not override maximized geometry; they return `false` there. Restore first when a programmatic normal size must be applied.
 - The size getters report the current laid-out geometry, which can differ from a request after constraint clamping or compositor processing.
 
-#### Units at an effective scale other than 1.0
+#### Logical and physical pixels at an effective scale other than 1.0
 
-The size and geometry APIs use window surface pixels. Decoration insets, handle sizes and shadow outsets are natural units that the frame multiplies by its effective scale (window scale × UI scale), so the frame always fills the window. At 2.0, an 800 x 600 surface with 10-unit outsets and a 40-unit top inset has a `760 x 560` frame whose content starts 100 pixels down. Views inside the content root are laid out in natural units like every other view, so these surface-pixel values are not layout values there: size content with `MATCH_PARENT` or proportional sizes, as the *Application content* example above does, and use the ratio of two surface-pixel values where a proportion is needed (a ratio is the same in both units). When the window scale or the UI scale changes, or a decoration view or the content root gets a scale of its own, the frame lays itself out again on the event-loop tick after the layout pass that applied the change and, when the frame's own scale changed, applies its native size constraints again on that tick.
+The size and geometry APIs use physical pixels of the window surface. Decoration insets, handle sizes and shadow outsets are logical pixels that the frame multiplies by its effective scale (window scale × UI scale), so the frame always fills the window. At 2.0, an 800 x 600 surface with outsets of 10 logical pixels and a top inset of 40 logical pixels has a `760 x 560` frame whose content starts 100 physical pixels down. Views inside the content root are laid out in logical pixels like every other view, so these physical values are not layout values there: size content with `MATCH_PARENT` or proportional sizes, as the *Application content* example above does, and use the ratio of two physical values where a proportion is needed (a ratio is the same in logical and physical pixels). When the window scale or the UI scale changes, or a decoration view or the content root gets a scale of its own, the frame lays itself out again on the event-loop tick after the layout pass that applied the change and, when the frame's own scale changed, applies its native size constraints again on that tick.
 
 ### Geometry snapshots
 

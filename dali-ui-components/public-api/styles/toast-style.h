@@ -112,7 +112,7 @@ public:
    *
    * Toast does not impose a separate fixed line-count limit.
    * @SINCE_3_0.0
-   * @return The non-negative maximum height in logical pixels
+   * @return @LOGICAL_PIXELS The non-negative maximum height
    */
   float GetMaximumHeight() const;
 
@@ -126,21 +126,21 @@ public:
   /**
    * @brief Returns the spacing between the optional icon and message text.
    * @SINCE_3_0.0
-   * @return The non-negative spacing in logical pixels
+   * @return @LOGICAL_PIXELS The non-negative spacing
    */
   float GetItemSpacing() const;
 
   /**
    * @brief Returns the Toast corner radii.
    * @SINCE_3_0.0
-   * @return The non-negative radius of each corner
+   * @return @LOGICAL_PIXELS The non-negative radius of each corner
    */
   Vector4 GetCornerRadius() const;
 
   /**
    * @brief Returns the padding around the Toast content.
    * @SINCE_3_0.0
-   * @return The non-negative content padding
+   * @return @LOGICAL_PIXELS The non-negative content padding
    */
   Insets GetPadding() const;
 
@@ -161,7 +161,7 @@ public:
   /**
    * @brief Returns the message font size.
    * @SINCE_3_0.0
-   * @return The non-negative font size in logical pixels
+   * @return @LOGICAL_PIXELS The non-negative font size
    */
   float GetFontSize() const;
 
@@ -175,21 +175,21 @@ public:
   /**
    * @brief Returns the optional icon width.
    * @SINCE_3_0.0
-   * @return The non-negative width in logical pixels
+   * @return @LOGICAL_PIXELS The non-negative width
    */
   float GetIconWidth() const;
 
   /**
    * @brief Returns the optional icon height.
    * @SINCE_3_0.0
-   * @return The non-negative height in logical pixels
+   * @return @LOGICAL_PIXELS The non-negative height
    */
   float GetIconHeight() const;
 
   /**
    * @brief Returns the optional icon corner radii.
    * @SINCE_3_0.0
-   * @return The non-negative radius of each corner
+   * @return @LOGICAL_PIXELS The non-negative radius of each corner
    */
   Vector4 GetIconCornerRadius() const;
 
@@ -210,7 +210,7 @@ public:
   /**
    * @brief Returns the Toast borderline width.
    * @SINCE_3_0.0
-   * @return The non-negative width in logical pixels
+   * @return @LOGICAL_PIXELS The non-negative width
    */
   float GetBorderlineWidth() const;
 
@@ -304,7 +304,7 @@ public:
    *
    * Toast does not impose a separate fixed line-count limit.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative height in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative height
    * @return A reference to this builder
    */
   Builder& SetMaximumHeight(float value) &;
@@ -314,7 +314,7 @@ public:
    *
    * Toast does not impose a separate fixed line-count limit.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative height in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative height
    * @return An rvalue reference to this builder
    */
   Builder&& SetMaximumHeight(float value) &&;
@@ -338,7 +338,7 @@ public:
   /**
    * @brief Sets the spacing between the optional icon and message text.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative spacing in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative spacing
    * @return A reference to this builder
    */
   Builder& SetItemSpacing(float value) &;
@@ -346,7 +346,7 @@ public:
   /**
    * @brief Sets the spacing between the optional icon and message text.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative spacing in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative spacing
    * @return An rvalue reference to this builder
    */
   Builder&& SetItemSpacing(float value) &&;
@@ -354,7 +354,7 @@ public:
   /**
    * @brief Sets the radius of each Toast corner.
    * @SINCE_3_0.0
-   * @param[in] radius The finite, non-negative corner radii
+   * @param[in] radius @LOGICAL_PIXELS The finite, non-negative corner radii
    * @return A reference to this builder
    */
   Builder& SetCornerRadius(const Vector4& radius) &;
@@ -362,7 +362,7 @@ public:
   /**
    * @brief Sets the radius of each Toast corner.
    * @SINCE_3_0.0
-   * @param[in] radius The finite, non-negative corner radii
+   * @param[in] radius @LOGICAL_PIXELS The finite, non-negative corner radii
    * @return An rvalue reference to this builder
    */
   Builder&& SetCornerRadius(const Vector4& radius) &&;
@@ -370,7 +370,7 @@ public:
   /**
    * @brief Sets the padding around the Toast content.
    * @SINCE_3_0.0
-   * @param[in] padding The finite, non-negative content padding
+   * @param[in] padding @LOGICAL_PIXELS The finite, non-negative content padding
    * @return A reference to this builder
    */
   Builder& SetPadding(const Insets& padding) &;
@@ -378,7 +378,7 @@ public:
   /**
    * @brief Sets the padding around the Toast content.
    * @SINCE_3_0.0
-   * @param[in] padding The finite, non-negative content padding
+   * @param[in] padding @LOGICAL_PIXELS The finite, non-negative content padding
    * @return An rvalue reference to this builder
    */
   Builder&& SetPadding(const Insets& padding) &&;
@@ -418,7 +418,7 @@ public:
   /**
    * @brief Sets the message font size.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative size in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative size
    * @return A reference to this builder
    */
   Builder& SetFontSize(float value) &;
@@ -426,7 +426,7 @@ public:
   /**
    * @brief Sets the message font size.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative size in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative size
    * @return An rvalue reference to this builder
    */
   Builder&& SetFontSize(float value) &&;
@@ -450,7 +450,7 @@ public:
   /**
    * @brief Sets the optional icon width.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative width in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative width
    * @return A reference to this builder
    */
   Builder& SetIconWidth(float value) &;
@@ -458,7 +458,7 @@ public:
   /**
    * @brief Sets the optional icon width.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative width in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative width
    * @return An rvalue reference to this builder
    */
   Builder&& SetIconWidth(float value) &&;
@@ -466,7 +466,7 @@ public:
   /**
    * @brief Sets the optional icon height.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative height in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative height
    * @return A reference to this builder
    */
   Builder& SetIconHeight(float value) &;
@@ -474,7 +474,7 @@ public:
   /**
    * @brief Sets the optional icon height.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative height in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative height
    * @return An rvalue reference to this builder
    */
   Builder&& SetIconHeight(float value) &&;
@@ -482,7 +482,7 @@ public:
   /**
    * @brief Sets the optional icon corner radii.
    * @SINCE_3_0.0
-   * @param[in] radius The finite, non-negative corner radii
+   * @param[in] radius @LOGICAL_PIXELS The finite, non-negative corner radii
    * @return A reference to this builder
    */
   Builder& SetIconCornerRadius(const Vector4& radius) &;
@@ -490,7 +490,7 @@ public:
   /**
    * @brief Sets the optional icon corner radii.
    * @SINCE_3_0.0
-   * @param[in] radius The finite, non-negative corner radii
+   * @param[in] radius @LOGICAL_PIXELS The finite, non-negative corner radii
    * @return An rvalue reference to this builder
    */
   Builder&& SetIconCornerRadius(const Vector4& radius) &&;
@@ -530,7 +530,7 @@ public:
   /**
    * @brief Sets the Toast borderline width.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative width in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative width
    * @return A reference to this builder
    */
   Builder& SetBorderlineWidth(float value) &;
@@ -538,7 +538,7 @@ public:
   /**
    * @brief Sets the Toast borderline width.
    * @SINCE_3_0.0
-   * @param[in] value The finite, non-negative width in logical pixels
+   * @param[in] value @LOGICAL_PIXELS The finite, non-negative width
    * @return An rvalue reference to this builder
    */
   Builder&& SetBorderlineWidth(float value) &&;

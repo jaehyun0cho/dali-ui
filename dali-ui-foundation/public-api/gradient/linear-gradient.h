@@ -48,8 +48,9 @@ public:
    * @brief Creates a linear gradient value.
    *
    * @SINCE_3_0.0
-   * @param[in] startPosition The start position
-   * @param[in] endPosition The end position
+   * @param[in] startPosition @LOGICAL_PIXELS The start position
+   * @param[in] endPosition @LOGICAL_PIXELS The end position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   Linear(const Vector2& startPosition, const Vector2& endPosition);
 
@@ -57,8 +58,9 @@ public:
    * @brief Sets the linear gradient start and end positions.
    *
    * @SINCE_3_0.0
-   * @param[in] startPosition The start position
-   * @param[in] endPosition The end position
+   * @param[in] startPosition @LOGICAL_PIXELS The start position
+   * @param[in] endPosition @LOGICAL_PIXELS The end position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   void SetStartAndEndPosition(const Vector2& startPosition, const Vector2& endPosition);
 
@@ -66,7 +68,8 @@ public:
    * @brief Gets the start position.
    *
    * @SINCE_3_0.0
-   * @return The start position
+   * @return @LOGICAL_PIXELS The start position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   Vector2 GetStartPosition() const;
 
@@ -74,7 +77,8 @@ public:
    * @brief Gets the end position.
    *
    * @SINCE_3_0.0
-   * @return The end position
+   * @return @LOGICAL_PIXELS The end position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   Vector2 GetEndPosition() const;
 

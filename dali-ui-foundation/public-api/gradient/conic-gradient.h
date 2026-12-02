@@ -49,7 +49,8 @@ public:
    * @brief Creates a conic gradient value.
    *
    * @SINCE_3_0.0
-   * @param[in] center The center position
+   * @param[in] center @LOGICAL_PIXELS The center position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    * @param[in] startAngle The start angle
    */
   Conic(const Vector2& center, Radian startAngle);
@@ -58,7 +59,8 @@ public:
    * @brief Sets the conic gradient center and start angle.
    *
    * @SINCE_3_0.0
-   * @param[in] center The center position
+   * @param[in] center @LOGICAL_PIXELS The center position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    * @param[in] startAngle The start angle
    */
   void SetCenterAndStartAngle(const Vector2& center, Radian startAngle);
@@ -67,7 +69,8 @@ public:
    * @brief Gets the center position.
    *
    * @SINCE_3_0.0
-   * @return The center position
+   * @return @LOGICAL_PIXELS The center position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   Vector2 GetCenter() const;
 

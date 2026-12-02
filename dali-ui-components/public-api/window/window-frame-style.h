@@ -76,17 +76,17 @@ public:
   /**
    * @brief Sets surface space reserved outside the frame for shadow.
    *
-   * The outsets are natural units: the frame multiplies them by its effective
-   * scale.
+   * The outsets are logical pixels of the frame: the frame multiplies them by its
+   * effective scale.
    * @SINCE_3_0.0
-   * @param[in] outsets Non-negative outsets
+   * @param[in] outsets @LOGICAL_PIXELS Non-negative outsets
    */
   void SetShadowOutsets(const Dali::Ui::Insets& outsets);
 
   /**
    * @brief Returns shadow outsets.
    * @SINCE_3_0.0
-   * @return Configured outsets
+   * @return @LOGICAL_PIXELS Configured outsets
    */
   Dali::Ui::Insets GetShadowOutsets() const;
 
@@ -123,14 +123,14 @@ public:
   /**
    * @brief Sets the shadow image N-patch stretch borders.
    * @SINCE_3_0.0
-   * @param[in] border Start, end, top, and bottom pixel insets
+   * @param[in] border Start, end, top, and bottom insets, in image pixels of the shadow image
    */
   void SetShadowImageBorder(const Dali::Ui::Insets& border);
 
   /**
    * @brief Returns the shadow image N-patch stretch borders.
    * @SINCE_3_0.0
-   * @return Configured start, end, top, and bottom insets
+   * @return Configured start, end, top, and bottom insets, in image pixels of the shadow image
    */
   Dali::Ui::Insets GetShadowImageBorder() const;
 
@@ -165,14 +165,14 @@ public:
   /**
    * @brief Sets frame and child clipping radii.
    * @SINCE_3_0.0
-   * @param[in] radius Per-corner radii
+   * @param[in] radius @LOGICAL_PIXELS Per-corner radii
    */
   void SetFrameCornerRadius(const Dali::Vector4& radius);
 
   /**
    * @brief Returns frame corner radii.
    * @SINCE_3_0.0
-   * @return Configured radii
+   * @return @LOGICAL_PIXELS Configured radii
    */
   Dali::Vector4 GetFrameCornerRadius() const;
 

@@ -111,3 +111,35 @@ rg -n '#include <dali-ui-foundation/(integration-api|internal)/' dali-ui-compone
 
 Hits should usually be treated as violations unless there is an explicit design
 decision.
+
+## Pixel Tags
+
+Every documented screen length in the five API directories, outside the generated `*.autogen.h` headers, must carry
+exactly one `@LOGICAL_PIXELS`, `@PHYSICAL_PIXELS` or `@PHYSICAL_PIXELS_FIXED` tag (see [Pixel Tags](pixel-tags.md)).
+
+Check the whole API surface:
+
+```sh
+python3 scripts/check-pixel-tags.py --all
+```
+
+Check only the lines a change touched:
+
+```sh
+python3 scripts/check-pixel-tags.py --diff origin/devel
+```
+
+The script reports a missing tag, more than one tag, a tag that is not the first token, an unknown `@..._PIXELS`
+word, a tag that differs from the class tag, a Set/Get pair with different tags and, with `--all`, a stale allowlist
+entry and a copy of the tag definitions that differs from `DEFINITIONS` in the script or, in a header, does not
+follow its tag. It finds candidates by C++ type and name, so a hit can be a false positive: add it to the allowlist
+in the script with a reason instead of adding a tag. For the same reason it can miss a length whose type or name it
+does not recognize, so zero violations does not prove that every length is tagged; review new length APIs by hand
+as well.
+
+After changing the script, run its self-test, which checks among other things that `--diff` applies class tags of
+unchanged headers, reports a deleted tag and tells `@PHYSICAL_PIXELS` from `@PHYSICAL_PIXELS_FIXED`:
+
+```sh
+python3 scripts/check-pixel-tags.py --self-test
+```

@@ -213,34 +213,34 @@ public:
   Vector4 GetDataLabelColor() const;
 
   /**
-   * @brief Sets the point size of the data label text.
+   * @brief Sets the font size of the data label text.
    *
    * The default is 9.0.
    *
    * @SINCE_3_0.0
-   * @param[in] pointSize The point size of the data label text
+   * @param[in] pointSize @LOGICAL_PIXELS The font size of the data label text
    */
   void SetDataLabelSize(float pointSize);
 
   /**
-   * @brief Retrieves the point size of the data label text.
+   * @brief Retrieves the font size of the data label text.
    *
    * @SINCE_3_0.0
-   * @return The point size of the data label text
+   * @return @LOGICAL_PIXELS The font size of the data label text
    */
   float GetDataLabelSize() const;
 
   /**
-   * @brief Sets a finite non-negative corner radius in pixels, clamped to half the bar dimensions.
+   * @brief Sets a finite non-negative corner radius, clamped to half the bar dimensions.
    * @SINCE_3_0.0
-   * @param[in] radius The radius; zero preserves rectangular bars
+   * @param[in] radius @LOGICAL_PIXELS The radius; zero preserves rectangular bars
    */
   void SetCornerRadius(float radius);
 
   /**
    * @brief Returns the authored corner radius.
    * @SINCE_3_0.0
-   * @return The radius in pixels
+   * @return @LOGICAL_PIXELS The radius
    */
   float GetCornerRadius() const;
 
@@ -267,25 +267,25 @@ public:
   /**
    * @brief Sets the finite non-negative bar border width and color.
    * @SINCE_3_0.0
-   * @param[in] width The border width
+   * @param[in] width @LOGICAL_PIXELS The border width
    * @param[in] color The border color; theme identifiers are retained
    */
   void SetBorder(float width, const UiColor& color);
 
   /**
-   * @brief Sets finite non-negative border dash and gap lengths in pixels.
+   * @brief Sets finite non-negative border dash and gap lengths.
    *
    * Both lengths must be positive to draw a dashed border. Otherwise it is solid.
    * @SINCE_3_0.0
-   * @param[in] dash The dash length
-   * @param[in] gap The gap length
+   * @param[in] dash @LOGICAL_PIXELS The dash length
+   * @param[in] gap @LOGICAL_PIXELS The gap length
    */
   void SetBorderDash(float dash, float gap);
 
   /**
    * @brief Returns the border dash and gap lengths, initially zero.
    * @SINCE_3_0.0
-   * @return The dash and gap in pixels
+   * @return @LOGICAL_PIXELS The dash and gap
    */
   Vector2 GetBorderDash() const;
 
@@ -316,10 +316,10 @@ public:
    * Indices beyond the current data can be configured for future points.
    * @SINCE_3_0.0
    * @param[in] pointIndex The zero-based data index
-   * @param[in] width The finite non-negative border width in pixels
+   * @param[in] width @LOGICAL_PIXELS The finite non-negative border width
    * @param[in] color The border color; theme identifiers are retained
-   * @param[in] dash The finite non-negative dash length in pixels
-   * @param[in] gap The finite non-negative gap length in pixels
+   * @param[in] dash @LOGICAL_PIXELS The finite non-negative dash length
+   * @param[in] gap @LOGICAL_PIXELS The finite non-negative gap length
    */
   void SetPointBorder(uint32_t pointIndex, float width, const UiColor& color, float dash = 0.0f, float gap = 0.0f);
 

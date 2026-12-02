@@ -50,8 +50,10 @@ plugins:
             EXTRACT_PRIVATE: "NO"
             EXTRACT_STATIC: "YES"
             HIDE_UNDOC_MEMBERS: "NO"
-            # Use one @supported tag per engine in each API comment.
-            ALIASES: '"supported=\par Supported web engines^^"'
+            # One @supported tag per engine in each API comment. The pixel tags are defined in
+            # docs/logical-and-physical-pixels.md. A YAML mapping cannot repeat a key, so every
+            # alias is in the one ALIASES value.
+            ALIASES: '"supported=\par Supported web engines^^" "LOGICAL_PIXELS=<b>Logical pixels:</b>" "PHYSICAL_PIXELS=<b>Physical pixels:</b>" "PHYSICAL_PIXELS_FIXED=<b>Fixed physical pixels:</b>"'
             SOURCE_BROWSER: "YES"
             STRIP_FROM_INC_PATH: "."
             INCLUDE_PATH: "dali-ui-foundation dali-ui-components"
@@ -84,6 +86,7 @@ nav:
   - Project: 'guides/project/index.html'
   - Guides:
       - 'Layout Structure': 'guides/layout-structure.md'
+      - 'Logical and Physical Pixels': 'guides/logical-and-physical-pixels.md'
   - API Reference:
       - 'Class Index': 'daliUi/classes.md'
       - 'Class List': 'daliUi/annotated.md'

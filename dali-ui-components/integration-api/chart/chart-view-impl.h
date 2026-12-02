@@ -57,6 +57,7 @@ using ChartViewImplPtr = IntrusivePtr<ChartViewImpl>;
 class DALI_UI_COMPONENTS_API ChartViewImpl : public ViewImpl
 {
 public:
+  /// @brief @LOGICAL_PIXELS Creates the chart; size is its requested size.
   static Ui::ChartView New(Ui::ChartView::Type type, const Vector2& size);
 
   // =========================================================================
@@ -111,11 +112,13 @@ public:
     return mModel.mStyle.visibility.legendToggleEnabled;
   }
 
+  /// @brief @PHYSICAL_PIXELS_FIXED Sets the maximum hit distance.
   void SetHitThreshold(float pixels)
   {
     mModel.mStyle.interaction.hitThreshold = pixels;
   }
 
+  /// @brief @PHYSICAL_PIXELS_FIXED Returns the maximum hit distance.
   float GetHitThreshold() const
   {
     return mModel.mStyle.interaction.hitThreshold;
@@ -294,6 +297,7 @@ public:
   static Property::Value GetProperty(BaseObject* object, Property::Index index);
 
 protected:
+  /// @brief @LOGICAL_PIXELS Creates the implementation; size is the requested size of the chart.
   ChartViewImpl(Ui::ChartView::Type type, const Vector2& size);
   ~ChartViewImpl() override;
 
@@ -304,9 +308,9 @@ private:
 
   // Helpers
   /**
-   * @brief Returns how many rendered pixels one canvas unit covers: the effective scale.
+   * @brief Returns how many physical pixels one canvas unit covers: the effective scale.
    *
-   * The canvases draw in the chart's natural units.
+   * The canvases draw in the chart's logical pixels.
    */
   float GetCanvasScale() const;
 

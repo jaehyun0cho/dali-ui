@@ -142,13 +142,13 @@ public:
    * icon width is requested.
    *
    * @SINCE_3_0.0
-   * @param[in] width The requested width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The requested width
    */
   void SetIconWidth(float width);
   /**
    * @brief Returns the requested icon width.
    * @SINCE_3_0.0
-   * @return The requested width, or zero when unset
+   * @return @LOGICAL_PIXELS The requested width, or zero when unset
    */
   float GetIconWidth() const;
   /**
@@ -158,13 +158,13 @@ public:
    * icon height is requested.
    *
    * @SINCE_3_0.0
-   * @param[in] height The requested height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The requested height
    */
   void SetIconHeight(float height);
   /**
    * @brief Returns the requested icon height.
    * @SINCE_3_0.0
-   * @return The requested height, or zero when unset
+   * @return @LOGICAL_PIXELS The requested height, or zero when unset
    */
   float GetIconHeight() const;
 

@@ -162,8 +162,8 @@ public:
    * @param[in] appId Viewer application ID used for platform IPC.
    * @param[in] widgetId The widget ID.
    * @param[in] contentInfo Contents passed to the widget instance.
-   * @param[in] width Initial natural and requested width in logical UI units.
-   * @param[in] height Initial natural and requested height in logical UI units.
+   * @param[in] width @LOGICAL_PIXELS Initial natural and requested width.
+   * @param[in] height @LOGICAL_PIXELS Initial natural and requested height.
    * @param[in] updatePeriod The period of updating widget contents.
    * @return A WidgetView handle, or an empty handle if engine initialization or
    * resource initialization, instance creation, or deferred initialization fails,
@@ -176,7 +176,7 @@ public:
    * signal immediately after New() returns, as described above.
    * @note WRAP_CONTENT uses the initial natural size supplied by width and height.
    * Parent constraints and provider resizes do not rewrite that measurement input.
-   * The provider pixel size follows the arranged bounds unless size keeping is enabled.
+   * The provider size follows the arranged bounds, in physical pixels, unless size keeping is enabled.
    */
   static WidgetView New(const Dali::String& appId, const Dali::String& widgetId, const Dali::String& contentInfo, int width, int height, float updatePeriod);
 

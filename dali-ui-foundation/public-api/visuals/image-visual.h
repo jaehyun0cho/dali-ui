@@ -410,8 +410,9 @@ public: // Properties
    * @brief Sets which part of the image is a fixed frame that does not stretch.
    *
    * Each value is a distance measured inward from its own edge of the source image, in
-   * source pixels. What lies outside them keeps its size, drawn at the effective scale of the
-   * owner View like the image's natural size, while the region they enclose is stretched to
+   * image pixels. What lies outside them keeps its size, drawn one logical pixel per image pixel
+   * like the image's natural size (smaller only when the visual cannot hold it), while the
+   * region they enclose is stretched to
    * fill the visual. Giving an ordinary image a border makes it behave as an n-patch image,
    * which is otherwise decided by a ".9" file name.
    *

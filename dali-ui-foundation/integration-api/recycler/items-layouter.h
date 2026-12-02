@@ -67,26 +67,34 @@ public:
 
   // --- App-facing query/configuration API ----------------------------------
   // (RecyclerView internals call layout/scroll methods directly via GetImpl())
-  // Offsets, extents and bounds are rendered pixels. The item extent (assumed for an item not measured
-  // yet) and the item spacing are natural units: the built-in linear layouters multiply them by the
+  // Offsets, extents and bounds are physical pixels. The item extent (assumed for an item not measured
+  // yet) and the item spacing are logical pixels: the built-in linear layouters multiply them by the
   // effective scale of the RecyclerView they lay out.
 
-  bool  CanScrollVertically() const;
-  bool  CanScrollHorizontally() const;
+  bool CanScrollVertically() const;
+  bool CanScrollHorizontally() const;
+  /// @brief @PHYSICAL_PIXELS Computes the scroll offset.
   float ComputeScrollOffset() const;
+  /// @brief @PHYSICAL_PIXELS Computes the scroll extent.
   float ComputeScrollExtent() const;
+  /// @brief @PHYSICAL_PIXELS Computes the scroll range.
   float ComputeScrollRange() const;
 
-  uint32_t   GetFirstVisiblePosition() const;
-  uint32_t   GetLastVisiblePosition() const;
+  uint32_t GetFirstVisiblePosition() const;
+  uint32_t GetLastVisiblePosition() const;
+  /// @brief @PHYSICAL_PIXELS Returns the item bounds.
   LayoutRect GetItemBounds(uint32_t position, float crossExtent) const;
 
   Orientation GetOrientation() const;
   void        SetOrientation(Orientation orientation);
-  void        SetItemExtent(float extent);
-  float       GetItemExtent() const;
-  void        SetItemSpacing(float spacing);
-  float       GetItemSpacing() const;
+  /// @brief @LOGICAL_PIXELS Sets the item extent.
+  void SetItemExtent(float extent);
+  /// @brief @LOGICAL_PIXELS Returns the item extent.
+  float GetItemExtent() const;
+  /// @brief @LOGICAL_PIXELS Sets the item spacing.
+  void SetItemSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Returns the item spacing.
+  float GetItemSpacing() const;
 
 public: // Not intended for application developers
   /// @cond internal

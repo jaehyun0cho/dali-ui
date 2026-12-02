@@ -51,6 +51,11 @@ struct StyleConfig
     float   toValue{100.0f};
   };
 
+  /**
+   * @brief Drawing style of the chart: colors and line, marker and padding lengths.
+   *
+   * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
+   */
   struct RenderStyle
   {
     UiColor backgroundColor{1.0f, 1.0f, 1.0f, 1.0f};
@@ -81,6 +86,11 @@ struct StyleConfig
     float                   arcWidthRatio{0.18f};
   } gauge;
 
+  /**
+   * @brief Layout style of the chart: label font sizes and title and legend placement.
+   *
+   * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
+   */
   struct LayoutStyle
   {
     float axisLabelSize{11.0f};
@@ -91,7 +101,7 @@ struct StyleConfig
 
   struct Interaction
   {
-    float hitThreshold{30.0f};
+    float hitThreshold{30.0f}; ///< @PHYSICAL_PIXELS_FIXED Maximum hit distance.
     int   findingStrategy{0};
     int   zoomModeFlags{0};
     bool  touchEnabled{true};

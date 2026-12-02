@@ -371,15 +371,15 @@ ComputeLayout(totalSize, model, scale)
 
 `LayoutResult`는 `ChartViewImpl::mLastLayout`에 캐시되며 세 렌더러와 `ChartHitTester` 모두가 재사용합니다.
 
-주요 상수(natural 단위이며 canvas view box가 렌더링 픽셀로 변환):
+주요 상수(logical pixels이며 canvas view box가 physical pixels로 변환):
 
 | 상수 | 값 | 목적 |
 |------|----|------|
-| `PADDING` | 10 단위 | 차트 외부 여백 |
-| `TICK_LENGTH` | 5 단위 | 눈금 표시 길이 |
-| `TICK_LABEL_GAP` | 4 단위 | 눈금과 레이블 사이 간격 |
-| `LEGEND_SWATCH` | 12 단위 | 범례 색상 스워치 크기 |
-| `LEGEND_GAP` | 6 단위 | 스워치와 레이블 텍스트 사이 간격 |
+| `PADDING` | 10 logical pixels | 차트 외부 여백 |
+| `TICK_LENGTH` | 5 logical pixels | 눈금 표시 길이 |
+| `TICK_LABEL_GAP` | 4 logical pixels | 눈금과 레이블 사이 간격 |
+| `LEGEND_SWATCH` | 12 logical pixels | 범례 색상 스워치 크기 |
+| `LEGEND_GAP` | 6 logical pixels | 스워치와 레이블 텍스트 사이 간격 |
 
 ---
 
@@ -424,7 +424,7 @@ class ChartModel
 
 ## 8. ScaleEngine
 
-`ScaleEngine`은 **데이터 좌표**와 **캔버스 좌표**(차트의 natural 단위) 사이를 매핑합니다. `ComputeAutoRange()` 호출 후(또는 줌/패닝이 뷰포트를 변경한 후) `ChartViewImpl::UpdateScale()`에 의해 갱신됩니다.
+`ScaleEngine`은 **데이터 좌표**와 **캔버스 좌표**(차트의 logical pixels) 사이를 매핑합니다. `ComputeAutoRange()` 호출 후(또는 줌/패닝이 뷰포트를 변경한 후) `ChartViewImpl::UpdateScale()`에 의해 갱신됩니다.
 
 ```cpp
 class ScaleEngine
@@ -455,7 +455,7 @@ class ScaleEngine
 
 ## 9. HitTester
 
-`ChartHitTester`는 캔버스 좌표에서 터치 위치에 가장 가까운 데이터 포인트를 찾습니다. 세 `CanvasView` 레이어는 차트의 natural 크기를 view box로 `Self()`를 덮으므로 `ChartViewImpl`은 액터 로컬 터치 위치와 화면 거리인 hit threshold를 유효 스케일로 나눈 뒤 히트 테스트를 합니다.
+`ChartHitTester`는 캔버스 좌표에서 터치 위치에 가장 가까운 데이터 포인트를 찾습니다. 세 `CanvasView` 레이어는 logical pixels로 나타낸 차트의 크기를 view box로 `Self()`를 덮으므로 `ChartViewImpl`은 physical pixels인 액터 로컬 터치 위치와 fixed physical pixels인 hit threshold를 유효 스케일로 나눈 뒤 히트 테스트를 합니다.
 
 ```cpp
 class ChartHitTester

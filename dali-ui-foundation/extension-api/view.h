@@ -343,7 +343,7 @@ DALI_UI_API bool NotifyAccessibilityShowingChanged(Ui::View view, bool showing);
  *
  * @SINCE_3_0.0
  * @param[in] view The view to modify
- * @param[in] x The rendered X position
+ * @param[in] x @PHYSICAL_PIXELS The rendered X position
  * @warning Writes the Actor render property POSITION_X directly and bypasses the
  * layout request; for a layout-managed child the next Arrange pass overwrites it.
  * Use View::SetRequestedX/Y and View::SetRequestedWidth/Height for
@@ -356,7 +356,7 @@ DALI_UI_API void SetPositionX(Ui::View view, float x);
  *
  * @SINCE_3_0.0
  * @param[in] view The view to modify
- * @param[in] y The rendered Y position
+ * @param[in] y @PHYSICAL_PIXELS The rendered Y position
  * @warning Writes the Actor render property POSITION_Y directly and bypasses
  * layout.
  * @see SetPositionX
@@ -368,7 +368,7 @@ DALI_UI_API void SetPositionY(Ui::View view, float y);
  *
  * @SINCE_3_0.0
  * @param[in] view The view to modify
- * @param[in] z The rendered Z position
+ * @param[in] z @PHYSICAL_PIXELS The rendered Z position
  * @warning Writes the Actor render property POSITION_Z directly and bypasses
  * layout.
  * @see SetPositionX
@@ -380,7 +380,7 @@ DALI_UI_API void SetPositionZ(Ui::View view, float z);
  *
  * @SINCE_3_0.0
  * @param[in] view The view to modify
- * @param[in] width The rendered width
+ * @param[in] width @PHYSICAL_PIXELS The rendered width
  * @warning Writes the Actor render property SIZE_WIDTH directly and bypasses
  * layout.
  * @see SetPositionX
@@ -392,7 +392,7 @@ DALI_UI_API void SetSizeWidth(Ui::View view, float width);
  *
  * @SINCE_3_0.0
  * @param[in] view The view to modify
- * @param[in] height The rendered height
+ * @param[in] height @PHYSICAL_PIXELS The rendered height
  * @warning Writes the Actor render property SIZE_HEIGHT directly and bypasses
  * layout.
  * @see SetPositionX
@@ -404,7 +404,7 @@ DALI_UI_API void SetSizeHeight(Ui::View view, float height);
  *
  * @SINCE_3_0.0
  * @param[in] view The view to modify
- * @param[in] depth The rendered depth
+ * @param[in] depth @PHYSICAL_PIXELS The rendered depth
  * @warning Writes the Actor render property SIZE_DEPTH directly and bypasses
  * layout.
  * @see SetSizeWidth
@@ -443,7 +443,7 @@ DALI_UI_API Extension::UiScalePolicy GetUiScalePolicy(Ui::View view);
 /**
  * @brief Returns the effective layout scale of the view.
  *
- * The factor the layout pass multiplies the view's natural lengths by: the window scale
+ * The factor the layout pass multiplies the view's lengths in logical pixels by: the window scale
  * of the view's Window times the UI-scale term its UiScalePolicy selects, as
  * Extension::LayoutScaleManager describes; 1.0 while scaling is disabled through
  * Extension::LayoutScaleManager::SetScalable(false). A view in no Window has no window
@@ -451,9 +451,9 @@ DALI_UI_API Extension::UiScalePolicy GetUiScalePolicy(Ui::View view);
  * it is computed on every call, so it always reflects the current UI scale, switch and
  * window.
  *
- * A custom view multiplies each natural length it supplies -- a size, offset, radius,
- * thickness or spacing -- by this value exactly once; the constraints OnMeasure() receives
- * and the bounds OnArrange() receives already include it. Inside a ViewImpl subclass call
+ * A custom view multiplies each length in logical pixels it supplies -- a size, offset,
+ * radius, thickness or spacing -- by this value exactly once; the constraints OnMeasure()
+ * receives and the bounds OnArrange() receives already include it: they are physical pixels. Inside a ViewImpl subclass call
  * it as Ui::Extension::View::GetEffectiveLayoutScale(*this): there an unqualified
  * Extension:: names CustomActorImpl::Extension.
  *

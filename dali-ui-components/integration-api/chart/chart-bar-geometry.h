@@ -30,7 +30,9 @@ namespace Ui
 namespace Integration
 {
 /**
- * @brief Describes one rounded bar body in canvas pixels for rendering, animation and selection.
+ * @brief Describes one rounded bar body in canvas units for rendering, animation and selection.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
  */
 struct ChartBarGeometry
 {
@@ -44,7 +46,7 @@ struct ChartBarGeometry
 
   /**
    * @brief Tests the visible rounded body rather than its enclosing rectangle.
-   * @param[in] point The canvas position in pixels
+   * @param[in] point The canvas position
    * @return True when the point lies inside the rounded body
    */
   bool Contains(const Vector2& point) const

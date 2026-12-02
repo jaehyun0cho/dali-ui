@@ -52,8 +52,8 @@ public:
    * @brief Creates an inner shadow with custom values.
    *
    * @SINCE_3_0.0
-   * @param[in] insets How far the shadow reaches inward from each logical edge
-   * @param[in] blurRadius The blur radius in pixels
+   * @param[in] insets @LOGICAL_PIXELS How far the shadow reaches inward from each logical edge
+   * @param[in] blurRadius @LOGICAL_PIXELS The blur radius
    * @param[in] color The shadow color
    */
   explicit InnerShadow(const Insets& insets, float blurRadius = 0.0f, const UiColor& color = UiColor(0x000000, 0.5f));
@@ -117,7 +117,7 @@ public:
    * Negative values are clamped to zero.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The blur radius in pixels
+   * @param[in] blurRadius @LOGICAL_PIXELS The blur radius
    * @return This inner shadow
    */
   InnerShadow& SetBlurRadius(float blurRadius);
@@ -126,7 +126,7 @@ public:
    * @brief Gets the blur radius.
    *
    * @SINCE_3_0.0
-   * @return The blur radius in pixels
+   * @return @LOGICAL_PIXELS The blur radius
    */
   float GetBlurRadius() const;
 
@@ -134,7 +134,7 @@ public:
    * @brief Sets how far the shadow reaches inward from each logical edge.
    *
    * @SINCE_3_0.0
-   * @param[in] insets The start, end, top, and bottom insets in pixels
+   * @param[in] insets @LOGICAL_PIXELS The start, end, top, and bottom insets
    * @return This inner shadow
    */
   InnerShadow& SetInsets(const Insets& insets);
@@ -143,7 +143,7 @@ public:
    * @brief Gets how far the shadow reaches inward from each logical edge.
    *
    * @SINCE_3_0.0
-   * @return The start, end, top, and bottom insets in pixels
+   * @return @LOGICAL_PIXELS The start, end, top, and bottom insets
    */
   const Insets& GetInsets() const;
 

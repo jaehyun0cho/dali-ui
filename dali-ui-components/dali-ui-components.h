@@ -16,6 +16,8 @@
  *
  */
 
+// The pixel tags @LOGICAL_PIXELS, @PHYSICAL_PIXELS and @PHYSICAL_PIXELS_FIXED are defined in dali-ui-foundation/public-api/types/unit.h.
+
 // EXTERNAL INCLUDES
 // INTERNAL INCLUDES
 #include <dali-ui-components/public-api/chart/bar-series.h>

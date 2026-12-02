@@ -331,11 +331,12 @@ public:
   bool IsDefaultFocusIndicatorEnabled() const;
 
   /**
-   * @brief Sets the default font size.
+   * @brief Sets the default font size for text elements.
    *
    * @SINCE_3_0.0
    * @pre Must not be frozen.
-   * @param[in] fontSize The default font size
+   * @param[in] fontSize @LOGICAL_PIXELS The default font size.
+   * A text control may also multiply it by the system font size scale.
    */
   void SetDefaultFontSize(float fontSize);
 
@@ -343,7 +344,7 @@ public:
    * @brief Retrieves the default font size.
    *
    * @SINCE_3_0.0
-   * @return The default font size
+   * @return @LOGICAL_PIXELS The default font size. A text control may also multiply it by the system font size scale.
    */
   float GetDefaultFontSize() const;
 
@@ -439,11 +440,11 @@ public:
   bool IsPlaceholderTextShownOnFocus() const;
 
   /**
-   * @brief Sets the marquee speed in pixels per second.
+   * @brief Sets the marquee speed per second.
    *
    * @SINCE_3_0.0
    * @pre Must not be frozen.
-   * @param[in] speed The marquee speed in pixels per second
+   * @param[in] speed @LOGICAL_PIXELS The marquee speed per second
    */
   void SetMarqueeSpeed(int speed);
 
@@ -451,7 +452,7 @@ public:
    * @brief Retrieves the marquee speed.
    *
    * @SINCE_3_0.0
-   * @return The marquee speed in pixels per second
+   * @return @LOGICAL_PIXELS The marquee speed per second
    */
   int GetMarqueeSpeed() const;
 
@@ -494,7 +495,7 @@ public:
    *
    * @SINCE_3_0.0
    * @pre Must not be frozen.
-   * @param[in] gap The gap in pixels
+   * @param[in] gap @LOGICAL_PIXELS The gap
    */
   void SetMarqueeGap(float gap);
 
@@ -502,7 +503,7 @@ public:
    * @brief Retrieves the gap before marquee wraps.
    *
    * @SINCE_3_0.0
-   * @return The gap in pixels
+   * @return @LOGICAL_PIXELS The gap
    */
   float GetMarqueeGap() const;
 

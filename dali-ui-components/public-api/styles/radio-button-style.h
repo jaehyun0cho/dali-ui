@@ -155,17 +155,17 @@ public:
   Builder Configure() const;
 
   /**
-   * @brief Returns the minimum width in logical pixels.
+   * @brief Returns the minimum width.
    * @SINCE_3_0.0
-   * @return The minimum width
+   * @return @LOGICAL_PIXELS The minimum width
    * @pre This style handle must be initialized.
    */
   float GetMinimumWidth() const;
 
   /**
-   * @brief Returns the minimum height in logical pixels.
+   * @brief Returns the minimum height.
    * @SINCE_3_0.0
-   * @return The minimum height
+   * @return @LOGICAL_PIXELS The minimum height
    * @pre This style handle must be initialized.
    */
   float GetMinimumHeight() const;
@@ -173,7 +173,7 @@ public:
   /**
    * @brief Returns the padding around the icon.
    * @SINCE_3_0.0
-   * @return The content padding in logical pixels
+   * @return @LOGICAL_PIXELS The content padding
    * @pre This style handle must be initialized.
    */
   Insets GetPadding() const;
@@ -181,7 +181,7 @@ public:
   /**
    * @brief Returns the requested icon width.
    * @SINCE_3_0.0
-   * @return The width in logical pixels, or zero when unset
+   * @return @LOGICAL_PIXELS The width, or zero when unset
    * @pre This style handle must be initialized.
    */
   float GetIconWidth() const;
@@ -189,7 +189,7 @@ public:
   /**
    * @brief Returns the requested icon height.
    * @SINCE_3_0.0
-   * @return The height in logical pixels, or zero when unset
+   * @return @LOGICAL_PIXELS The height, or zero when unset
    * @pre This style handle must be initialized.
    */
   float GetIconHeight() const;
@@ -289,7 +289,7 @@ public:
   /**
    * @brief Sets the minimum width.
    * @SINCE_3_0.0
-   * @param[in] width The minimum width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The minimum width
    * @return A reference to this builder
    */
   Builder& SetMinimumWidth(float width) &;
@@ -297,7 +297,7 @@ public:
   /**
    * @brief Sets the minimum width on a temporary builder.
    * @SINCE_3_0.0
-   * @param[in] width The minimum width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The minimum width
    * @return An rvalue reference to this builder
    */
   Builder&& SetMinimumWidth(float width) &&;
@@ -305,7 +305,7 @@ public:
   /**
    * @brief Sets the minimum height.
    * @SINCE_3_0.0
-   * @param[in] height The minimum height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The minimum height
    * @return A reference to this builder
    */
   Builder& SetMinimumHeight(float height) &;
@@ -313,7 +313,7 @@ public:
   /**
    * @brief Sets the minimum height on a temporary builder.
    * @SINCE_3_0.0
-   * @param[in] height The minimum height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The minimum height
    * @return An rvalue reference to this builder
    */
   Builder&& SetMinimumHeight(float height) &&;
@@ -321,7 +321,7 @@ public:
   /**
    * @brief Sets the padding around the icon.
    * @SINCE_3_0.0
-   * @param[in] padding The content padding in logical pixels
+   * @param[in] padding @LOGICAL_PIXELS The content padding
    * @return A reference to this builder
    */
   Builder& SetPadding(const Insets& padding) &;
@@ -329,7 +329,7 @@ public:
   /**
    * @brief Sets the padding around the icon on a temporary builder.
    * @SINCE_3_0.0
-   * @param[in] padding The content padding in logical pixels
+   * @param[in] padding @LOGICAL_PIXELS The content padding
    * @return An rvalue reference to this builder
    */
   Builder&& SetPadding(const Insets& padding) &&;
@@ -341,7 +341,7 @@ public:
    * width. An unset width follows the effective icon height.
    *
    * @SINCE_3_0.0
-   * @param[in] width The requested width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The requested width
    * @return A reference to this builder
    */
   Builder& SetIconWidth(float width) &;
@@ -353,7 +353,7 @@ public:
    * width. An unset width follows the effective icon height.
    *
    * @SINCE_3_0.0
-   * @param[in] width The requested width in logical pixels
+   * @param[in] width @LOGICAL_PIXELS The requested width
    * @return An rvalue reference to this builder
    */
   Builder&& SetIconWidth(float width) &&;
@@ -366,7 +366,7 @@ public:
    * wrapping content.
    *
    * @SINCE_3_0.0
-   * @param[in] height The requested height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The requested height
    * @return A reference to this builder
    */
   Builder& SetIconHeight(float height) &;
@@ -379,7 +379,7 @@ public:
    * wrapping content.
    *
    * @SINCE_3_0.0
-   * @param[in] height The requested height in logical pixels
+   * @param[in] height @LOGICAL_PIXELS The requested height
    * @return An rvalue reference to this builder
    */
   Builder&& SetIconHeight(float height) &&;

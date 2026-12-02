@@ -153,10 +153,11 @@ public:
   void SetSpatialNavigationEnabled(bool enabled);
 
   /**
-   * @brief Gets the default web page font size in pixels.
+   * @brief Gets the default web page font size.
    *
    * @SINCE_3_0.0
-   * @return The default font size, or 0 when the engine is unavailable
+   * @return @PHYSICAL_PIXELS The default font size, or 0 when the engine is unavailable. dali-ui passes it to the web
+   *         engine unscaled.
    * @supported TIZEN_CHROMIUM
    * @supported TIZEN_LWE
    * @supported WINDOWS_LWE
@@ -164,10 +165,10 @@ public:
   uint32_t GetDefaultFontSize() const;
 
   /**
-   * @brief Sets the default web page font size in pixels.
+   * @brief Sets the default web page font size.
    *
    * @SINCE_3_0.0
-   * @param[in] defaultFontSize The default font size
+   * @param[in] defaultFontSize @PHYSICAL_PIXELS The default font size. dali-ui passes it to the web engine unscaled.
    * @supported TIZEN_CHROMIUM
    * @supported TIZEN_LWE
    * @supported WINDOWS_LWE

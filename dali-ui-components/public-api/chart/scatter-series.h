@@ -127,20 +127,20 @@ public:
   Vector4 GetColor() const;
 
   /**
-   * @brief Sets the radius of each marker, in pixels.
+   * @brief Sets the radius of each marker.
    *
    * Clamped to a minimum of 1.0. The default is 6.0.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The marker radius, in pixels
+   * @param[in] radius @LOGICAL_PIXELS The marker radius
    */
   void SetMarkerRadius(float radius);
 
   /**
-   * @brief Retrieves the radius of each marker, in pixels.
+   * @brief Retrieves the radius of each marker.
    *
    * @SINCE_3_0.0
-   * @return The marker radius, in pixels
+   * @return @LOGICAL_PIXELS The marker radius
    */
   float GetMarkerRadius() const;
 

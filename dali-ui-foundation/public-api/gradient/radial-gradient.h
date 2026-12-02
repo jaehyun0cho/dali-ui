@@ -48,8 +48,9 @@ public:
    * @brief Creates a radial gradient value.
    *
    * @SINCE_3_0.0
-   * @param[in] center The center position
-   * @param[in] radius The radius
+   * @param[in] center @LOGICAL_PIXELS The center position
+   * @param[in] radius @LOGICAL_PIXELS The radius.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   Radial(const Vector2& center, float radius);
 
@@ -57,8 +58,9 @@ public:
    * @brief Sets the radial gradient center and radius.
    *
    * @SINCE_3_0.0
-   * @param[in] center The center position
-   * @param[in] radius The radius
+   * @param[in] center @LOGICAL_PIXELS The center position
+   * @param[in] radius @LOGICAL_PIXELS The radius.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   void SetCenterAndRadius(const Vector2& center, float radius);
 
@@ -66,7 +68,8 @@ public:
    * @brief Gets the center position.
    *
    * @SINCE_3_0.0
-   * @return The center position
+   * @return @LOGICAL_PIXELS The center position.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   Vector2 GetCenter() const;
 
@@ -74,7 +77,8 @@ public:
    * @brief Gets the radius.
    *
    * @SINCE_3_0.0
-   * @return The radius
+   * @return @LOGICAL_PIXELS The radius.
+   * With the default Units::OBJECT_BOUNDING_BOX it is a fraction of the bounding box.
    */
   float GetRadius() const;
 

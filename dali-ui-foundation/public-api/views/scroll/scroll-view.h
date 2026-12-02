@@ -51,8 +51,13 @@ class ScrollViewImpl;
  * - Scroll event signals
  * - Drag event signals
  *
- * The content rests at this view's padding (View::SetPadding()). Like every layout length the
- * padding is in natural units and is multiplied by the view's effective scale.
+ * The content rests at this view's padding (View::SetPadding()). Like every layout length, the
+ * padding is in logical pixels.
+ *
+ * Scroll positions -- SetScrollPosition(), GetScrollPosition(), ScrollTo(), ScrollToX(), ScrollToY() and the
+ * DraggingSignal() deltas -- are physical pixels: a scale change does not convert them. The lengths the view is
+ * configured with (padding, SetFocusScrollPeek(), SetKeyScrollStep()) are logical pixels, and
+ * SetMaxFlingDistance() is in fixed physical pixels.
  *
  * Basic usage:
  * @code
@@ -155,7 +160,7 @@ public: // Setters for chaining
    * @brief Sets the scroll position.
    *
    * @SINCE_3_0.0
-   * @param[in] position The scroll position to set
+   * @param[in] position @PHYSICAL_PIXELS The scroll position to set
    */
   void SetScrollPosition(const Vector2& position);
 
@@ -163,7 +168,7 @@ public: // Setters for chaining
    * @brief Gets the current scroll position.
    *
    * @SINCE_3_0.0
-   * @return The current scroll position
+   * @return @PHYSICAL_PIXELS The current scroll position
    */
   Vector2 GetScrollPosition() const;
 
@@ -211,7 +216,7 @@ public: // Setters for chaining
    * @brief Sets the maximum distance by fling action.
    *
    * @SINCE_3_0.0
-   * @param[in] distance The maximum fling distance
+   * @param[in] distance @PHYSICAL_PIXELS_FIXED The maximum fling distance
    */
   void SetMaxFlingDistance(float distance);
 
@@ -219,7 +224,7 @@ public: // Setters for chaining
    * @brief Gets the maximum distance by fling action.
    *
    * @SINCE_3_0.0
-   * @return The maximum fling distance
+   * @return @PHYSICAL_PIXELS_FIXED The maximum fling distance
    */
   float GetMaxFlingDistance() const;
 
@@ -351,8 +356,7 @@ public: // Focus Scroll
    * reduced near the content boundaries.
    *
    * @SINCE_3_0.0
-   * @param[in] peek Extra scroll distance (default: 0.0f, disabled). Like a layout length it is
-   *            in natural units: the view multiplies it by its effective scale.
+   * @param[in] peek @LOGICAL_PIXELS Extra scroll distance (default: 0.0f, disabled), like a layout length.
    */
   void SetFocusScrollPeek(float peek);
 
@@ -360,7 +364,7 @@ public: // Focus Scroll
    * @brief Gets the peek distance applied when auto-scrolling to a focused child.
    *
    * @SINCE_3_0.0
-   * @return The peek distance, as set (natural units)
+   * @return @LOGICAL_PIXELS The peek distance, as set
    */
   float GetFocusScrollPeek() const;
 
@@ -397,11 +401,11 @@ public: // Key Scroll
    * - Next focusable is within @p step  → focus moves there.
    * - Next focusable is beyond @p step, or none → scroll by @p step.
    * PAGE_UP / PAGE_DOWN always scrolls by the full viewport size regardless of this value.
-   * The step is in natural units like a layout length: the view multiplies it by its
-   * effective scale, so a step covers the same part of the content at every scale.
+   * The step is in logical pixels like a layout length, so a step covers the same part of the content at every
+   * scale.
    *
    * @SINCE_3_0.0
-   * @param[in] step Step distance (default: 200.0f)
+   * @param[in] step @LOGICAL_PIXELS Step distance (default: 200.0f)
    */
   void SetKeyScrollStep(float step);
 
@@ -409,7 +413,7 @@ public: // Key Scroll
    * @brief Gets the step distance used for key-based step scrolling.
    *
    * @SINCE_3_0.0
-   * @return The step distance, as set (natural units)
+   * @return @LOGICAL_PIXELS The step distance, as set
    */
   float GetKeyScrollStep() const;
 
@@ -498,7 +502,7 @@ public: // Non-Chainable Methods
    * @brief Scrolls the content to the specified position.
    *
    * @SINCE_3_0.0
-   * @param[in] position The position to scroll to
+   * @param[in] position @PHYSICAL_PIXELS The position to scroll to
    * @param[in] animation Whether to animate the scroll
    */
   void ScrollTo(const Vector2& position, bool animation = true);
@@ -517,7 +521,7 @@ public: // Non-Chainable Methods
    * @brief Scrolls to the specified X position (for horizontal scrolling).
    *
    * @SINCE_3_0.0
-   * @param[in] position The X position
+   * @param[in] position @PHYSICAL_PIXELS The X position
    * @param[in] animation Whether to animate the scroll
    */
   void ScrollToX(float position, bool animation = true);
@@ -526,7 +530,7 @@ public: // Non-Chainable Methods
    * @brief Scrolls to the specified Y position (for vertical scrolling).
    *
    * @SINCE_3_0.0
-   * @param[in] position The Y position
+   * @param[in] position @PHYSICAL_PIXELS The Y position
    * @param[in] animation Whether to animate the scroll
    */
   void ScrollToY(float position, bool animation = true);
@@ -564,10 +568,10 @@ public:
   using DragFinishedSignalType = Signal<void(ScrollView)>;
 
   /**
-   * @brief Dragging signal type.
+   * @brief @PHYSICAL_PIXELS Dragging signal type: scrollView, deltaX, deltaY.
    * @SINCE_3_0.0
    */
-  using DraggingSignalType = Signal<void(ScrollView, float, float)>; // scrollView, deltaX, deltaY
+  using DraggingSignalType = Signal<void(ScrollView, float, float)>;
 
   /**
    * @brief Signal emitted when scroll starts.

@@ -20,6 +20,7 @@
    - [Scroll State Query](#46-scroll-state-query)
    - [Focus and Key Scrolling](#47-focus-and-key-scrolling)
    - [Pan Scroll Control](#48-pan-scroll-control)
+   - [Scale and Units](#49-scale-and-units)
 5. [Programmatic Scrolling](#5-programmatic-scrolling)
 6. [Events (Signals)](#6-events-signals)
 7. [Configuration Style](#7-configuration-style)
@@ -132,7 +133,7 @@ When `Vertical` or `Horizontal` is set and the gesture has a dominant component 
 
 ### 4.1 Scroll Position
 
-The scroll position represents how far the content has been scrolled from its origin, measured in pixels. `(0, 0)` is the top-left (start) of the content.
+The scroll position represents how far the content has been scrolled from its origin, measured in physical pixels: it reflects the view's effective scale (see [4.9 Scale and Units](#49-scale-and-units)). `(0, 0)` is the top-left (start) of the content.
 
 ```cpp
 // Get current scroll position
@@ -156,7 +157,7 @@ Fling (inertia) scrolling is triggered when the user releases a pan gesture with
 The maximum distance the content can travel in a single fling gesture.
 
 ```cpp
-// Default: 6000.0f pixels
+// Default: 6000.0f (fixed physical pixels)
 scrollView.SetMaxFlingDistance(3000.0f);
 
 float dist = scrollView.GetMaxFlingDistance();
@@ -332,7 +333,7 @@ scrollView.SetScrollOnFocus(true);
 // Default: MakeVisible. Other options are Start, Center, and End.
 scrollView.SetFocusScrollToPosition(ScrollToPosition::MakeVisible);
 
-// Add a peek of 24 (natural units) when MakeVisible scrolls to an edge.
+// Add a peek of 24 logical pixels when MakeVisible scrolls to an edge.
 scrollView.SetFocusScrollPeek(24.0f);
 ```
 
@@ -345,7 +346,7 @@ scrollView.SetKeyScrollEnabled(true);
 scrollView.SetKeyScrollStep(200.0f);
 ```
 
-The key scroll step and the peek are natural units like layout lengths: the view multiplies them by its effective scale, so they cover the same part of the content at every scale.
+The key scroll step and the peek are logical pixels like layout lengths: the view multiplies them by its effective scale, so they cover the same part of the content at every scale.
 
 When key scrolling is enabled, arrow navigation follows this principle:
 
@@ -377,6 +378,18 @@ no-target completion.
 
 See [In-Scene Drag and Drop](https://github.sec.samsung.net/NUI/dali-ui/wiki/In-Scene-Drag-and-Drop)
 for edge-only auto-scroll coordination.
+
+---
+
+### 4.9 Scale and Units
+
+`ScrollView` uses logical pixels, physical pixels and fixed physical pixels the same way the layout does (see [Ui Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Ui-Scale#what-follows-the-scale)):
+
+- **Scroll positions are physical pixels.** `GetScrollPosition()`, `SetScrollPosition()`, `ScrollTo()`, `ScrollToX()`, `ScrollToY()` and the `DraggingSignal` deltas reflect the view's effective scale (window scale × UI scale). They are not converted when the scale changes, so after a scale change the same position shows a different part of the content. Compare a scroll position with another length in physical pixels, such as a view's size after layout (`Actor::Property::SIZE`), not with a design distance (see the example in section 6). Before the first layout the clamp uses the requested sizes and the current scale, so set a restored position after the first layout pass.
+- **Lengths you configure are logical pixels** and follow the effective scale like any layout length: the padding of the `ScrollView` (the content rests at the padding), `SetFocusScrollPeek()`, `SetKeyScrollStep()`, the mouse wheel step (120 per notch), the overscroll limits and the keyboard edge bump of `BounceEdgeEffect`, and `PageScrollView::SetPageSize()`. A scroll bar's thickness, offset and minimum size are logical pixels too. The getters return the configured value; it is not multiplied by the scale.
+- **Input stays in fixed physical pixels.** The pan threshold (5 physical pixels) and `MaxFlingDistance` do not follow the scale, and the drag (the content follows the finger 1:1) and fling velocities are physical pixels.
+
+`RecyclerView` follows the same rules: `ScrollBy()`, `SetScrollOffset()` and `GetScrollOffset()` are physical pixels, while `SetCacheExtent()`, `SetKeyScrollStep()`, `SetFocusScrollPeek()`, `ItemsLayouter::SetItemExtent()` / `SetItemSpacing()`, `ItemDecoration::GetItemOffsets()` and the group body margins are logical pixels, multiplied by the view's effective scale. Scroll requests made after an effective-scale change and before the next layout pass use the previous layout geometry; with the built-in layouters, the layout pass that follows the scale change lays the items out again at the new scale.
 
 ---
 
@@ -491,7 +504,7 @@ public:
 
     void OnDragging(ScrollView scrollView, float deltaX, float deltaY)
     {
-        // deltaX, deltaY: pixels moved since last event
+        // deltaX, deltaY: physical pixels moved since last event
         // Use for parallax effects or header collapse animations
     }
 
@@ -519,7 +532,7 @@ scrollView.DragFinishedSignal().Connect(&handler, &MyScrollHandler::OnDragFinish
 User touches screen
         │
         ▼
-  [pan threshold: 5px]
+  [pan threshold: 5 physical pixels]
         │
         ▼
   DragStartedSignal ──► ScrollStartedSignal
@@ -548,10 +561,12 @@ User touches screen
 ```cpp
 void OnDragging(ScrollView scrollView, float deltaX, float deltaY)
 {
-    float scrollY = scrollView.GetScrollPosition().y;
+    float scrollY = scrollView.GetScrollPosition().y; // physical pixels
 
-    // Collapse header when scrolled down more than 100px
-    float headerOpacity = std::max(0.0f, 1.0f - scrollY / 100.0f);
+    // Fade the header out while the content scrolls by the header's height. After layout
+    // the header's size is in physical pixels too, so both values reflect the same scale.
+    const float headerHeight = mHeader.GetProperty<Vector3>(Actor::Property::SIZE).height;
+    float headerOpacity = headerHeight > 0.0f ? std::max(0.0f, 1.0f - scrollY / headerHeight) : 1.0f;
     mHeader.SetOpacity(headerOpacity);
 }
 ```
@@ -602,7 +617,7 @@ This is the recommended style for `View`, `ScrollView`, and other handle classes
 | Property | Default |
 |---|---|
 | `ScrollDirection` | `Vertical` |
-| `MaxFlingDistance` | `6000.0f` px |
+| `MaxFlingDistance` | `6000.0f` (fixed physical pixels) |
 | `MinimumFlingDuration` | `1000` ms |
 | `MaximumFlingDuration` | `2000` ms |
 | `FlingSensitivity` | `1.0f` |
@@ -611,7 +626,7 @@ This is the recommended style for `View`, `ScrollView`, and other handle classes
 | `VerticalScrollBarVisibility` | `Auto` |
 | `HorizontalScrollBarVisibility` | `Auto` |
 | `PanScrollEnabled` | `true` |
-| Pan threshold | `5.0f` px (internal, not configurable) |
+| Pan threshold | `5.0f` (fixed physical pixels; internal, not configurable) |
 
 ---
 

@@ -61,9 +61,11 @@ public:
   void SetDataSource(std::shared_ptr<GroupDataSource> source);
   void ClearDataSource();
 
-  void  SetInnerAdapter(ItemAdapter inner);
+  void SetInnerAdapter(ItemAdapter inner);
+  /// @brief @LOGICAL_PIXELS Returns the gap height.
   float GetGapHeight() const;
-  void  SetGapHeight(float height);
+  /// @brief @LOGICAL_PIXELS Sets the gap height.
+  void SetGapHeight(float height);
 
   Dali::Signal<void(ItemViewHolder&)>& CreateHeaderViewHolderSignal();
   Dali::Signal<void(ItemViewHolder&)>& BindHeaderViewHolderSignal();

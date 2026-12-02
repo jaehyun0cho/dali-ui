@@ -73,9 +73,9 @@ public:
     PULLDECAY
   };
 
-  using PullSignalType     = Dali::Signal<void(float, float)>; ///< (deltaDistance, displacement)
+  using PullSignalType     = Dali::Signal<void(float, float)>; ///< @PHYSICAL_PIXELS (deltaDistance, displacement)
   using ReleaseSignalType  = Dali::Signal<void()>;
-  using AbsorbSignalType   = Dali::Signal<void(float)>; ///< (velocity)
+  using AbsorbSignalType   = Dali::Signal<void(float)>; ///< @PHYSICAL_PIXELS (velocity)
   using FinishedSignalType = Dali::Signal<void()>;
 
 public:
@@ -120,8 +120,8 @@ public:
    * @brief Called while the user drags past the edge.
    *
    * @SINCE_3_0.0
-   * @param[in] deltaDistance  Incremental drag distance (px) since last call.
-   * @param[in] displacement   Total displacement from the edge boundary (px).
+   * @param[in] deltaDistance  @PHYSICAL_PIXELS Incremental drag distance since last call.
+   * @param[in] displacement   @PHYSICAL_PIXELS Total displacement from the edge boundary.
    */
   void OnPull(float deltaDistance, float displacement);
 
@@ -138,7 +138,7 @@ public:
    * that follows the scroll view's effective scale.
    *
    * @SINCE_3_0.0
-   * @param[in] velocity  Velocity at impact (px/ms).
+   * @param[in] velocity  @PHYSICAL_PIXELS Velocity at impact, per millisecond.
    */
   void OnAbsorb(float velocity);
 

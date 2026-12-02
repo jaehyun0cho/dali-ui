@@ -108,7 +108,7 @@ namespace Transform
  * @brief Selects which of a visual's transform values are proportional to the attached View's size.
  *
  * A value whose flag is set is a fraction of the attached View's size, where 1.0f is the full
- * size. A value whose flag is unset is an absolute length in pixels.
+ * size. A value whose flag is unset is a length in logical pixels.
  *
  * The default is ALL, so every offset and size value is proportional unless changed.
  *
@@ -118,7 +118,7 @@ namespace Transform
 enum class ProportionFlags : uint8_t
 {
   /**
-   * @brief Every offset and size value is an absolute length in pixels.
+   * @brief Every offset and size value is a length in logical pixels.
    * @SINCE_3_0.0
    */
   NONE = 0x0,

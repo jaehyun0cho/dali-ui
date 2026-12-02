@@ -42,6 +42,8 @@ class MarkdownViewStyleImpl;
 /**
  * @brief Defines the style used by MarkdownView.
  * @SINCE_3_0.0
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class.
  */
 class DALI_UI_COMPONENTS_API MarkdownViewStyle : public UiStyle
 {
@@ -112,6 +114,8 @@ public: // Not intended for application developers
 /**
  * @brief Builds a MarkdownViewStyle.
  * @SINCE_3_0.0
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class.
  */
 class DALI_UI_COMPONENTS_API MarkdownViewStyle::Builder
 {

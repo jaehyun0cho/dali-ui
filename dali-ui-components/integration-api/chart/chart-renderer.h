@@ -107,6 +107,8 @@ private:
 
 /**
  * @brief Renders the dynamic data layer: lines, bars, markers, etc.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
  */
 class DataRenderer
 {
@@ -174,6 +176,8 @@ private:
 
 /**
  * @brief Renders interactive overlay elements onto the overlay CanvasView layer.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
  */
 class OverlayRenderer
 {

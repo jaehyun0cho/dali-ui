@@ -155,7 +155,7 @@ struct ImageViewPropertyIndex
     ///////////////////////////////////////////////////////////////////////////////
 
     /**
-     * @brief The desired image width hint for the image loader, in pixels.
+     * @brief The desired image width hint for the image loader, in image pixels.
      * @SINCE_3_0.0
      * @details Name "desiredWidth", type Property::INTEGER.
      * @note See also: ImageView::SetDesiredWidth(), ImageView::GetDesiredWidth().
@@ -163,7 +163,7 @@ struct ImageViewPropertyIndex
     DESIRED_WIDTH,
 
     /**
-     * @brief The desired image height hint for the image loader, in pixels.
+     * @brief The desired image height hint for the image loader, in image pixels.
      * @SINCE_3_0.0
      * @details Name "desiredHeight", type Property::INTEGER.
      * @note See also: ImageView::SetDesiredHeight(), ImageView::GetDesiredHeight().

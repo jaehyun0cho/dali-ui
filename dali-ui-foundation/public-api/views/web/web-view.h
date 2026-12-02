@@ -560,7 +560,7 @@ public: // Getters
    * @brief Gets the scroll position.
    *
    * @SINCE_3_0.0
-   * @return The current scroll position
+   * @return @PHYSICAL_PIXELS The current scroll position
    * @supported TIZEN_CHROMIUM
    * @supported TIZEN_LWE
    * @supported WINDOWS_LWE
@@ -571,7 +571,7 @@ public: // Getters
    * @brief Gets the scroll size.
    *
    * @SINCE_3_0.0
-   * @return The scroll size
+   * @return @PHYSICAL_PIXELS The scroll size
    * @supported TIZEN_CHROMIUM
    */
   Dali::Vector2 GetScrollSize() const;
@@ -580,7 +580,7 @@ public: // Getters
    * @brief Gets the content size.
    *
    * @SINCE_3_0.0
-   * @return The content size
+   * @return @PHYSICAL_PIXELS The content size
    * @supported TIZEN_CHROMIUM
    */
   Dali::Vector2 GetContentSize() const;
@@ -785,8 +785,8 @@ public: // Actions
    * @brief Scrolls by the specified delta.
    *
    * @SINCE_3_0.0
-   * @param[in] deltaX The horizontal scroll delta
-   * @param[in] deltaY The vertical scroll delta
+   * @param[in] deltaX @PHYSICAL_PIXELS The horizontal scroll delta
+   * @param[in] deltaY @PHYSICAL_PIXELS The vertical scroll delta
    * @supported TIZEN_CHROMIUM
    * @supported TIZEN_LWE
    * @supported WINDOWS_LWE
@@ -797,8 +797,8 @@ public: // Actions
    * @brief Scrolls by edge delta.
    *
    * @SINCE_3_0.0
-   * @param[in] deltaX The horizontal scroll delta
-   * @param[in] deltaY The vertical scroll delta
+   * @param[in] deltaX @PHYSICAL_PIXELS The horizontal scroll delta
+   * @param[in] deltaY @PHYSICAL_PIXELS The vertical scroll delta
    * @return True on success
    * @supported TIZEN_CHROMIUM
    */
@@ -862,7 +862,7 @@ public: // Actions
    *
    * @SINCE_3_0.0
    * @param[in] scaleFactor The scale factor
-   * @param[in] point The point to scale around
+   * @param[in] point @PHYSICAL_PIXELS The point to scale around
    * @supported TIZEN_CHROMIUM
    */
   void SetScaleFactor(float scaleFactor, Dali::Vector2 point);
@@ -873,8 +873,8 @@ public: // Actions
    * @SINCE_3_0.0
    * @param[in] yDirection True for Y direction
    * @param[in] step The wheel step
-   * @param[in] x The X coordinate
-   * @param[in] y The Y coordinate
+   * @param[in] x @PHYSICAL_PIXELS The X coordinate
+   * @param[in] y @PHYSICAL_PIXELS The Y coordinate
    * @supported TIZEN_CHROMIUM
    * @supported TIZEN_LWE
    * @supported WINDOWS_LWE
@@ -1214,7 +1214,7 @@ public: // Additional APIs
    * requested value.
    *
    * @SINCE_3_0.0
-   * @param[in] position The horizontal and vertical scroll offsets
+   * @param[in] position @PHYSICAL_PIXELS The horizontal and vertical scroll offsets
    * @supported TIZEN_CHROMIUM
    * @supported TIZEN_LWE
    * @supported WINDOWS_LWE

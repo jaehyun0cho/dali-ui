@@ -135,7 +135,7 @@ public:
    * @brief Sets the initial main size of the flex item before grow/shrink.
    *
    * @SINCE_3_0.0
-   * @param[in] basis The flex basis value (use WRAP_CONTENT for auto)
+   * @param[in] basis @LOGICAL_PIXELS The flex basis value (use WRAP_CONTENT for auto)
    * @return Reference to this for chaining
    */
   FlexLayoutParams& SetFlexBasis(float basis);
@@ -144,7 +144,7 @@ public:
    * @brief Gets the flex basis value.
    *
    * @SINCE_3_0.0
-   * @return The flex basis
+   * @return @LOGICAL_PIXELS The flex basis
    */
   float GetFlexBasis() const;
 

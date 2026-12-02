@@ -165,14 +165,14 @@ public:
   /**
    * @brief Returns the Padding construction default.
    * @SINCE_3_0.0
-   * @return The authored value
+   * @return @LOGICAL_PIXELS The authored value
    */
   float GetPadding() const;
 
   /**
    * @brief Returns the TooltipPadding construction default.
    * @SINCE_3_0.0
-   * @return The authored value
+   * @return @LOGICAL_PIXELS The authored value
    */
   float GetTooltipPadding() const;
 
@@ -324,7 +324,7 @@ public:
   /**
    * @brief Sets the Padding construction default.
    * @SINCE_3_0.0
-   * @param[in] value The finite non-negative chart padding in pixels
+   * @param[in] value @LOGICAL_PIXELS The finite non-negative chart padding
    * @return This builder
    */
   Builder& SetPadding(float value) &;
@@ -332,7 +332,7 @@ public:
   /**
    * @brief Sets the Padding construction default on a temporary builder.
    * @SINCE_3_0.0
-   * @param[in] value The authored value
+   * @param[in] value @LOGICAL_PIXELS The authored value
    * @return This builder
    */
   Builder&& SetPadding(float value) &&;
@@ -340,7 +340,7 @@ public:
   /**
    * @brief Sets the TooltipPadding construction default.
    * @SINCE_3_0.0
-   * @param[in] value The finite non-negative tooltip padding in pixels
+   * @param[in] value @LOGICAL_PIXELS The finite non-negative tooltip padding
    * @return This builder
    */
   Builder& SetTooltipPadding(float value) &;
@@ -348,7 +348,7 @@ public:
   /**
    * @brief Sets the TooltipPadding construction default on a temporary builder.
    * @SINCE_3_0.0
-   * @param[in] value The authored value
+   * @param[in] value @LOGICAL_PIXELS The authored value
    * @return This builder
    */
   Builder&& SetTooltipPadding(float value) &&;

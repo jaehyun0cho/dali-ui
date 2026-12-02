@@ -255,7 +255,7 @@ bool enabled = imageView.IsImageLoadWithViewSizeEnabled();
 - 뷰의 결정된 레이아웃 크기로 이미지가 (재)로드됨
 - 작은 화면에 표시할 때 전체 해상도 이미지를 로드하지 않아도 됨
 - 방향: 뷰 크기 → 이미지 로드 크기
-- natural size는 현재 뷰 크기를 natural 단위로 나타낸 값이므로, WRAP_CONTENT 뷰는 어떤 스케일에서도 크기가 유지됨
+- natural size는 현재 뷰 크기를 logical pixels로 나타낸 값이므로, WRAP_CONTENT 뷰는 어떤 스케일에서도 크기가 유지됨
 
 ---
 
@@ -424,7 +424,7 @@ bool borderOnly = imageView.IsNPatchBorderOnly();
 | ![Original](./assets/ImageView/np_original.svg) | ![Stretched](./assets/ImageView/np_stretched.svg) | ![NPatch Applied](./assets/ImageView/np_applied.svg) |
 
 **핵심 포인트:**
-- 🔳 **모서리**는 원래 크기 그대로 유지: 소스 픽셀은 natural 단위이므로 View의 유효 스케일만큼 그려집니다(스케일 2에서 10픽셀 테두리는 20픽셀)
+- 🔳 **모서리**는 원래 크기 그대로 유지: border 값은 소스 이미지의 image pixels이며, 고정 테두리는 View의 유효 스케일로 그려집니다. image pixel 하나를 logical pixel 하나로 그립니다(스케일 2에서 10 image pixels 테두리는 20 physical pixels를 차지하며, 비주얼이 테두리를 담지 못할 때만 더 작아짐)
 - ↔️ **위/아래 가장자리**는 가로로만 늘어남
 - ↕️ **왼쪽/오른쪽 가장자리**는 세로로만 늘어남
 - 🟧 **중앙**은 가로세로 모두 늘어남

@@ -71,12 +71,13 @@ public:
   UiColor GetTextColor() const;
 
   /**
-   * @brief Sets the font size.
+   * @brief @LOGICAL_PIXELS Sets the font size.
    * @SINCE_3_0.0
    * @pre The size must be finite and non-negative; a violation triggers an assertion.
    * @note Zero is also passed unchanged to the internal Label, without substituting the default preset size.
    */
-  void  SetFontSize(float fontSize);
+  void SetFontSize(float fontSize);
+  /// @brief @LOGICAL_PIXELS Returns the font size.
   float GetFontSize() const;
 
   void         SetFontFamily(const Dali::String& fontFamily);

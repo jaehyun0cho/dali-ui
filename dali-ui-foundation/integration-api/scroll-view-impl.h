@@ -91,12 +91,12 @@ public: // API
   View GetContent() const;
 
   /**
-   * @brief Gets the scroll position.
+   * @brief @PHYSICAL_PIXELS Gets the scroll position.
    */
   Vector2 GetScrollPosition() const;
 
   /**
-   * @brief Sets the scroll position.
+   * @brief @PHYSICAL_PIXELS Sets the scroll position.
    */
   void SetScrollPosition(const Vector2& position);
 
@@ -106,22 +106,22 @@ public: // API
   bool IsScrolling() const;
 
   /**
-   * @brief Gets the scrollable width.
+   * @brief @PHYSICAL_PIXELS Gets the scrollable width.
    */
   float GetScrollableWidth() const;
 
   /**
-   * @brief Sets the scrollable width.
+   * @brief @PHYSICAL_PIXELS Sets the scrollable width.
    */
   void SetScrollableWidth(float width);
 
   /**
-   * @brief Gets the scrollable height.
+   * @brief @PHYSICAL_PIXELS Gets the scrollable height.
    */
   float GetScrollableHeight() const;
 
   /**
-   * @brief Sets the scrollable height.
+   * @brief @PHYSICAL_PIXELS Sets the scrollable height.
    */
   void SetScrollableHeight(float height);
 
@@ -161,12 +161,12 @@ public: // API
   bool IsPanScrollEnabled() const;
 
   /**
-   * @brief Gets the maximum fling distance.
+   * @brief @PHYSICAL_PIXELS_FIXED Gets the maximum fling distance.
    */
   float GetMaxFlingDistance() const;
 
   /**
-   * @brief Sets the maximum fling distance.
+   * @brief @PHYSICAL_PIXELS_FIXED Sets the maximum fling distance.
    */
   void SetMaxFlingDistance(float distance);
 
@@ -221,7 +221,7 @@ public: // API
   void SetOverScrollMode(OverScrollMode mode);
 
   /**
-   * @brief Scrolls to the specified position.
+   * @brief @PHYSICAL_PIXELS Scrolls to the specified position.
    */
   void ScrollTo(const Vector2& position, bool animation);
 
@@ -231,12 +231,12 @@ public: // API
   void ScrollTo(View child, bool animation, ScrollToPosition scrollToPosition);
 
   /**
-   * @brief Scrolls to the specified X position.
+   * @brief @PHYSICAL_PIXELS Scrolls to the specified X position.
    */
   void ScrollToX(float position, bool animation);
 
   /**
-   * @brief Scrolls to the specified Y position.
+   * @brief @PHYSICAL_PIXELS Scrolls to the specified Y position.
    */
   void ScrollToY(float position, bool animation);
 
@@ -261,12 +261,12 @@ public: // API
   ScrollToPosition GetFocusScrollToPosition() const;
 
   /**
-   * @brief Sets the peek distance applied when auto-scrolling to a focused child.
+   * @brief @LOGICAL_PIXELS Sets the peek distance applied when auto-scrolling to a focused child.
    */
   void SetFocusScrollPeek(float peek);
 
   /**
-   * @brief Gets the peek distance applied when auto-scrolling to a focused child.
+   * @brief @LOGICAL_PIXELS Gets the peek distance applied when auto-scrolling to a focused child.
    */
   float GetFocusScrollPeek() const;
 
@@ -285,8 +285,7 @@ public: // API
   bool IsKeyScrollEnabled() const;
 
   /**
-   * @brief Sets the step distance used for key-based step scrolling, in natural units
-   * (multiplied by the effective scale where it is used).
+   * @brief @LOGICAL_PIXELS Sets the step distance used for key-based step scrolling.
    *
    * Acts as both the proximity threshold (focus jumps if next item is within this
    * distance) and the scroll step size (scrolled by this amount when no nearby
@@ -295,7 +294,7 @@ public: // API
   void SetKeyScrollStep(float step);
 
   /**
-   * @brief Gets the step distance used for key-based step scrolling.
+   * @brief @LOGICAL_PIXELS Gets the step distance used for key-based step scrolling.
    */
   float GetKeyScrollStep() const;
 
@@ -347,14 +346,14 @@ public: // API
   // Viewport query
 
   /**
-   * @brief Returns the current viewport width (pixels).
+   * @brief @PHYSICAL_PIXELS Returns the current viewport width.
    *
    * Reflects the last layout pass; zero before first layout.
    */
   float GetViewportWidth() const;
 
   /**
-   * @brief Returns the current viewport height (pixels).
+   * @brief @PHYSICAL_PIXELS Returns the current viewport height.
    *
    * Reflects the last layout pass; zero before first layout.
    */
@@ -394,7 +393,7 @@ public: // API
 
 protected:
   /**
-   * @brief Converts velocity to movement distance.
+   * @brief @PHYSICAL_PIXELS Converts velocity to movement distance.
    */
   Vector2 VelocityToMovement(const Vector2& velocity) const;
 
@@ -404,12 +403,12 @@ protected:
   Vector2 AdjustMovement(const Vector2& movement) const;
 
   /**
-   * @brief Adjusts delta to stay within bounds.
+   * @brief @PHYSICAL_PIXELS Adjusts delta to stay within bounds.
    */
   Vector2 AdjustDelta(const Vector2& movement, const Vector2& currentPosition);
 
   /**
-   * @brief Adjusts scroll position to valid range.
+   * @brief @PHYSICAL_PIXELS Adjusts scroll position to valid range.
    */
   Vector2 AdjustScrollPosition(const Vector2& position) const;
 
@@ -419,13 +418,13 @@ protected:
   Vector2 GetScrollPositionForChild(View child, Vector2 current) const;
 
   /**
-   * @brief Converts a content actor position to the scroll position: its distance from the
-   * rest offset ApplyScrollPosition() places the content at (the padding in rendered pixels).
+   * @brief @PHYSICAL_PIXELS Converts a content actor position to the scroll position: its distance from the
+   * rest offset ApplyScrollPosition() places the content at (the padding in physical pixels).
    */
   Vector2 ContentPositionToScrollPosition(const Vector2& content) const;
 
   /**
-   * @brief Converts scroll position to delta.
+   * @brief @PHYSICAL_PIXELS Converts scroll position to delta.
    */
   Vector2 DeltaFromScrollPosition(const Vector2& scrollPosition) const;
 
@@ -439,7 +438,7 @@ protected:
   void CancelScrollAnimation();
 
   /**
-   * @brief Scrolls to @p position over @p durationSec seconds.
+   * @brief @PHYSICAL_PIXELS Scrolls to @p position over @p durationSec seconds.
    *
    * Uses an EASE_OUT_SINE curve.  If durationSec <= 0 the content is snapped
    * immediately with no animation.
@@ -447,7 +446,7 @@ protected:
   void ScrollToWithDuration(const Vector2& position, float durationSec);
 
   /**
-   * @brief Called inside OnDragFinished just before the scroll/fling animation starts.
+   * @brief @PHYSICAL_PIXELS Called inside OnDragFinished just before the scroll/fling animation starts.
    *
    * @p targetPosition is the computed fling destination (or the current scroll
    * position when there is no fling).  @p durationSec is the computed fling
@@ -737,7 +736,7 @@ private:
   ScrollViewImpl& operator=(ScrollViewImpl&&)      = delete;
 
   // Accumulates timestamped touch positions and computes a weighted-average
-  // velocity over a recent time window.  Velocity is in pixels per millisecond.
+  // velocity over a recent time window.  Velocity is in physical pixels per millisecond.
   struct VelocityTracker
   {
     struct Sample
@@ -767,7 +766,7 @@ private:
     }
 
     // Weighted average of consecutive-sample velocities; recent samples have
-    // higher weight (exp(-age/WEIGHT_TAU)).  Returns px/ms.
+    // higher weight (exp(-age/WEIGHT_TAU)).  Returns physical pixels per millisecond.
     Vector2 Compute() const;
   };
 
@@ -788,8 +787,8 @@ private:
   bool            mIsScrolling;          ///< Is scrolling in progress
   float           mViewportWidth;        ///< Viewport width
   float           mViewportHeight;       ///< Viewport height
-  float           mMaximumStartY;        ///< Content rest Y: the top padding in rendered pixels
-  float           mMaximumStartX;        ///< Content rest X: the start padding in rendered pixels
+  float           mMaximumStartY;        ///< Content rest Y: the top padding in physical pixels
+  float           mMaximumStartX;        ///< Content rest X: the start padding in physical pixels
   float           mMinimumStartY;        ///< Minimum start Y position
   float           mMinimumStartX;        ///< Minimum start X position
   bool            mHasScrollableArea;    ///< Has scrollable area
@@ -797,11 +796,11 @@ private:
   // Focus-scroll behaviour
   bool             mScrollOnFocus;         ///< Auto-scroll to child when it gains focus
   ScrollToPosition mFocusScrollToPosition; ///< Target position for focus-triggered scroll
-  float            mFocusScrollPeek;       ///< Extra scroll distance past the item edge on focus (MakeVisible only) (natural units)
+  float            mFocusScrollPeek;       ///< Extra scroll distance past the item edge on focus (MakeVisible only) (logical pixels)
 
   // Key-scroll behaviour
   bool           mKeyScrollEnabled;   ///< Whether key-based step scrolling is active
-  float          mKeyScrollStep;      ///< Proximity threshold and step size for key scrolling (natural units)
+  float          mKeyScrollStep;      ///< Proximity threshold and step size for key scrolling (logical pixels)
   View           mKeyScrollLastChild; ///< Content child that last triggered a case-3 focus transfer to Self()
   FocusDirection mKeyScrollLastDir;   ///< Direction of that transfer (only valid when mKeyScrollLastChild is set)
 
@@ -815,7 +814,7 @@ private:
   // Pan gesture
   PanGestureDetector mPanGestureDetector; ///< Pan gesture detector
   bool               mPanScrollEnabled;   ///< Whether direct pan input can scroll content
-  float              mPanThreshold;       ///< Additional displacement threshold (px) after Pan is recognized
+  float              mPanThreshold;       ///< Additional displacement threshold after Pan is recognized, in fixed physical pixels
   Vector2            mLastPanPosition;    ///< Last pan position
   VelocityTracker    mVelocityTracker;    ///< Touch-history velocity tracker for fling
 

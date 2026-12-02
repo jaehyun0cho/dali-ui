@@ -42,6 +42,8 @@ class CheckBoxStyleImpl;
 /**
  * @brief Style values used to initialize CheckBox appearance and layout.
  * @SINCE_3_0.0
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class.
  */
 class DALI_UI_COMPONENTS_API CheckBoxStyle : public UiStyle
 {
@@ -102,6 +104,8 @@ public: // Not intended for application developers
  * A zero icon size remains unset: the width follows the resolved height, and the height follows the content height.
  * A zero font size is passed unchanged to the internal Label, without substituting the default preset size.
  * @SINCE_3_0.0
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class.
  */
 class DALI_UI_COMPONENTS_API CheckBoxStyle::Builder
 {

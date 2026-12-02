@@ -245,29 +245,28 @@ private:
  * Bounds effect offsets and slide distances are expressed in one of three
  * units. The unit determines what the @c value field of a
  * @c LayoutBoundsLength is multiplied by when the dispatcher resolves the
- * effect into rendered coordinates as the ENTER or EXIT transition starts.
+ * effect into physical pixels as the ENTER or EXIT transition starts.
  * @SINCE_3_0.0
  */
 enum class LayoutBoundsUnit : uint8_t
 {
-  PIXEL           = 0, ///< Natural units, like a margin: multiplied by the effective scale of the view that enters or exits @SINCE_3_0.0
+  PIXEL           = 0, ///< Logical pixels, like a margin, of the view that enters or exits @SINCE_3_0.0
   SELF_FRACTION   = 1, ///< Fraction of the child's own arranged width/height @SINCE_3_0.0
   PARENT_FRACTION = 2  ///< Fraction of the parent's arranged width/height @SINCE_3_0.0
 };
 
 /**
- * @brief A scalar length expressed in natural units, child fraction, or parent fraction.
+ * @brief A scalar length in logical pixels, or a fraction of the child's or the parent's size.
  *
  * Negative values are permitted — they encode a direction (e.g. a slide
  * starts from the negative side of an edge).
  *
- * A PIXEL length is in natural units: the dispatcher multiplies it by the
- * effective scale of the view that enters or exits
- * (Extension::View::GetEffectiveLayoutScale()), the scale its margin and requested
+ * A PIXEL length is in logical pixels of the view that enters or exits: the dispatcher
+ * multiplies it by that view's effective scale, the scale its margin and requested
  * size follow, so Pixel(40.0f) moves the view
- * 80 rendered pixels at an effective scale of 2.0. For an ENTER or EXIT inherited
+ * 80 physical pixels at an effective scale of 2.0. For an ENTER or EXIT inherited
  * from a LayoutReflowScope::SUBTREE owner the scale is the descendant's, not the
- * owner's. The fractions are fractions of rendered sizes and are not scaled again:
+ * owner's. The fractions are fractions of physical sizes and are not scaled again:
  * SELF_FRACTION of the view's own size (its final bounds for an ENTER, its current
  * bounds for an EXIT), which carries the view's scale, and PARENT_FRACTION of the
  * parent's arranged size, which carries the parent's scale, not the view's.
@@ -279,16 +278,17 @@ enum class LayoutBoundsUnit : uint8_t
  * Finite-value validation occurs when the containing effect is registered.
  *
  * @code
- *   LayoutBoundsLength::Pixel(40.0f);          // 40 natural units (x the view's effective scale)
+ *   LayoutBoundsLength::Pixel(40.0f);          // 40 logical pixels
  *   LayoutBoundsLength::SelfFraction(1.0f);    // one child width/height
  *   LayoutBoundsLength::ParentFraction(0.5f);  // half of parent width/height
  * @endcode
  */
 struct DALI_UI_API LayoutBoundsLength
 {
-  float            value{0.0f};
+  float            value{0.0f}; ///< @LOGICAL_PIXELS The length. With SELF_FRACTION or PARENT_FRACTION it is a fraction of that size.
   LayoutBoundsUnit unit{LayoutBoundsUnit::PIXEL};
 
+  /// @brief @LOGICAL_PIXELS Creates a length with LayoutBoundsUnit::PIXEL.
   static constexpr LayoutBoundsLength Pixel(float v)
   {
     return {v, LayoutBoundsUnit::PIXEL};
@@ -759,13 +759,13 @@ struct DALI_UI_API LayoutAnimatorContext
   float GetRawProgress() const;
 
   /**
-   * @brief Returns the entry bounds in visual coordinates, mirrored for RTL parents.
+   * @brief @PHYSICAL_PIXELS Returns the entry bounds, mirrored for RTL parents.
    * @SINCE_3_0.0
    */
   LayoutRect GetFromBounds() const;
 
   /**
-   * @brief Returns the target bounds in visual coordinates, mirrored for RTL parents.
+   * @brief @PHYSICAL_PIXELS Returns the target bounds, mirrored for RTL parents.
    * @SINCE_3_0.0
    */
   LayoutRect GetToBounds() const;

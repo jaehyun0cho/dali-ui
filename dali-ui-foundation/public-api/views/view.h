@@ -122,7 +122,7 @@ public: // Property & enumeration declarations
     enum
     {
       /**
-       * @brief The outer space around the View.
+       * @brief @LOGICAL_PIXELS The outer space around the View.
        * @SINCE_3_0.0
        * @details Name "margin", type Property::VECTOR4, ordered as start, end, top, bottom.
        * @note Margin property is to be supported by Layout algorithms and containers in future.
@@ -130,14 +130,14 @@ public: // Property & enumeration declarations
       MARGIN = PROPERTY_START_INDEX,
 
       /**
-       * @brief The inner space of the View.
+       * @brief @LOGICAL_PIXELS The inner space of the View.
        * @SINCE_3_0.0
        * @details Name "padding", type Property::VECTOR4, ordered as start, end, top, bottom.
        */
       PADDING,
 
       /**
-       * @brief The width requested by the View for measurement.
+       * @brief @LOGICAL_PIXELS The width requested by the View for measurement.
        * @SINCE_3_0.0
        * @details Name "requestedWidth", type Property::FLOAT.
        * @note WRAP_CONTENT (-1.0f) and MATCH_PARENT (-2.0f) are valid special values.
@@ -145,7 +145,7 @@ public: // Property & enumeration declarations
       REQUESTED_WIDTH,
 
       /**
-       * @brief The height requested by the View for measurement.
+       * @brief @LOGICAL_PIXELS The height requested by the View for measurement.
        * @SINCE_3_0.0
        * @details Name "requestedHeight", type Property::FLOAT.
        * @note WRAP_CONTENT (-1.0f) and MATCH_PARENT (-2.0f) are valid special values.
@@ -153,21 +153,21 @@ public: // Property & enumeration declarations
       REQUESTED_HEIGHT,
 
       /**
-       * @brief The minimum width of the View, applied when it is measured and when it is laid out (see SetMinimumWidth()).
+       * @brief @LOGICAL_PIXELS The minimum width of the View, applied when it is measured and when it is laid out (see SetMinimumWidth()).
        * @SINCE_3_0.0
        * @details Name "minimumWidth", type Property::FLOAT.
        */
       MINIMUM_WIDTH,
 
       /**
-       * @brief The minimum height of the View, applied when it is measured and when it is laid out (see SetMinimumHeight()).
+       * @brief @LOGICAL_PIXELS The minimum height of the View, applied when it is measured and when it is laid out (see SetMinimumHeight()).
        * @SINCE_3_0.0
        * @details Name "minimumHeight", type Property::FLOAT.
        */
       MINIMUM_HEIGHT,
 
       /**
-       * @brief The maximum width of the View, applied when it is measured and when it is laid out (see SetMaximumWidth()).
+       * @brief @LOGICAL_PIXELS The maximum width of the View, applied when it is measured and when it is laid out (see SetMaximumWidth()).
        * @SINCE_3_0.0
        * @details Name "maximumWidth", type Property::FLOAT.
        * @note max-wins: if the minimum exceeds the maximum, the MAXIMUM wins
@@ -177,7 +177,7 @@ public: // Property & enumeration declarations
       MAXIMUM_WIDTH,
 
       /**
-       * @brief The maximum height of the View, applied when it is measured and when it is laid out (see SetMaximumHeight()).
+       * @brief @LOGICAL_PIXELS The maximum height of the View, applied when it is measured and when it is laid out (see SetMaximumHeight()).
        * @SINCE_3_0.0
        * @details Name "maximumHeight", type Property::FLOAT.
        */
@@ -263,7 +263,7 @@ public: // Property & enumeration declarations
       DISPATCH_KEY_EVENTS,
 
       /**
-       * @brief The radius for the rounded corners of the View.
+       * @brief @LOGICAL_PIXELS The radius for the rounded corners of the View.
        * @SINCE_3_0.0
        * @details Name "viewCornerRadius", type Property::VECTOR4 or Property::FLOAT
        * @note By default, it is Vector::ZERO.
@@ -275,7 +275,7 @@ public: // Property & enumeration declarations
 
       /**
        * @brief Whether the corner radius value is relative (percentage [0.0f to 0.5f] of the visual size) or absolute
-       * (in world units).
+       * (a length in logical pixels).
        * @SINCE_3_0.0
        * @details Name "viewCornerRadiusPolicy", type Property::INTEGER.
        * @see Policy::Type
@@ -295,7 +295,7 @@ public: // Property & enumeration declarations
       CORNER_SQUARENESS,
 
       /**
-       * @brief The width for the borderline of the View. It will update borderline visual
+       * @brief @LOGICAL_PIXELS The width for the borderline of the View. It will update borderline visual
        * @SINCE_3_0.0
        * @details Name "viewBorderlineWidth", type Property::FLOAT.
        * @note It will not create UniformMap internally. So this property don't be used at Render phase.
@@ -449,9 +449,9 @@ public: // Measure / Arrange API
    * that parent's own size is determined (explicit, or itself assigned).
    *
    * @SINCE_3_0.0
-   * @param[in] widthConstraint The width constraint for measurement
-   * @param[in] heightConstraint The height constraint for measurement
-   * @return The measured size
+   * @param[in] widthConstraint @PHYSICAL_PIXELS The width constraint for measurement
+   * @param[in] heightConstraint @PHYSICAL_PIXELS The height constraint for measurement
+   * @return @PHYSICAL_PIXELS The measured size
    */
   MeasuredSize Measure(float widthConstraint, float heightConstraint);
 
@@ -497,8 +497,8 @@ public: // Measure / Arrange API
    * the start edge of @p bounds; the arrange implementation receives the clamped bounds, and
    * its returned rect is applied as is.
    *
-   * @param[in] bounds The bounds to arrange the view in
-   * @return The final arranged bounds (parent-local, pre-RTL logical)
+   * @param[in] bounds @PHYSICAL_PIXELS The bounds to arrange the view in
+   * @return @PHYSICAL_PIXELS The final arranged bounds (parent-local, before RTL mirroring)
    */
   LayoutRect Arrange(const LayoutRect& bounds);
 
@@ -547,7 +547,7 @@ public: // Measure / Arrange API
    * @brief Gets the measured size from the last Measure() pass.
    *
    * @SINCE_3_0.0
-   * @return The measured size
+   * @return @PHYSICAL_PIXELS The measured size
    */
   MeasuredSize GetMeasuredSize() const;
 
@@ -808,8 +808,8 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    *
    * This value is the layout input. The parent's Arrange pass uses it
    * (offset by the parent's left padding and this view's left margin) to
-   * compute the final rendered position. Like the margin, it is in natural
-   * units: the layout multiplies it by this view's own effective scale.
+   * compute the final rendered position. Like the margin, it is in logical
+   * pixels: the layout multiplies it by this view's own effective scale.
    * The Actor::Property::POSITION_X property is updated only by the next
    * Arrange.
    *
@@ -818,7 +818,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * layout), use Dali::Ui::Extension::View::SetPositionX(view, x).
    *
    * @SINCE_3_0.0
-   * @param[in] x The requested X position
+   * @param[in] x @LOGICAL_PIXELS The requested X position
    */
   void SetRequestedX(float x);
 
@@ -830,7 +830,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * (Actor::Property::POSITION_X) instead, use GetPositionX().
    *
    * @SINCE_3_0.0
-   * @return The requested X position
+   * @return @LOGICAL_PIXELS The requested X position
    */
   float GetRequestedX() const;
 
@@ -838,7 +838,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the Y position requested by the user.
    *
    * @SINCE_3_0.0
-   * @param[in] y The requested Y position
+   * @param[in] y @LOGICAL_PIXELS The requested Y position
    * @see SetRequestedX
    */
   void SetRequestedY(float y);
@@ -847,7 +847,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Returns the user-requested Y position.
    *
    * @SINCE_3_0.0
-   * @return The requested Y position
+   * @return @LOGICAL_PIXELS The requested Y position
    * @see GetRequestedX
    */
   float GetRequestedY() const;
@@ -867,7 +867,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * directly (e.g. for scrolling or animation that must not feed back into
    * layout), use Dali::Ui::Extension::View::SetSizeWidth(view, width).
    *
-   * @param[in] width The requested width
+   * @param[in] width @LOGICAL_PIXELS The requested width
    */
   void SetRequestedWidth(float width);
 
@@ -875,7 +875,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the requested width.
    *
    * @SINCE_3_0.0
-   * @return The requested width
+   * @return @LOGICAL_PIXELS The requested width
    */
   float GetRequestedWidth() const;
 
@@ -887,7 +887,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * MATCH_PARENT (-2): fills the parent container.
    *
    * @SINCE_3_0.0
-   * @param[in] height The requested height
+   * @param[in] height @LOGICAL_PIXELS The requested height
    */
   void SetRequestedHeight(float height);
 
@@ -895,7 +895,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the requested height.
    *
    * @SINCE_3_0.0
-   * @return The requested height
+   * @return @LOGICAL_PIXELS The requested height
    */
   float GetRequestedHeight() const;
 
@@ -909,7 +909,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * is unaffected.
    *
    * @SINCE_3_0.0
-   * @param[in] width The minimum width
+   * @param[in] width @LOGICAL_PIXELS The minimum width
    */
   void SetMinimumWidth(float width);
 
@@ -917,7 +917,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the minimum width.
    *
    * @SINCE_3_0.0
-   * @return The minimum width
+   * @return @LOGICAL_PIXELS The minimum width
    */
   float GetMinimumWidth() const;
 
@@ -930,7 +930,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * unaffected.
    *
    * @SINCE_3_0.0
-   * @param[in] height The minimum height
+   * @param[in] height @LOGICAL_PIXELS The minimum height
    */
   void SetMinimumHeight(float height);
 
@@ -938,7 +938,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the minimum height.
    *
    * @SINCE_3_0.0
-   * @return The minimum height
+   * @return @LOGICAL_PIXELS The minimum height
    */
   float GetMinimumHeight() const;
 
@@ -952,7 +952,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * slot stays empty; the parent's placement of the View's siblings is unaffected.
    *
    * @SINCE_3_0.0
-   * @param[in] width The maximum width
+   * @param[in] width @LOGICAL_PIXELS The maximum width
    * @note max-wins: when the minimum width exceeds the maximum width, the
    * MAXIMUM wins. Constraints are applied by flooring to the minimum first and
    * then ceiling to the maximum, so the final clamp to the maximum prevails.
@@ -963,7 +963,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the maximum width.
    *
    * @SINCE_3_0.0
-   * @return The maximum width
+   * @return @LOGICAL_PIXELS The maximum width
    */
   float GetMaximumWidth() const;
 
@@ -976,7 +976,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * slot stays empty; the parent's placement of the View's siblings is unaffected.
    *
    * @SINCE_3_0.0
-   * @param[in] height The maximum height
+   * @param[in] height @LOGICAL_PIXELS The maximum height
    * @note max-wins: when the minimum height exceeds the maximum height, the
    * MAXIMUM wins. Constraints are applied by flooring to the minimum first and
    * then ceiling to the maximum, so the final clamp to the maximum prevails.
@@ -987,7 +987,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the maximum height.
    *
    * @SINCE_3_0.0
-   * @return The maximum height
+   * @return @LOGICAL_PIXELS The maximum height
    */
   float GetMaximumHeight() const;
 
@@ -995,7 +995,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the view margin.
    *
    * @SINCE_3_0.0
-   * @param[in] margin The margin to set
+   * @param[in] margin @LOGICAL_PIXELS The margin to set
    */
   void SetMargin(const Insets& margin);
 
@@ -1003,10 +1003,10 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the view margin for each edge.
    *
    * @SINCE_3_0.0
-   * @param[in] start The start margin
-   * @param[in] end The end margin
-   * @param[in] top The top margin
-   * @param[in] bottom The bottom margin
+   * @param[in] start @LOGICAL_PIXELS The start margin
+   * @param[in] end @LOGICAL_PIXELS The end margin
+   * @param[in] top @LOGICAL_PIXELS The top margin
+   * @param[in] bottom @LOGICAL_PIXELS The bottom margin
    */
   void SetMargin(float start, float end, float top, float bottom);
 
@@ -1014,8 +1014,8 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the horizontal and vertical view margin.
    *
    * @SINCE_3_0.0
-   * @param[in] horizontal The start and end margin
-   * @param[in] vertical The top and bottom margin
+   * @param[in] horizontal @LOGICAL_PIXELS The start and end margin
+   * @param[in] vertical @LOGICAL_PIXELS The top and bottom margin
    */
   void SetMargin(float horizontal, float vertical);
 
@@ -1023,30 +1023,30 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the same view margin for all edges.
    *
    * @SINCE_3_0.0
-   * @param[in] uniform The margin for all edges
+   * @param[in] uniform @LOGICAL_PIXELS The margin for all edges
    */
   void SetMargin(float uniform);
 
   /**
-   * @brief Sets the start view margin.
+   * @brief @LOGICAL_PIXELS Sets the start view margin.
    * @SINCE_3_0.0
    */
   void SetStartMargin(float margin);
 
   /**
-   * @brief Sets the end view margin.
+   * @brief @LOGICAL_PIXELS Sets the end view margin.
    * @SINCE_3_0.0
    */
   void SetEndMargin(float margin);
 
   /**
-   * @brief Sets the top view margin.
+   * @brief @LOGICAL_PIXELS Sets the top view margin.
    * @SINCE_3_0.0
    */
   void SetTopMargin(float margin);
 
   /**
-   * @brief Sets the bottom view margin.
+   * @brief @LOGICAL_PIXELS Sets the bottom view margin.
    * @SINCE_3_0.0
    */
   void SetBottomMargin(float margin);
@@ -1055,7 +1055,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the view margin.
    *
    * @SINCE_3_0.0
-   * @return The view margin
+   * @return @LOGICAL_PIXELS The view margin
    */
   Insets GetMargin() const;
 
@@ -1063,7 +1063,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the view padding.
    *
    * @SINCE_3_0.0
-   * @param[in] padding The padding to set
+   * @param[in] padding @LOGICAL_PIXELS The padding to set
    */
   void SetPadding(const Insets& padding);
 
@@ -1071,10 +1071,10 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the view padding for each edge.
    *
    * @SINCE_3_0.0
-   * @param[in] start The start padding
-   * @param[in] end The end padding
-   * @param[in] top The top padding
-   * @param[in] bottom The bottom padding
+   * @param[in] start @LOGICAL_PIXELS The start padding
+   * @param[in] end @LOGICAL_PIXELS The end padding
+   * @param[in] top @LOGICAL_PIXELS The top padding
+   * @param[in] bottom @LOGICAL_PIXELS The bottom padding
    */
   void SetPadding(float start, float end, float top, float bottom);
 
@@ -1082,8 +1082,8 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the horizontal and vertical view padding.
    *
    * @SINCE_3_0.0
-   * @param[in] horizontal The start and end padding
-   * @param[in] vertical The top and bottom padding
+   * @param[in] horizontal @LOGICAL_PIXELS The start and end padding
+   * @param[in] vertical @LOGICAL_PIXELS The top and bottom padding
    */
   void SetPadding(float horizontal, float vertical);
 
@@ -1091,30 +1091,30 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Sets the same view padding for all edges.
    *
    * @SINCE_3_0.0
-   * @param[in] uniform The padding for all edges
+   * @param[in] uniform @LOGICAL_PIXELS The padding for all edges
    */
   void SetPadding(float uniform);
 
   /**
-   * @brief Sets the start view padding.
+   * @brief @LOGICAL_PIXELS Sets the start view padding.
    * @SINCE_3_0.0
    */
   void SetStartPadding(float padding);
 
   /**
-   * @brief Sets the end view padding.
+   * @brief @LOGICAL_PIXELS Sets the end view padding.
    * @SINCE_3_0.0
    */
   void SetEndPadding(float padding);
 
   /**
-   * @brief Sets the top view padding.
+   * @brief @LOGICAL_PIXELS Sets the top view padding.
    * @SINCE_3_0.0
    */
   void SetTopPadding(float padding);
 
   /**
-   * @brief Sets the bottom view padding.
+   * @brief @LOGICAL_PIXELS Sets the bottom view padding.
    * @SINCE_3_0.0
    */
   void SetBottomPadding(float padding);
@@ -1123,7 +1123,7 @@ public: // View configuration (scale, size, layout, focus, appearance) & hierarc
    * @brief Gets the view padding.
    *
    * @SINCE_3_0.0
-   * @return The view padding
+   * @return @LOGICAL_PIXELS The view padding
    */
   Insets GetPadding() const;
 
@@ -1419,7 +1419,8 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Gets the corner radius of the view.
    *
    * @SINCE_3_0.0
-   * @return The corner radius as Vector4 (topLeft, topRight, bottomRight, bottomLeft)
+   * @return @LOGICAL_PIXELS The corner radius as Vector4 (topLeft, topRight, bottomRight, bottomLeft).
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    */
   Vector4 GetCornerRadius() const;
 
@@ -1427,7 +1428,8 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Sets a uniform corner radius for all four corners.
    *
    * @SINCE_3_0.0
-   * @param[in] radius The corner radius to apply to all corners
+   * @param[in] radius @LOGICAL_PIXELS The corner radius to apply to all corners.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    */
   void SetCornerRadius(float radius);
 
@@ -1435,10 +1437,11 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Sets individual corner radii for all four corners.
    *
    * @SINCE_3_0.0
-   * @param[in] topLeft     The radius for the top-left corner
-   * @param[in] topRight    The radius for the top-right corner
-   * @param[in] bottomRight The radius for the bottom-right corner
-   * @param[in] bottomLeft  The radius for the bottom-left corner
+   * @param[in] topLeft     @LOGICAL_PIXELS The radius for the top-left corner
+   * @param[in] topRight    @LOGICAL_PIXELS The radius for the top-right corner
+   * @param[in] bottomRight @LOGICAL_PIXELS The radius for the bottom-right corner
+   * @param[in] bottomLeft  @LOGICAL_PIXELS The radius for the bottom-left corner.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    */
   void SetCornerRadius(float topLeft, float topRight, float bottomRight, float bottomLeft);
 
@@ -1447,7 +1450,8 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Sets corner radii from a Vector4.
    *
    * @SINCE_3_0.0
-   * @param[in] radius Corner radii as Vector4 (x=topLeft, y=topRight, z=bottomRight, w=bottomLeft)
+   * @param[in] radius @LOGICAL_PIXELS Corner radii as Vector4 (x=topLeft, y=topRight, z=bottomRight, w=bottomLeft).
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
    */
   void SetCornerRadius(const Vector4& radius);
 
@@ -1523,7 +1527,7 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Gets the borderline width of the view.
    *
    * @SINCE_3_0.0
-   * @return The borderline width
+   * @return @LOGICAL_PIXELS The borderline width
    */
   float GetBorderlineWidth() const;
 
@@ -1532,7 +1536,7 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Sets the borderline width of the view.
    *
    * @SINCE_3_0.0
-   * @param[in] width The borderline width to set
+   * @param[in] width @LOGICAL_PIXELS The borderline width to set
    */
   void SetBorderlineWidth(float width);
 
@@ -2666,6 +2670,7 @@ public: // Signals
    */
   StateChangedSignalType& StateChangedSignal();
 
+  /// @brief @PHYSICAL_PIXELS Signal type of LayoutFinishedSignal(); the LayoutRect is the arranged bounds.
   using LayoutFinishedSignalType = Signal<void(View, LayoutRect)>;
   /**
    * @brief Emitted after a layout pass that arranged this View completes.
@@ -2690,7 +2695,7 @@ public: // Signals
    * handler, whose cycle then delivers the pass.
    *
    * The callback receives this View and its arranged target as a LayoutRect in
-   * PARENT-relative, visual (scale-applied) units. Under RIGHT_TO_LEFT the x is
+   * PARENT-relative physical pixels. Under RIGHT_TO_LEFT the x is
    * the mirrored (final) position. The bounds are the PRE-transition target,
    * snapshotted after the arrange, not intermediate animated values.
    *

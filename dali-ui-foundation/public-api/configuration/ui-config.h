@@ -378,7 +378,7 @@ public: // Properties
    *
    * @SINCE_3_0.0
    * @pre The config must not be frozen.
-   * @param[in] distance The distance in pixels
+   * @param[in] distance @PHYSICAL_PIXELS_FIXED The distance
    * @note If not set, Dali::Integration::DEFAULT_TAP_GESTURE_MAXIMUM_MOTION_DISTANCE is used.
    *       A negative value is ignored, an error is logged, and the previous value is kept.
    */
@@ -391,7 +391,7 @@ public: // Properties
    * default if nothing has been set. Afterwards it returns the value in effect.
    *
    * @SINCE_3_0.0
-   * @return The distance in pixels
+   * @return @PHYSICAL_PIXELS_FIXED The distance
    */
   float GetTapGestureMaximumMotionDistance() const;
 
@@ -403,7 +403,7 @@ public: // Properties
    *
    * @SINCE_3_0.0
    * @pre The config must not be frozen.
-   * @param[in] distance The distance in pixels
+   * @param[in] distance @PHYSICAL_PIXELS_FIXED The distance
    * @note If not set, Dali::Integration::DEFAULT_PAN_GESTURE_MINIMUM_DISTANCE is used.
    *       A negative value is ignored, an error is logged, and the previous value is kept.
    */
@@ -416,7 +416,7 @@ public: // Properties
    * default if nothing has been set. Afterwards it returns the value in effect.
    *
    * @SINCE_3_0.0
-   * @return The distance in pixels
+   * @return @PHYSICAL_PIXELS_FIXED The distance
    */
   int GetPanGestureMinimumDistance() const;
 
@@ -455,7 +455,7 @@ public: // Properties
    *
    * @SINCE_3_0.0
    * @pre The config must not be frozen.
-   * @param[in] distance The distance in pixels
+   * @param[in] distance @PHYSICAL_PIXELS_FIXED The distance
    * @note If not set, DALi calculates the distance automatically from the scene DPI.
    *       A negative value is ignored, an error is logged, and the previous value is kept.
    */
@@ -468,7 +468,7 @@ public: // Properties
    * from the scene DPI.
    *
    * @SINCE_3_0.0
-   * @return The distance in pixels, or a negative value when automatic calculation is used
+   * @return @PHYSICAL_PIXELS_FIXED The distance, or a negative value when automatic calculation is used
    */
   float GetPinchGestureMinimumDistance() const;
 
@@ -643,19 +643,21 @@ public: // Properties
   bool IsDefaultFocusIndicatorEnabled() const;
 
   /**
-   * @brief Sets the default font point-size for text elements.
+   * @brief Sets the default font size for text elements.
    *
    * @SINCE_3_0.0
    * @pre The config must not be frozen.
-   * @param[in] fontSize The default font size in points
+   * @param[in] fontSize @LOGICAL_PIXELS The default font size.
+   * A text control may also multiply it by the system font size scale.
    */
   void SetDefaultFontSize(float fontSize);
 
   /**
-   * @brief Retrieves the default font point-size.
+   * @brief Retrieves the default font size.
    *
    * @SINCE_3_0.0
-   * @return The default font size in points
+   * @return @LOGICAL_PIXELS The default font size.
+   * A text control may also multiply it by the system font size scale.
    */
   float GetDefaultFontSize() const;
 
@@ -807,11 +809,11 @@ public: // Properties
   bool IsPlaceholderTextShownOnFocus() const;
 
   /**
-   * @brief Sets the marquee speed in pixels per second.
+   * @brief Sets the marquee speed per second.
    *
    * @SINCE_3_0.0
    * @pre The config must not be frozen.
-   * @param[in] speed The marquee speed in pixels per second
+   * @param[in] speed @LOGICAL_PIXELS The marquee speed per second
    */
   void SetMarqueeSpeed(int speed);
 
@@ -819,7 +821,7 @@ public: // Properties
    * @brief Retrieves the marquee speed.
    *
    * @SINCE_3_0.0
-   * @return The marquee speed in pixels per second
+   * @return @LOGICAL_PIXELS The marquee speed per second
    */
   int GetMarqueeSpeed() const;
 
@@ -862,7 +864,7 @@ public: // Properties
    *
    * @SINCE_3_0.0
    * @pre The config must not be frozen.
-   * @param[in] gap The gap in pixels
+   * @param[in] gap @LOGICAL_PIXELS The gap
    */
   void SetMarqueeGap(float gap);
 
@@ -870,7 +872,7 @@ public: // Properties
    * @brief Retrieves the gap before marquee wraps.
    *
    * @SINCE_3_0.0
-   * @return The gap in pixels
+   * @return @LOGICAL_PIXELS The gap
    */
   float GetMarqueeGap() const;
 

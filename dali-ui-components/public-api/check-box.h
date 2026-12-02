@@ -77,16 +77,19 @@ public:
   SelectionAnimationMode GetSelectionAnimationMode() const;
 
   /**
-   * @brief Sets/gets the icon (glyph) width/height in logical pixels.
+   * @brief @LOGICAL_PIXELS Sets/gets the icon (glyph) width/height.
    *
    * Runtime changes follow the same contract as CheckBoxStyle. Only finite, non-negative values are allowed;
    * a violation triggers an assertion. Zero means unset: the width follows the resolved icon height,
    * and the height follows the content height (square glyph). Getters return requested values, not actual arranged sizes.
    * @SINCE_3_0.0
    */
-  void  SetIconWidth(float width);
+  void SetIconWidth(float width);
+  /// @brief @LOGICAL_PIXELS Returns the icon width.
   float GetIconWidth() const;
-  void  SetIconHeight(float height);
+  /// @brief @LOGICAL_PIXELS Sets the icon height.
+  void SetIconHeight(float height);
+  /// @brief @LOGICAL_PIXELS Returns the icon height.
   float GetIconHeight() const;
 
   /**
@@ -98,12 +101,13 @@ public:
   UiColor GetTextColor() const;
 
   /**
-   * @brief Sets the font size.
+   * @brief @LOGICAL_PIXELS Sets the font size.
    * @SINCE_3_0.0
    * @pre The size must be finite and non-negative; a violation triggers an assertion.
    * @note Zero is also passed unchanged to the internal Label, without substituting the default preset size.
    */
-  void  SetFontSize(float fontSize);
+  void SetFontSize(float fontSize);
+  /// @brief @LOGICAL_PIXELS Returns the font size.
   float GetFontSize() const;
 
   void         SetFontFamily(const Dali::String& fontFamily);

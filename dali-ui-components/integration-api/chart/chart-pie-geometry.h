@@ -32,6 +32,8 @@ namespace Integration
 {
 /**
  * @brief Shared rendered sector and selection geometry for a pie or donut.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
  */
 struct ChartPieSliceGeometry
 {
@@ -44,7 +46,7 @@ struct ChartPieSliceGeometry
 
   /**
    * @brief Tests the rendered sector, excluding the donut hole and slice gaps.
-   * @param[in] position The canvas position in pixels
+   * @param[in] position The canvas position
    * @return True when the position is inside this sector
    */
   bool Contains(const Vector2& position) const
@@ -68,7 +70,7 @@ struct ChartPieSliceGeometry
 /**
  * @brief Builds shared rendering and selection geometry from finite positive slices.
  * @param[in] model The chart data and appearance
- * @param[in] plotArea The canvas area in pixels
+ * @param[in] plotArea @LOGICAL_PIXELS The canvas area
  * @return The visible pie or donut sectors
  */
 inline std::vector<ChartPieSliceGeometry> BuildChartPieSlices(const ChartModel& model, const Rect<float>& plotArea)

@@ -138,13 +138,13 @@ public: // Page API
    * Set to (0, 0) (the default) to use the viewport size as the page size.
    *
    * @SINCE_3_0.0
-   * @param[in] size Page size in natural units, like a requested size: the view multiplies it by
-   *            its effective scale, so a page keeps its share of the content at every scale.
+   * @param[in] size @LOGICAL_PIXELS Page size, like a requested size, so a page keeps its share of the content at
+   *            every scale.
    */
   void SetPageSize(const Vector2& size);
 
   /**
-   * @brief Gets the explicitly set page size.
+   * @brief @LOGICAL_PIXELS Gets the explicitly set page size.
    *
    * Returns (0, 0) if no explicit page size has been set (viewport-size mode). The size is
    * returned as set.

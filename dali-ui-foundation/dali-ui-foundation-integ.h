@@ -17,6 +17,8 @@
  *
  */
 
+// The pixel tags @LOGICAL_PIXELS, @PHYSICAL_PIXELS and @PHYSICAL_PIXELS_FIXED are defined in dali-ui-foundation/public-api/types/unit.h.
+
 #include <dali-ui-foundation/dali-ui-foundation-extension.h>
 #include <dali-ui-foundation/integration-api/reserved-trait-id.h>
 #include <dali-ui-foundation/integration-api/view-integ.h>

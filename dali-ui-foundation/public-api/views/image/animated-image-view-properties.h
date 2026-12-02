@@ -175,7 +175,7 @@ struct AnimatedImageViewPropertyIndex
     ///////////////////////////////////////////////////////////////////////////////
 
     /**
-     * @brief The desired decoding width hint in pixels. 0 means no constraint.
+     * @brief The desired decoding width hint in image pixels. 0 means no constraint.
      * @SINCE_3_0.0
      * @details Name "desiredWidth", type Property::INTEGER.
      * @note See also: AnimatedImageView::SetDesiredWidth(), AnimatedImageView::GetDesiredWidth().
@@ -183,7 +183,7 @@ struct AnimatedImageViewPropertyIndex
     DESIRED_WIDTH,
 
     /**
-     * @brief The desired decoding height hint in pixels. 0 means no constraint.
+     * @brief The desired decoding height hint in image pixels. 0 means no constraint.
      * @SINCE_3_0.0
      * @details Name "desiredHeight", type Property::INTEGER.
      * @note See also: AnimatedImageView::SetDesiredHeight(), AnimatedImageView::GetDesiredHeight().

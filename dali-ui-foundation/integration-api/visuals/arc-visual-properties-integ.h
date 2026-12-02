@@ -40,7 +40,7 @@ namespace Property
 enum
 {
   /**
-   * @brief The thickness of the arc, in natural units: it is drawn multiplied by the effective scale of the View.
+   * @brief @LOGICAL_PIXELS The thickness of the arc.
    * @details Name "thickness", type Property::FLOAT, animatable.
    * @note Mandatory.
    */

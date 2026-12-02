@@ -70,7 +70,7 @@ public: // Properties
    * @brief Gets the blur radius of the ColorVisual.
    *
    * @SINCE_3_0.0
-   * @return The blur radius in pixels
+   * @return @LOGICAL_PIXELS The blur radius
    */
   float GetBlurRadius() const;
 
@@ -82,7 +82,7 @@ public: // Properties
    * the View it belongs to.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The blur radius in pixels
+   * @param[in] blurRadius @LOGICAL_PIXELS The blur radius
    * @note If the corner squareness is not zero, the blurred width may differ from this value.
    * @see SetCutoutPolicy()
    */

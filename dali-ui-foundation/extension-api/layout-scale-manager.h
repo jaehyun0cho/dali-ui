@@ -48,8 +48,11 @@ namespace Extension
  * @endcode
  * where the UI-scale term is the UI scale or 1.0, as the view's UiScalePolicy selects;
  * Extension::View::GetEffectiveLayoutScale() returns the product. The effective scale is
- * applied in the layout pass, so rendering -- text size, borders, blur and render effects --
- * and the conversion between requested units and on-screen pixels follow it as well.
+ * applied in the layout pass, so logical pixels -- layout lengths, text sizes, visual decorations
+ * such as corner radii, borderlines and the blur of a View shadow -- follow it as well. Physical
+ * pixels do not, and the blur radius of GaussianBlurEffect, BackgroundBlurEffect and of a text
+ * shadow or outline stays in fixed physical pixels. See the pixel tags in
+ * dali-ui-foundation/public-api/types/unit.h.
  *
  * This is an extension API for platform integrators and module providers -- the system or
  * accessibility handler that applies the display scale, or a module that scales the content
@@ -212,8 +215,8 @@ public:
    *   effectiveScale = GetWindowScale(theViewsWindow) * theViewsUiScaleTerm
    * @endcode
    * where the UI-scale term is the one UiScalePolicy selects (GetUiScale(), or 1.0 for
-   * UiScalePolicy::DISABLED). The effective scale multiplies the pixel sizes handed to the
-   * view, so both layout and rendering happen at that scale.
+   * UiScalePolicy::DISABLED). The effective scale multiplies the lengths in logical pixels
+   * handed to the view, so both layout and rendering happen at that scale.
    *
    * The window scale is INDEPENDENT of UiScalePolicy: it is applied to every view in
    * the window, including views whose policy is UiScalePolicy::DISABLED. It is NOT
@@ -221,7 +224,7 @@ public:
    * scale is 1.0, this term included. A window scale set while scaling is disabled is
    * stored -- GetWindowScale() reports it -- and takes effect when scaling is enabled
    * again, exactly like a value set through SetUiScale(). It does not change the
-   * window's own pixel size -- it changes how much logical content fits in it.
+   * window's own size in physical pixels -- it changes how many logical pixels fit in it.
    *
    * Passing 1.0 restores the default and drops the window's record. Setting a scale
    * invalidates only the layout roots registered in @p window and triggers a re-layout

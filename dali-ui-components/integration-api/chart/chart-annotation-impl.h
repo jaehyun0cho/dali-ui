@@ -29,6 +29,8 @@ namespace Integration
 {
 /**
  * @brief Owns annotation content and notifies every chart sharing the annotation.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
  */
 class ChartAnnotation : public BaseObject
 {

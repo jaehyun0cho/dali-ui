@@ -100,7 +100,7 @@ public:
    * @brief Sets the absolute position and size of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @param[in] bounds The layout bounds (x, y, width, height)
+   * @param[in] bounds @LOGICAL_PIXELS The layout bounds (x, y, width, height)
    * @return Reference to this for chaining
    * @note RTL mirror: under a RIGHT_TO_LEFT effective layout direction the X
    * supplied here is mirrored about the parent width after arrange
@@ -113,7 +113,7 @@ public:
    * @brief Gets the absolute position and size of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @return The layout bounds
+   * @return @LOGICAL_PIXELS The layout bounds
    */
   LayoutRect GetBounds() const;
 
@@ -121,7 +121,7 @@ public:
    * @brief Sets the X position of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @param[in] x The X position
+   * @param[in] x @LOGICAL_PIXELS The X position
    * @return Reference to this for chaining
    */
   AbsoluteLayoutParams& SetX(float x);
@@ -130,7 +130,7 @@ public:
    * @brief Gets the X position of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @return The X position
+   * @return @LOGICAL_PIXELS The X position
    */
   float GetX() const;
 
@@ -138,7 +138,7 @@ public:
    * @brief Sets the Y position of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @param[in] y The Y position
+   * @param[in] y @LOGICAL_PIXELS The Y position
    * @return Reference to this for chaining
    */
   AbsoluteLayoutParams& SetY(float y);
@@ -147,7 +147,7 @@ public:
    * @brief Gets the Y position of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @return The Y position
+   * @return @LOGICAL_PIXELS The Y position
    */
   float GetY() const;
 
@@ -155,7 +155,7 @@ public:
    * @brief Sets the width of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @param[in] width The width (-1 means use View's own size)
+   * @param[in] width @LOGICAL_PIXELS The width (-1 means use View's own size)
    * @return Reference to this for chaining
    */
   AbsoluteLayoutParams& SetWidth(float width);
@@ -164,7 +164,7 @@ public:
    * @brief Gets the width of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @return The width
+   * @return @LOGICAL_PIXELS The width
    */
   float GetWidth() const;
 
@@ -172,7 +172,7 @@ public:
    * @brief Sets the height of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @param[in] height The height (-1 means use View's own size)
+   * @param[in] height @LOGICAL_PIXELS The height (-1 means use View's own size)
    * @return Reference to this for chaining
    */
   AbsoluteLayoutParams& SetHeight(float height);
@@ -181,7 +181,7 @@ public:
    * @brief Gets the height of the child within the layout.
    *
    * @SINCE_3_0.0
-   * @return The height
+   * @return @LOGICAL_PIXELS The height
    */
   float GetHeight() const;
 

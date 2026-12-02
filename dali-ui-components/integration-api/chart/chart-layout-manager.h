@@ -37,6 +37,11 @@ namespace Ui
 namespace Integration
 {
 
+/**
+ * @brief Lays out the plot area, axis tick labels, legend and title of a chart.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
+ */
 class ChartLayoutManager
 {
 public:

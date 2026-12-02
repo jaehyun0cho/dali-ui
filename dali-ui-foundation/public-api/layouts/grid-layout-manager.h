@@ -41,6 +41,7 @@ namespace Ui
 class DALI_UI_API GridLayoutManager : public LayoutManager
 {
 public:
+  /// @brief @LOGICAL_PIXELS Creates the manager with the row and column definitions and the row and column spacings.
   GridLayoutManager(const Dali::Vector<GridLength>& rows, const Dali::Vector<GridLength>& columns, float rowSpacing,
                     float columnSpacing);
   ~GridLayoutManager() override;
@@ -49,10 +50,14 @@ public:
   const Dali::Vector<GridLength>& GetRowDefinitions() const;
   void                            SetColumnDefinitions(const Dali::Vector<GridLength>& columns);
   const Dali::Vector<GridLength>& GetColumnDefinitions() const;
-  void                            SetRowSpacing(float spacing);
-  float                           GetRowSpacing() const;
-  void                            SetColumnSpacing(float spacing);
-  float                           GetColumnSpacing() const;
+  /// @brief @LOGICAL_PIXELS Sets the row spacing.
+  void SetRowSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Returns the row spacing.
+  float GetRowSpacing() const;
+  /// @brief @LOGICAL_PIXELS Sets the column spacing.
+  void SetColumnSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Returns the column spacing.
+  float GetColumnSpacing() const;
 
   MeasuredSize Measure(ViewImpl* view, float widthConstraint, float heightConstraint) override;
   void         Arrange(ViewImpl* view, const LayoutRect& bounds) override;

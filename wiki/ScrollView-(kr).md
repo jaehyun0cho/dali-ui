@@ -18,6 +18,7 @@
    - [스크롤 상태 조회](#46-스크롤-상태-조회)
    - [Focus 및 Key 스크롤](#47-focus-및-key-스크롤)
    - [Pan Scroll 제어](#48-pan-scroll-제어)
+   - [스케일과 단위](#49-스케일과-단위)
 5. [프로그래밍 방식 스크롤](#5-프로그래밍-방식-스크롤)
 6. [이벤트 (시그널)](#6-이벤트-시그널)
 7. [설정 방식](#7-설정-방식)
@@ -140,7 +141,7 @@ ScrollDirection dir = scrollView.GetScrollDirection();
 
 ### 4.1 스크롤 위치
 
-스크롤 위치는 콘텐츠가 원점에서 얼마나 이동했는지를 픽셀 단위로 나타냅니다. `(0, 0)`은 콘텐츠의 시작(좌상단)입니다.
+스크롤 위치는 콘텐츠가 원점에서 얼마나 이동했는지를 physical pixels로 나타냅니다. 뷰의 유효 스케일을 반영한 값입니다([4.9 스케일과 단위](#49-스케일과-단위) 참고). `(0, 0)`은 콘텐츠의 시작(좌상단)입니다.
 
 ```cpp
 // 현재 스크롤 위치 조회
@@ -164,7 +165,7 @@ scrollView.SetScrollPosition(Vector2(0.0f, 500.0f));
 한 번의 플링 제스처에서 콘텐츠가 이동할 수 있는 최대 거리입니다.
 
 ```cpp
-// 기본값: 6000.0f 픽셀
+// 기본값: 6000.0f (fixed physical pixels)
 scrollView.SetMaxFlingDistance(3000.0f);
 
 float dist = scrollView.GetMaxFlingDistance();
@@ -340,7 +341,7 @@ scrollView.SetScrollOnFocus(true);
 // 기본값은 MakeVisible입니다. Start, Center, End도 사용할 수 있습니다.
 scrollView.SetFocusScrollToPosition(ScrollToPosition::MakeVisible);
 
-// MakeVisible이 경계로 스크롤할 때 24(자연 단위)의 peek offset을 추가합니다.
+// MakeVisible이 경계로 스크롤할 때 24 logical pixels의 peek offset을 추가합니다.
 scrollView.SetFocusScrollPeek(24.0f);
 ```
 
@@ -353,7 +354,7 @@ scrollView.SetKeyScrollEnabled(true);
 scrollView.SetKeyScrollStep(200.0f);
 ```
 
-key scroll step과 peek은 레이아웃 길이와 같은 자연 단위입니다. 뷰가 유효 스케일을 곱해 적용하므로 스케일이 달라져도 콘텐츠의 같은 부분만큼 스크롤합니다.
+key scroll step과 peek은 레이아웃 길이와 같은 logical pixels입니다. 뷰가 유효 스케일을 곱해 적용하므로 스케일이 달라져도 콘텐츠의 같은 부분만큼 스크롤합니다.
 
 Key scroll이 켜져 있을 때 방향키 이동 원칙은 다음과 같습니다.
 
@@ -385,6 +386,18 @@ drag-and-drop session을 소유할 때 유용합니다. drop, cancel, no-target 
 edge-only auto-scroll 조정은
 [In-Scene Drag and Drop](https://github.sec.samsung.net/NUI/dali-ui/wiki/In-Scene-Drag-and-Drop-(kr))
 문서를 참고하세요.
+
+---
+
+### 4.9 스케일과 단위
+
+`ScrollView`는 레이아웃과 같은 방식으로 logical pixels, physical pixels, fixed physical pixels를 사용합니다([Ui Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Ui-Scale-(Kr)#스케일을-따르는-값) 참고).
+
+- **스크롤 위치는 physical pixels입니다.** `GetScrollPosition()`, `SetScrollPosition()`, `ScrollTo()`, `ScrollToX()`, `ScrollToY()`와 `DraggingSignal`의 delta는 뷰의 유효 스케일(윈도우별 스케일 × 시스템 스케일)을 반영합니다. 스케일이 바뀌어도 변환되지 않으므로, 스케일 변경 후에는 같은 위치에서 콘텐츠의 다른 부분이 보입니다. 스크롤 위치는 디자인 거리가 아니라 레이아웃이 끝난 뷰의 크기(`Actor::Property::SIZE`)처럼 physical pixels인 길이와 비교하세요(6장의 예제 참고). 첫 레이아웃 전에는 요청 크기와 현재 스케일로 clamp하므로, 복원할 위치는 첫 레이아웃 패스가 끝난 뒤에 설정하세요.
+- **설정하는 길이는 logical pixels입니다.** 레이아웃 길이처럼 유효 스케일을 따릅니다: `ScrollView`의 padding(콘텐츠는 padding 위치에 놓입니다), `SetFocusScrollPeek()`, `SetKeyScrollStep()`, 마우스 휠 스텝(1 notch당 120), `BounceEdgeEffect`의 오버스크롤 한계와 키보드 경계 bump, `PageScrollView::SetPageSize()`. 스크롤바의 두께, offset, 최소 크기도 logical pixels입니다. getter는 설정된 값을 반환하며, 이 값에는 스케일이 곱해지지 않습니다.
+- **입력은 fixed physical pixels로 유지됩니다.** 팬 임계값(5 physical pixels)과 `MaxFlingDistance`는 스케일을 따르지 않으며, 드래그(콘텐츠가 손가락을 1:1로 따라감)와 플링 속도는 physical pixels입니다.
+
+`RecyclerView`도 같은 규칙을 따릅니다. `ScrollBy()`, `SetScrollOffset()`, `GetScrollOffset()`은 physical pixels이고, `SetCacheExtent()`, `SetKeyScrollStep()`, `SetFocusScrollPeek()`, `ItemsLayouter::SetItemExtent()` / `SetItemSpacing()`, `ItemDecoration::GetItemOffsets()`, group body margin은 뷰의 유효 스케일이 곱해지는 logical pixels입니다. 유효 스케일이 바뀐 뒤 다음 레이아웃 패스 전에 요청한 스크롤은 이전 레이아웃의 배치를 사용하며, 기본 제공 layouter는 스케일 변경 뒤의 레이아웃 패스에서 새 스케일로 아이템을 다시 배치합니다.
 
 ---
 
@@ -500,7 +513,7 @@ public:
 
     void OnDragging(ScrollView scrollView, float deltaX, float deltaY)
     {
-        // deltaX, deltaY: 이전 이벤트 이후 이동한 픽셀
+        // deltaX, deltaY: 이전 이벤트 이후 이동한 physical pixels
         // 패럴랙스 효과나 헤더 접기 애니메이션에 활용
     }
 
@@ -528,7 +541,7 @@ scrollView.DragFinishedSignal().Connect(&handler, &MyScrollHandler::OnDragFinish
 사용자가 화면 터치
         │
         ▼
-  [팬 임계값: 5px 초과]
+  [팬 임계값: 5 physical pixels 초과]
         │
         ▼
   DragStartedSignal ──► ScrollStartedSignal
@@ -557,10 +570,12 @@ scrollView.DragFinishedSignal().Connect(&handler, &MyScrollHandler::OnDragFinish
 ```cpp
 void OnDragging(ScrollView scrollView, float deltaX, float deltaY)
 {
-    float scrollY = scrollView.GetScrollPosition().y;
+    float scrollY = scrollView.GetScrollPosition().y; // physical pixels
 
-    // 100px 이상 스크롤 시 헤더를 점점 숨김
-    float headerOpacity = std::max(0.0f, 1.0f - scrollY / 100.0f);
+    // 콘텐츠가 헤더 높이만큼 스크롤되는 동안 헤더를 점점 숨김: 레이아웃이 끝난 헤더의 크기도
+    // physical pixels이므로 두 값 모두 같은 스케일을 반영함
+    const float headerHeight = mHeader.GetProperty<Vector3>(Actor::Property::SIZE).height;
+    float headerOpacity = headerHeight > 0.0f ? std::max(0.0f, 1.0f - scrollY / headerHeight) : 1.0f;
     mHeader.SetOpacity(headerOpacity);
 }
 ```
@@ -611,7 +626,7 @@ scrollView.SetContent(content);
 | 프로퍼티 | 기본값 |
 |---|---|
 | `ScrollDirection` | `Vertical` |
-| `MaxFlingDistance` | `6000.0f` px |
+| `MaxFlingDistance` | `6000.0f` (fixed physical pixels) |
 | `MinimumFlingDuration` | `1000` ms |
 | `MaximumFlingDuration` | `2000` ms |
 | `FlingSensitivity` | `1.0f` |
@@ -620,7 +635,7 @@ scrollView.SetContent(content);
 | `VerticalScrollBarVisibility` | `Auto` |
 | `HorizontalScrollBarVisibility` | `Auto` |
 | `PanScrollEnabled` | `true` |
-| 팬 임계값 | `5.0f` px (내부 고정값, 변경 불가) |
+| 팬 임계값 | `5.0f` (fixed physical pixels, 내부 고정값, 변경 불가) |
 
 ---
 

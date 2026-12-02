@@ -170,12 +170,11 @@ private:
  * Uses multiple CanvasView layers (ThorVG) for rendering and Ui::Label
  * actors for text elements (axis labels, title, legend, tooltip).
  *
- * The chart is drawn in natural units: its canvases use the chart's size divided by its
- * effective scale (Extension::View::GetEffectiveLayoutScale()) as view box, kept in step with the chart's
- * size and scale. Lengths the chart API takes in pixels -- the creation size, style paddings,
- * line widths, marker radii, dash lengths, corner radii, annotation sizes and offsets -- and
- * USER_SPACE gradient points are natural units multiplied by that scale, like the label text.
- * SetHitThreshold() is a touch distance and stays in screen pixels.
+ * The chart draws in logical pixels: its canvases take the chart's size divided by its effective
+ * scale as view box, kept in step with the chart's size and effective scale. Every length the chart API
+ * takes -- the creation size, style paddings, line widths, marker radii, dash lengths, corner
+ * radii, annotation sizes and offsets -- and USER_SPACE gradient points are logical pixels, like
+ * the label font sizes. SetHitThreshold() takes fixed physical pixels.
  *
  * @code
  *   auto chart = ChartView::New(ChartView::Type::LINE, Vector2(600, 400));
@@ -288,11 +287,11 @@ public:
       ANIMATION_DURATION = ChartViewPropertyIndex::ANIMATION_DURATION,
       Y_AXIS_AUTO_RANGE  = ChartViewPropertyIndex::Y_AXIS_AUTO_RANGE,
       LEGEND_POSITION    = ChartViewPropertyIndex::LEGEND_POSITION,
-      AXIS_LABEL_SIZE    = ChartViewPropertyIndex::AXIS_LABEL_SIZE,
-      TITLE_SIZE         = ChartViewPropertyIndex::TITLE_SIZE,
-      LINE_WIDTH         = ChartViewPropertyIndex::LINE_WIDTH,
+      AXIS_LABEL_SIZE    = ChartViewPropertyIndex::AXIS_LABEL_SIZE, ///< @LOGICAL_PIXELS Font size of the axis tick labels, float.
+      TITLE_SIZE         = ChartViewPropertyIndex::TITLE_SIZE,      ///< @LOGICAL_PIXELS Font size of the title, float.
+      LINE_WIDTH         = ChartViewPropertyIndex::LINE_WIDTH,      ///< @LOGICAL_PIXELS Line width of line series, float.
       SHOW_MARKERS       = ChartViewPropertyIndex::SHOW_MARKERS,
-      MARKER_RADIUS      = ChartViewPropertyIndex::MARKER_RADIUS,
+      MARKER_RADIUS      = ChartViewPropertyIndex::MARKER_RADIUS, ///< @LOGICAL_PIXELS Marker radius, float.
       HOVER_ENABLED      = ChartViewPropertyIndex::HOVER_ENABLED,
       TOUCH_ENABLED      = ChartViewPropertyIndex::TOUCH_ENABLED,
     };
@@ -315,7 +314,7 @@ public:
    *
    * @SINCE_3_0.0
    * @param[in] type The kind of chart to draw
-   * @param[in] size The initial size of the chart, in pixels
+   * @param[in] size @LOGICAL_PIXELS The initial size of the chart
    * @return A handle to the new ChartView
    */
   static ChartView New(Type type, const Vector2& size);
@@ -324,7 +323,7 @@ public:
    * @brief Creates a chart with immutable construction defaults.
    * @SINCE_3_0.0
    * @param[in] type The chart type
-   * @param[in] size The initial pixel size
+   * @param[in] size @LOGICAL_PIXELS The initial size
    * @param[in] style The initialized style
    * @return The chart
    */
@@ -589,7 +588,7 @@ public:
    * The default is 30.0.
    *
    * @SINCE_3_0.0
-   * @param[in] pixels The maximum hit distance, in screen pixels; it does not follow the effective scale
+   * @param[in] pixels @PHYSICAL_PIXELS_FIXED The maximum hit distance
    */
   void SetHitThreshold(float pixels);
 
@@ -597,7 +596,7 @@ public:
    * @brief Retrieves the maximum distance from a touch/hover position to a data point still counted as a hit.
    *
    * @SINCE_3_0.0
-   * @return The maximum hit distance, in screen pixels
+   * @return @PHYSICAL_PIXELS_FIXED The maximum hit distance
    */
   float GetHitThreshold() const;
 

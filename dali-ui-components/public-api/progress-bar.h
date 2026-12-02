@@ -152,7 +152,7 @@ public:
    * @brief Sets the track thickness.
    *
    * @SINCE_3_0.0
-   * @param[in] thickness The finite, positive track thickness
+   * @param[in] thickness @LOGICAL_PIXELS The finite, positive track thickness
    */
   void SetTrackThickness(float thickness);
 
@@ -160,7 +160,7 @@ public:
    * @brief Returns the track thickness.
    *
    * @SINCE_3_0.0
-   * @return The current track thickness
+   * @return @LOGICAL_PIXELS The current track thickness
    */
   float GetTrackThickness() const;
 
@@ -258,13 +258,13 @@ public:
   DividersChangedSignalType& DividersChangedSignal();
 
   /**
-   * @brief Returns the mathematical trail endpoint in ProgressBar-local visual coordinates.
+   * @brief Returns the mathematical trail endpoint in ProgressBar-local coordinates.
    *
    * The origin is the ProgressBar's top-left. RTL and reversed state are reflected. The value
    * remains valid before first arrange, at zero size, while indeterminate and while off scene.
    *
    * @SINCE_3_0.0
-   * @return The trail end position in ProgressBar-local visual coordinates
+   * @return @PHYSICAL_PIXELS The trail end position in ProgressBar-local coordinates
    */
   Vector2 GetTrailEndPosition() const;
 
@@ -277,14 +277,14 @@ public:
   uint32_t GetDividerCount() const;
 
   /**
-   * @brief Returns one divider position in ProgressBar-local visual coordinates.
+   * @brief Returns one divider position in ProgressBar-local coordinates.
    *
    * Indices are ordered from logical start. Returned coordinates reflect RTL. The caller must
    * satisfy @p index < GetDividerCount(); an out-of-range index triggers a DALi assertion.
    *
    * @SINCE_3_0.0
    * @param[in] index The zero-based logical divider index
-   * @return The divider position in ProgressBar-local visual coordinates
+   * @return @PHYSICAL_PIXELS The divider position in ProgressBar-local coordinates
    */
   Vector2 GetDividerPosition(uint32_t index) const;
 

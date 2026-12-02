@@ -78,7 +78,8 @@ enum Type
   TYPE = READ_ONLY_PROPERTY_START_INDEX, ///< The type of the visual. Name "visualType", type Ui::VisualType.
 
   /**
-   * @brief The radius for the rounded corners of the visual.
+   * @brief @LOGICAL_PIXELS The radius for the rounded corners of the visual.
+   * With a RELATIVE CORNER_RADIUS_POLICY it is a fraction of the visual's size.
    * @details Name "cornerRadius", type Property::FLOAT or Property::VECTOR4, animatable
    * @note By default, it is Vector::ZERO.
    * @note Only Property::Vector4 can be animated.
@@ -95,8 +96,8 @@ enum Type
   CORNER_RADIUS = OPACITY + 2,
 
   /**
-   * @brief Whether the corner radius value is relative (percentage [0.0f to 0.5f] of the visual size) or absolute (in
-   * world units).
+   * @brief Whether the corner radius value is relative (percentage [0.0f to 0.5f] of the visual size) or absolute (a
+   * length in logical pixels).
    * @details Name "cornerRadiusPolicy", type Property::INTEGER.
    * @see Policy::Type
    * @note By default, it is ABSOLUTE to the visual's size.
@@ -105,7 +106,7 @@ enum Type
   CORNER_RADIUS_POLICY = OPACITY + 3,
 
   /**
-   * @brief The width for the borderline of the visual.
+   * @brief @LOGICAL_PIXELS The width for the borderline of the visual.
    * @details Name "borderlineWidth", type Property::FLOAT, animatable
    * @note Optional. Default value is 0.0f.
    */
@@ -160,7 +161,7 @@ namespace Policy
 enum Type
 {
   RELATIVE = 0, ///< Relative to the control (percentage [0.0f to 1.0f] of the control).
-  ABSOLUTE = 1  ///< Absolute value in world units.
+  ABSOLUTE = 1  ///< Absolute length in logical pixels.
 };
 
 } // namespace Policy
@@ -176,8 +177,8 @@ namespace Property
 enum Type
 {
   /**
-   * @brief Offset of the visual, which can be either relative (percentage [0.0f to 1.0f] of the parent) or absolute (in
-   * world units).
+   * @brief @LOGICAL_PIXELS Offset of the visual, which can be either relative (percentage [0.0f to 1.0f] of the parent) or absolute.
+   * With the default RELATIVE OFFSET_POLICY it is a fraction of the parent's size.
    * @details Name "offset", type Property::VECTOR2, animatable.
    *
    * @see OFFSET_POLICY
@@ -185,8 +186,8 @@ enum Type
   OFFSET,
 
   /**
-   * @brief Size of the visual, which can be either relative (percentage [0.0f to 1.0f] of the parent) or absolute (in
-   * world units).
+   * @brief @LOGICAL_PIXELS Size of the visual, which can be either relative (percentage [0.0f to 1.0f] of the parent) or absolute.
+   * With the default RELATIVE SIZE_POLICY it is a fraction of the parent's size.
    * @details Name "size", type Property::VECTOR2, animatable.
    * @see SIZE_POLICY
    */
@@ -209,8 +210,8 @@ enum Type
   PIVOT,
 
   /**
-   * @brief Whether the x or y OFFSET values are relative (percentage [0.0f to 1.0f] of the control) or absolute (in
-   * world units).
+   * @brief Whether the x or y OFFSET values are relative (percentage [0.0f to 1.0f] of the control) or absolute (a
+   * length in logical pixels).
    * @details Name "offsetPolicy", type Vector2 or Property::ARRAY of Property::STRING.
    *          If Property::ARRAY then 2 strings expected for the x and y.
    *
@@ -244,7 +245,7 @@ enum Type
 
   /**
    * @brief Whether the width or height SIZE values are relative (percentage [0.0f to 1.0f] of the control) or absolute
-   * (in world units).
+   * (a length in logical pixels).
    * @details Name "sizePolicy", type Vector2 or Property::ARRAY of Property::STRING.
    *          If Property::ARRAY then 2 strings expected for the width and height.
    *
@@ -255,7 +256,9 @@ enum Type
   SIZE_POLICY,
 
   /**
-   * @brief Extra size value that will be added to the computed visual size.
+   * @brief @LOGICAL_PIXELS Extra size value that will be added to the computed visual size.
+   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
+   * size is added in physical pixels.
    * @details Name "extraSize", type Vector2.
    *
    * @note It is an absolute value.
@@ -274,6 +277,13 @@ enum Type
 
 /**
  * @brief Shader for Visuals.
+ *
+ * A custom shader replaces the visual's built-in shader, including the way it applies the effective scale of the
+ * owner View. The uniform viewEffectiveScale holds that scale, and visualTransformUseEffectiveScale is 0.0 while a
+ * fitting mode has written the transform in physical pixels and 1.0 otherwise. A custom vertex shader multiplies an
+ * ABSOLUTE offset or size and the extra size, which are logical pixels, by
+ * mix(1.0, viewEffectiveScale, visualTransformUseEffectiveScale), as the built-in shaders do, and logical decoration
+ * lengths such as a corner radius or a borderline width by viewEffectiveScale.
  */
 namespace Shader
 {

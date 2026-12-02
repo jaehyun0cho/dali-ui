@@ -68,9 +68,13 @@ public: // Row/Column Definition API
   void                     ClearColumnDefinitions();
 
 public: // Spacing API
-  void  SetRowSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Sets the row spacing.
+  void SetRowSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Returns the row spacing.
   float GetRowSpacing() const;
-  void  SetColumnSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Sets the column spacing.
+  void SetColumnSpacing(float spacing);
+  /// @brief @LOGICAL_PIXELS Returns the column spacing.
   float GetColumnSpacing() const;
 
 private:

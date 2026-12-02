@@ -82,7 +82,7 @@ namespace Visual
  * Relative means that the component describes a factor of the parent control size;
  * size.x = 1 means full width; size.y = 0.5 means half height.
  *
- * Absolute means that the component describes world units (equivalent to pixels)
+ * Absolute means that the component describes a length in logical pixels
  *
  */
 class DALI_UI_API Base : public BaseHandle
@@ -135,25 +135,25 @@ public:
    * @brief Sets the transform and the control size
    *
    * @param[in] transform A property map describing the transform
-   * @param[in] controlSize The size of the parent control for visuals that need to scale internally.
+   * @param[in] controlSize @PHYSICAL_PIXELS The size of the parent control for visuals that need to scale internally.
    */
   void SetTransformAndSize(const Dali::Property::Map& transform, Size controlSize, float effectiveScale);
 
   /**
    * @brief Returns the height for a given width.
    *
-   * @param[in] width Width to use.
+   * @param[in] width @PHYSICAL_PIXELS Width to use.
    *
-   * @return The height based on the width.
+   * @return @PHYSICAL_PIXELS The height based on the width.
    */
   float GetHeightForWidth(float width);
 
   /**
    * @brief Returns the width for a given height.
    *
-   * @param[in] height Height to use.
+   * @param[in] height @PHYSICAL_PIXELS Height to use.
    *
-   * @return The width based on the height.
+   * @return @PHYSICAL_PIXELS The width based on the height.
    */
   float GetWidthForHeight(float height);
 
@@ -166,7 +166,8 @@ public:
    * @note A visual may not actually have a natural size until it has
    * been placed on stage and acquired all it's resources.
    *
-   * @param[out] naturalSize The visual's natural size
+   * @param[out] naturalSize @LOGICAL_PIXELS The visual's natural size. For a text visual it is in physical pixels:
+   *                         the text is laid out at the owner View's effective scale.
    */
   void GetNaturalSize(Vector2& naturalSize);
 

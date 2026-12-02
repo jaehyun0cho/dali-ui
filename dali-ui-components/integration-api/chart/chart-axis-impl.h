@@ -36,6 +36,11 @@ namespace Ui
 namespace Integration
 {
 
+/**
+ * @brief Implementation of Ui::ChartAxis.
+ *
+ * @LOGICAL_PIXELS Applies to every length in this class: canvas units, the logical pixels of the ChartView.
+ */
 class ChartAxis : public Dali::BaseObject
 {
 public:

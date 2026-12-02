@@ -106,7 +106,7 @@ public:
    * @brief Returns the padding around the track.
    *
    * @SINCE_3_0.0
-   * @return The configured padding
+   * @return @LOGICAL_PIXELS The configured padding
    */
   Insets GetPadding() const;
 
@@ -114,7 +114,7 @@ public:
    * @brief Returns the track thickness.
    *
    * @SINCE_3_0.0
-   * @return The configured track thickness
+   * @return @LOGICAL_PIXELS The configured track thickness
    */
   float GetTrackThickness() const;
 
@@ -202,7 +202,7 @@ public:
    * Every inset must be finite and non-negative.
    *
    * @SINCE_3_0.0
-   * @param[in] padding The padding to set
+   * @param[in] padding @LOGICAL_PIXELS The padding to set
    * @return A reference to this builder
    */
   Builder& SetPadding(const Insets& padding) &;
@@ -213,7 +213,7 @@ public:
    * Every inset must be finite and non-negative.
    *
    * @SINCE_3_0.0
-   * @param[in] padding The padding to set
+   * @param[in] padding @LOGICAL_PIXELS The padding to set
    * @return An rvalue reference to this builder
    */
   Builder&& SetPadding(const Insets& padding) &&;
@@ -222,7 +222,7 @@ public:
    * @brief Sets the track thickness on an lvalue builder.
    *
    * @SINCE_3_0.0
-   * @param[in] thickness The finite, positive track thickness
+   * @param[in] thickness @LOGICAL_PIXELS The finite, positive track thickness
    * @return A reference to this builder
    */
   Builder& SetTrackThickness(float thickness) &;
@@ -231,7 +231,7 @@ public:
    * @brief Sets the track thickness on an rvalue builder.
    *
    * @SINCE_3_0.0
-   * @param[in] thickness The finite, positive track thickness
+   * @param[in] thickness @LOGICAL_PIXELS The finite, positive track thickness
    * @return An rvalue reference to this builder
    */
   Builder&& SetTrackThickness(float thickness) &&;

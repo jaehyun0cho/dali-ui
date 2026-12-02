@@ -110,7 +110,7 @@ window.Add(chart);
 
 > 💡 **Tip**: `ChartView` is a standard `View` and participates in the dali-ui layout system. Place it inside an `AbsoluteLayout` when you need pixel-precise positioning.
 
-> **Units**: the chart is drawn in natural units — the same units as `SetRequestedWidth()` — so its paddings, line widths, marker radii, dashes, annotation sizes and `USER_SPACE` gradient points follow the window scale and UI scale together with the labels. Only the hit threshold is in screen pixels.
+> **Scale**: the chart is drawn in logical pixels, like `SetRequestedWidth()`, so its paddings, line widths, marker radii, dashes, annotation sizes and `USER_SPACE` gradient points follow the window scale and UI scale together with the labels. Only the hit threshold is in fixed physical pixels.
 
 <br/>
 
@@ -168,7 +168,7 @@ chart.AddSeries(LineSeries::New()
 ### Line Style
 
 ```cpp
-series.SetLineWidth(3.0f);          // Line stroke width in natural units
+series.SetLineWidth(3.0f);          // Line stroke width in logical pixels
 series.SetSmoothness(0.8f);         // 0.0 = straight segments, 1.0 = fully smooth Bezier
 ```
 
@@ -208,7 +208,7 @@ series.SetFillColor(Vector4(0.2f, 0.4f, 0.8f, 0.3f));  // Semi-transparent
 series.SetDataLabelsVisible(true);
 series.SetDataLabelFormat("%.1f");      // printf-style format string
 series.SetDataLabelColor(Vector4(0.1f, 0.1f, 0.1f, 1.0f));
-series.SetDataLabelSize(9.0f);          // Font size in points
+series.SetDataLabelSize(9.0f);          // Font size in logical pixels
 
 // Or use a custom formatter function
 series.SetDataLabelFormatter([](float value, int pointIndex) {
@@ -512,7 +512,7 @@ xAxis.SetTickMarksVisible(true); // Keep ticks while hiding their text.
 
 ```cpp
 yAxis.SetGridColor(Vector4(0.0f, 0.5f, 1.0f, 0.6f));
-yAxis.SetGridDash(4.0f, 4.0f);             // Dashed grid: 4-unit dash, 4-unit gap
+yAxis.SetGridDash(4.0f, 4.0f);             // Dashed grid: dash and gap of 4 logical pixels
 yAxis.SetAxisLineColor(Vector4(0.2f, 0.2f, 0.2f, 1.0f));
 yAxis.SetAxisLineWidth(2.0f);
 ```
@@ -641,8 +641,8 @@ Use `chart.SetProperty(ChartView::Property::PROPERTY_NAME, value)` to configure 
 | `ANIMATION_DURATION` | `float` (ms) | `0.0` | Data-change animation duration (0 = disabled) |
 | `Y_AXIS_AUTO_RANGE` | `bool` | `true` | Auto-fit Y axis to data range |
 | `LEGEND_POSITION` | `int` | `1` (TOP) | Legend position: 0=NONE, 1=TOP, 2=BOTTOM, 3=LEFT, 4=RIGHT |
-| `AXIS_LABEL_SIZE` | `float` | `11.0` | Axis tick label font size in points |
-| `TITLE_SIZE` | `float` | `16.0` | Chart title font size in points |
+| `AXIS_LABEL_SIZE` | `float` | `11.0` | Axis tick label font size in logical pixels |
+| `TITLE_SIZE` | `float` | `16.0` | Chart title font size in logical pixels |
 | `LINE_WIDTH` | `float` | `2.5` | Default line width for all series (can be overridden per series) |
 | `SHOW_MARKERS` | `bool` | `true` | Global toggle for marker visibility |
 | `MARKER_RADIUS` | `float` | `4.0` | Default marker radius (can be overridden per series) |
@@ -823,7 +823,7 @@ chart.SetLegendToggleEnabled(false);   // Signal-only mode: LegendItemTappedSign
 ### Hit Threshold
 
 ```cpp
-chart.SetHitThreshold(30.0f);   // Distance in screen pixels within which a tap is a hit (default 30; not scaled)
+chart.SetHitThreshold(30.0f);   // Distance in fixed physical pixels within which a tap is a hit (default 30)
 ```
 
 <br/>
@@ -1144,10 +1144,10 @@ target_compile_options(my-chart-app PRIVATE
 | `SHOW_MARKERS` | `true` |
 | `BACKGROUND_COLOR` | white `(1.0, 1.0, 1.0, 1.0)` |
 | `GRID_COLOR` | `(0.9, 0.9, 0.9, 1.0)` |
-| `AXIS_LABEL_SIZE` | `11.0` pt |
-| `TITLE_SIZE` | `16.0` pt |
-| `LINE_WIDTH` | `2.5` units |
-| `MARKER_RADIUS` | `4.0` units |
+| `AXIS_LABEL_SIZE` | `11.0` logical pixels |
+| `TITLE_SIZE` | `16.0` logical pixels |
+| `LINE_WIDTH` | `2.5` logical pixels |
+| `MARKER_RADIUS` | `4.0` logical pixels |
 | `TOUCH_ENABLED` | `true` |
 | `HOVER_ENABLED` | `true` |
 | `ANIMATION_DURATION` | `0.0` ms (disabled) |
@@ -1162,7 +1162,7 @@ target_compile_options(my-chart-app PRIVATE
 | Auto-fit Y on pan | `false` |
 | Update throttle | `16.0` ms |
 
-Lengths are natural units, except the hit threshold (screen pixels).
+Lengths are logical pixels, except the hit threshold (fixed physical pixels).
 
 ### Gauge Defaults
 

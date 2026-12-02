@@ -148,8 +148,8 @@ public:
    * This invalidates all layout roots and triggers a layout pass.
    *
    * @SINCE_3_0.0
-   * @param[in] width The new window width
-   * @param[in] height The new window height
+   * @param[in] width @PHYSICAL_PIXELS The new window width
+   * @param[in] height @PHYSICAL_PIXELS The new window height
    */
   void OnWindowResize(int32_t width, int32_t height);
 

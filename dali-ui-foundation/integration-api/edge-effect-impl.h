@@ -51,9 +51,9 @@ class DALI_UI_API EdgeEffectImpl : public Dali::BaseObject, public Dali::Connect
 public:
   using State = EdgeEffect::State;
 
-  using PullSignalType     = Dali::Signal<void(float, float)>; ///< (deltaDistance, displacement)
+  using PullSignalType     = Dali::Signal<void(float, float)>; ///< @PHYSICAL_PIXELS (deltaDistance, displacement)
   using ReleaseSignalType  = Dali::Signal<void()>;
-  using AbsorbSignalType   = Dali::Signal<void(float)>; ///< (velocity)
+  using AbsorbSignalType   = Dali::Signal<void(float)>; ///< @PHYSICAL_PIXELS (velocity)
   using FinishedSignalType = Dali::Signal<void()>;
 
 public:
@@ -64,8 +64,10 @@ public:
 
   State GetState() const;
 
+  /// @brief @PHYSICAL_PIXELS Called while the user drags past the edge.
   void OnPull(float deltaDistance, float displacement);
   void OnRelease();
+  /// @brief @PHYSICAL_PIXELS Called when a fling reaches the edge.
   void OnAbsorb(float velocity);
   void Finish();
 
@@ -79,8 +81,10 @@ protected:
   ~EdgeEffectImpl() override;
 
   // Virtual hooks for subclasses — never reorder, add, or remove
+  /// @brief @PHYSICAL_PIXELS Hook that OnPull() calls.
   virtual void OnPullImpl(State prevState, float deltaDistance, float displacement);
   virtual void OnReleaseImpl();
+  /// @brief @PHYSICAL_PIXELS Hook that OnAbsorb() calls.
   virtual void OnAbsorbImpl(float velocity);
   virtual void OnFinishImpl();
 

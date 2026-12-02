@@ -110,7 +110,7 @@ window.Add(chart);
 
 > 💡 **팁**: `ChartView`는 표준 `View`이며 dali-ui 레이아웃 시스템에 참여합니다. 픽셀 단위의 정밀한 위치 지정이 필요할 때는 `AbsoluteLayout` 안에 배치하세요.
 
-> **단위**: 차트는 `SetRequestedWidth()`와 같은 natural 단위로 그려지므로 여백, 선 굵기, 마커 반지름, 대시, 주석 크기, `USER_SPACE` gradient 좌표가 레이블과 함께 윈도우별 스케일과 시스템 스케일을 따릅니다. hit threshold만 화면 픽셀입니다.
+> **스케일**: 차트는 `SetRequestedWidth()`처럼 logical pixels로 그려지므로 여백, 선 굵기, 마커 반지름, 대시, 주석 크기, `USER_SPACE` gradient 좌표가 레이블과 함께 윈도우별 스케일과 시스템 스케일을 따릅니다. hit threshold만 fixed physical pixels입니다.
 
 <br/>
 
@@ -168,7 +168,7 @@ chart.AddSeries(LineSeries::New()
 ### 라인 스타일
 
 ```cpp
-series.SetLineWidth(3.0f);          // 라인 획 너비 (natural 단위)
+series.SetLineWidth(3.0f);          // 라인 획 너비 (logical pixels)
 series.SetSmoothness(0.8f);         // 0.0 = 직선 세그먼트, 1.0 = 완전히 부드러운 베지어 곡선
 ```
 
@@ -208,7 +208,7 @@ series.SetFillColor(Vector4(0.2f, 0.4f, 0.8f, 0.3f));  // 반투명
 series.SetDataLabelsVisible(true);
 series.SetDataLabelFormat("%.1f");      // printf 스타일 형식 문자열
 series.SetDataLabelColor(Vector4(0.1f, 0.1f, 0.1f, 1.0f));
-series.SetDataLabelSize(9.0f);          // 폰트 크기 (포인트 단위)
+series.SetDataLabelSize(9.0f);          // 폰트 크기 (logical pixels)
 
 // 또는 커스텀 포매터 함수 사용
 series.SetDataLabelFormatter([](float value, int pointIndex) {
@@ -512,7 +512,7 @@ xAxis.SetTickMarksVisible(true); // 글자를 숨기면서 눈금은 유지합�
 
 ```cpp
 yAxis.SetGridColor(Vector4(0.0f, 0.5f, 1.0f, 0.6f));
-yAxis.SetGridDash(4.0f, 4.0f);             // 점선 그리드: 4 단위 대시, 4 단위 간격
+yAxis.SetGridDash(4.0f, 4.0f);             // 점선 그리드: 대시와 간격 모두 4 logical pixels
 yAxis.SetAxisLineColor(Vector4(0.2f, 0.2f, 0.2f, 1.0f));
 yAxis.SetAxisLineWidth(2.0f);
 ```
@@ -641,8 +641,8 @@ chart.ClearSections();
 | `ANIMATION_DURATION` | `float` (ms) | `0.0` | 데이터 변경 애니메이션 지속시간 (0 = 비활성화) |
 | `Y_AXIS_AUTO_RANGE` | `bool` | `true` | 데이터 범위에 맞게 Y축 자동 조정 |
 | `LEGEND_POSITION` | `int` | `1` (TOP) | 범례 위치: 0=NONE, 1=TOP, 2=BOTTOM, 3=LEFT, 4=RIGHT |
-| `AXIS_LABEL_SIZE` | `float` | `11.0` | 축 틱 레이블 폰트 크기 (포인트 단위) |
-| `TITLE_SIZE` | `float` | `16.0` | 차트 제목 폰트 크기 (포인트 단위) |
+| `AXIS_LABEL_SIZE` | `float` | `11.0` | 축 틱 레이블 폰트 크기 (logical pixels) |
+| `TITLE_SIZE` | `float` | `16.0` | 차트 제목 폰트 크기 (logical pixels) |
 | `LINE_WIDTH` | `float` | `2.5` | 모든 시리즈의 기본 라인 너비 (시리즈별 재정의 가능) |
 | `SHOW_MARKERS` | `bool` | `true` | 마커 가시성 전체 토글 |
 | `MARKER_RADIUS` | `float` | `4.0` | 기본 마커 반지름 (시리즈별 재정의 가능) |
@@ -823,7 +823,7 @@ chart.SetLegendToggleEnabled(false);   // 시그널 전용 모드: LegendItemTap
 ### 히트 임계값
 
 ```cpp
-chart.SetHitThreshold(30.0f);   // 탭이 히트로 인식되는 화면 픽셀 거리 (기본값 30, 스케일 미적용)
+chart.SetHitThreshold(30.0f);   // 탭이 히트로 인식되는 거리, fixed physical pixels (기본값 30)
 ```
 
 <br/>
@@ -1144,10 +1144,10 @@ target_compile_options(my-chart-app PRIVATE
 | `SHOW_MARKERS` | `true` |
 | `BACKGROUND_COLOR` | 흰색 `(1.0, 1.0, 1.0, 1.0)` |
 | `GRID_COLOR` | `(0.9, 0.9, 0.9, 1.0)` |
-| `AXIS_LABEL_SIZE` | `11.0` pt |
-| `TITLE_SIZE` | `16.0` pt |
-| `LINE_WIDTH` | `2.5` 단위 |
-| `MARKER_RADIUS` | `4.0` 단위 |
+| `AXIS_LABEL_SIZE` | `11.0` logical pixels |
+| `TITLE_SIZE` | `16.0` logical pixels |
+| `LINE_WIDTH` | `2.5` logical pixels |
+| `MARKER_RADIUS` | `4.0` logical pixels |
 | `TOUCH_ENABLED` | `true` |
 | `HOVER_ENABLED` | `true` |
 | `ANIMATION_DURATION` | `0.0` ms (비활성화) |
@@ -1162,7 +1162,7 @@ target_compile_options(my-chart-app PRIVATE
 | 팬 시 Y 자동 맞춤 | `false` |
 | 업데이트 스로틀 | `16.0` ms |
 
-길이 값은 hit threshold(화면 픽셀)를 제외하면 natural 단위입니다.
+길이 값은 hit threshold(fixed physical pixels)를 제외하면 logical pixels입니다.
 
 ### 게이지 기본값
 

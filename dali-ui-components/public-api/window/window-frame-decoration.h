@@ -215,8 +215,8 @@ private:
  * right slots. Resize-handle sizes are independent because the corner handles
  * can overlap the bottom slot.
  *
- * Insets and handle sizes are natural units: the frame multiplies them by its
- * effective scale, the window scale times the UI scale.
+ * Insets and handle sizes are logical pixels of the frame: the frame multiplies
+ * them by its effective scale, the window scale times the UI scale.
  * @SINCE_3_0.0
  */
 class DALI_UI_COMPONENTS_API WindowFrameLayout
@@ -236,42 +236,42 @@ public:
   /**
    * @brief Sets space reserved inside the frame for decoration slots.
    * @SINCE_3_0.0
-   * @param[in] insets Decoration insets
+   * @param[in] insets @LOGICAL_PIXELS Decoration insets
    */
   void SetDecorationInsets(const Dali::Ui::Insets& insets);
 
   /**
    * @brief Returns decoration insets.
    * @SINCE_3_0.0
-   * @return Configured insets
+   * @return @LOGICAL_PIXELS Configured insets
    */
   Dali::Ui::Insets GetDecorationInsets() const;
 
   /**
    * @brief Sets bottom-left resize-handle size.
    * @SINCE_3_0.0
-   * @param[in] size Handle size
+   * @param[in] size @LOGICAL_PIXELS Handle size
    */
   void SetBottomLeftResizeHandleSize(const Dali::Vector2& size);
 
   /**
    * @brief Returns bottom-left resize-handle size.
    * @SINCE_3_0.0
-   * @return Configured size
+   * @return @LOGICAL_PIXELS Configured size
    */
   Dali::Vector2 GetBottomLeftResizeHandleSize() const;
 
   /**
    * @brief Sets bottom-right resize-handle size.
    * @SINCE_3_0.0
-   * @param[in] size Handle size
+   * @param[in] size @LOGICAL_PIXELS Handle size
    */
   void SetBottomRightResizeHandleSize(const Dali::Vector2& size);
 
   /**
    * @brief Returns bottom-right resize-handle size.
    * @SINCE_3_0.0
-   * @return Configured size
+   * @return @LOGICAL_PIXELS Configured size
    */
   Dali::Vector2 GetBottomRightResizeHandleSize() const;
 

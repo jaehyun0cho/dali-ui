@@ -83,9 +83,9 @@ public:
    * only placement is affected), which is what the in-library managers do.
    *
    * @param[in] view The view to measure
-   * @param[in] widthConstraint The available width constraint
-   * @param[in] heightConstraint The available height constraint
-   * @return The measured size
+   * @param[in] widthConstraint @PHYSICAL_PIXELS The available width constraint
+   * @param[in] heightConstraint @PHYSICAL_PIXELS The available height constraint
+   * @return @PHYSICAL_PIXELS The measured size
    */
   virtual MeasuredSize Measure(ViewImpl* view, float widthConstraint, float heightConstraint) = 0;
 
@@ -97,7 +97,7 @@ public:
    *
    * @SINCE_3_0.0
    * @param[in] view The view whose children to arrange
-   * @param[in] bounds The available bounds for arranging children (owner-local content area)
+   * @param[in] bounds @PHYSICAL_PIXELS The available bounds for arranging children (owner-local content area)
    */
   virtual void Arrange(ViewImpl* view, const LayoutRect& bounds) = 0;
 

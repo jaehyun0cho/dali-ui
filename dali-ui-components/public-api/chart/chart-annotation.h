@@ -154,16 +154,16 @@ public:
   void SetColor(const UiColor& color);
 
   /**
-   * @brief Sets the positive finite marker or image size in pixels.
+   * @brief Sets the positive finite marker or image size.
    * @SINCE_3_0.0
-   * @param[in] size The positive pixel dimensions
+   * @param[in] size @LOGICAL_PIXELS The positive dimensions
    */
   void SetSize(const Vector2& size);
 
   /**
-   * @brief Sets a pixel offset relative to the anchor.
+   * @brief Sets an offset relative to the anchor.
    * @SINCE_3_0.0
-   * @param[in] offset The finite pixel offset
+   * @param[in] offset @LOGICAL_PIXELS The finite offset
    */
   void SetOffset(const Vector2& offset);
 
@@ -184,14 +184,14 @@ public:
   /**
    * @brief Sets the maximum text width; zero retains automatic chart-relative sizing.
    * @SINCE_3_0.0
-   * @param[in] width A finite non-negative width in pixels
+   * @param[in] width @LOGICAL_PIXELS A finite non-negative width
    */
   void SetTextMaximumWidth(float width);
 
   /**
    * @brief Returns the authored text width limit.
    * @SINCE_3_0.0
-   * @return The maximum width, or zero for automatic sizing
+   * @return @LOGICAL_PIXELS The maximum width, or zero for automatic sizing
    */
   float GetTextMaximumWidth() const;
 

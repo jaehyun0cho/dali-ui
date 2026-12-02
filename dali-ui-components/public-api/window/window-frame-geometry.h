@@ -33,7 +33,7 @@ namespace DALI_NAMESPACE::Ui
  * surface-local coordinates, so application content never subtracts
  * decoration insets.
  *
- * All bounds and insets are in window surface pixels.
+ * @PHYSICAL_PIXELS Applies to every length in this class.
  * @SINCE_3_0.0
  */
 class DALI_UI_COMPONENTS_API WindowFrameGeometry
@@ -53,21 +53,21 @@ public:
   /**
    * @brief Returns window surface bounds in screen coordinates.
    * @SINCE_3_0.0
-   * @return Surface bounds
+   * @return @PHYSICAL_PIXELS Surface bounds
    */
   Dali::Ui::LayoutRect GetSurfaceBounds() const;
 
   /**
    * @brief Returns visible frame bounds in surface-local coordinates.
    * @SINCE_3_0.0
-   * @return Frame bounds
+   * @return @PHYSICAL_PIXELS Frame bounds
    */
   Dali::Ui::LayoutRect GetFrameBounds() const;
 
   /**
    * @brief Returns application content bounds in surface-local coordinates.
    * @SINCE_3_0.0
-   * @return Content bounds
+   * @return @PHYSICAL_PIXELS Content bounds
    */
   Dali::Ui::LayoutRect GetContentBounds() const;
 
@@ -79,11 +79,11 @@ public:
    * does not change while overlay decoration is temporarily auto-hidden.
    *
    * Use it to keep content that must stay readable, such as a header or a
-   * primary action, clear of the decoration. The insets are in window surface
-   * pixels like the bounds, not layout values of views inside the content root:
-   * place such content by their proportion of GetContentBounds().
+   * primary action, clear of the decoration. The insets are physical pixels like
+   * the bounds, not logical pixels of the views inside the content root: place
+   * such content by its proportion of GetContentBounds().
    * @SINCE_3_0.0
-   * @return Overlay decoration insets
+   * @return @PHYSICAL_PIXELS Overlay decoration insets
    */
   Dali::Ui::Insets GetDecorationOverlayInsets() const;
 

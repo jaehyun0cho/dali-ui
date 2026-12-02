@@ -69,7 +69,7 @@ public: // Properties
    * @brief Gets the size of border of the BorderVisual.
    *
    * @SINCE_3_0.0
-   * @return The size of border of the BorderVisual
+   * @return @LOGICAL_PIXELS The size of border of the BorderVisual
    */
   float GetBorderSize() const;
 
@@ -77,7 +77,7 @@ public: // Properties
    * @brief Sets the size of border of the BorderVisual.
    *
    * @SINCE_3_0.0
-   * @param[in] borderSize The size of border to set
+   * @param[in] borderSize @LOGICAL_PIXELS The size of border to set
    */
   void SetBorderSize(float borderSize);
 

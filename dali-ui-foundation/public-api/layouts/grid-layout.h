@@ -186,7 +186,7 @@ public: // Spacing API
    * @brief Sets the row spacing.
    *
    * @SINCE_3_0.0
-   * @param[in] spacing The spacing between rows
+   * @param[in] spacing @LOGICAL_PIXELS The spacing between rows
    */
   void SetRowSpacing(float spacing);
 
@@ -194,7 +194,7 @@ public: // Spacing API
    * @brief Gets the row spacing.
    *
    * @SINCE_3_0.0
-   * @return The row spacing
+   * @return @LOGICAL_PIXELS The row spacing
    */
   float GetRowSpacing() const;
 
@@ -202,7 +202,7 @@ public: // Spacing API
    * @brief Sets the column spacing.
    *
    * @SINCE_3_0.0
-   * @param[in] spacing The spacing between columns
+   * @param[in] spacing @LOGICAL_PIXELS The spacing between columns
    */
   void SetColumnSpacing(float spacing);
 
@@ -210,7 +210,7 @@ public: // Spacing API
    * @brief Gets the column spacing.
    *
    * @SINCE_3_0.0
-   * @return The column spacing
+   * @return @LOGICAL_PIXELS The column spacing
    */
   float GetColumnSpacing() const;
 

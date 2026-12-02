@@ -73,4 +73,5 @@ Load the rules relevant to the selected work:
 - Foundation dependency surfaces: [Component Boundaries](component-boundaries.md)
 - API naming: [API Naming](api-naming.md)
 - User-facing documentation: [Docs and Wiki](docs-and-wiki.md)
+- API doc comments with sizes, positions or other lengths: [Pixel Tags](pixel-tags.md)
 - Validation searches: [Validation Checks](validation-checks.md)

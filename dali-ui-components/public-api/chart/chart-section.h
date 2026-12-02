@@ -204,34 +204,34 @@ public:
   Vector4 GetStrokeColor() const;
 
   /**
-   * @brief Sets the width of the section's border, in pixels.
+   * @brief Sets the width of the section's border.
    *
    * A width of 0 (the default) draws no border.
    *
    * @SINCE_3_0.0
-   * @param[in] width The stroke width, in pixels
+   * @param[in] width @LOGICAL_PIXELS The stroke width
    */
   void SetStrokeWidth(float width);
 
   /**
-   * @brief Retrieves the width of the section's border, in pixels.
+   * @brief Retrieves the width of the section's border.
    *
    * @SINCE_3_0.0
-   * @return The stroke width, in pixels
+   * @return @LOGICAL_PIXELS The stroke width
    */
   float GetStrokeWidth() const;
 
   /**
    * @brief Sets a finite non-negative corner radius for area sections.
    * @SINCE_3_0.0
-   * @param[in] radius The radius in pixels
+   * @param[in] radius @LOGICAL_PIXELS The radius
    */
   void SetCornerRadius(float radius);
 
   /**
    * @brief Returns the area corner radius.
    * @SINCE_3_0.0
-   * @return The radius
+   * @return @LOGICAL_PIXELS The radius
    */
   float GetCornerRadius() const;
 
