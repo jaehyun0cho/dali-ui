@@ -131,7 +131,7 @@ public:
    * @brief Sets the shadow offset.
    *
    * @SINCE_3_0.0
-   * @param[in] offset The shadow offset in pixels.
+   * @param[in] offset @LOGICAL_PIXELS The shadow offset.
    */
   void SetOffset(const Vector2& offset);
 
@@ -139,7 +139,7 @@ public:
    * @brief Returns the shadow offset.
    *
    * @SINCE_3_0.0
-   * @return The shadow offset in pixels.
+   * @return @LOGICAL_PIXELS The shadow offset.
    */
   const Vector2& GetOffset() const;
 
@@ -147,7 +147,7 @@ public:
    * @brief Sets the shadow blur radius.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The shadow blur radius in pixels.
+   * @param[in] blurRadius @PHYSICAL_PIXELS_FIXED The shadow blur radius.
    */
   void SetBlurRadius(float blurRadius);
 
@@ -155,7 +155,7 @@ public:
    * @brief Returns the shadow blur radius.
    *
    * @SINCE_3_0.0
-   * @return The shadow blur radius in pixels.
+   * @return @PHYSICAL_PIXELS_FIXED The shadow blur radius.
    */
   float GetBlurRadius() const;
 

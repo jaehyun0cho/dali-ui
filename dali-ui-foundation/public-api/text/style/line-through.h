@@ -130,7 +130,7 @@ public:
    * @brief Sets the line-through thickness.
    *
    * @SINCE_3_0.0
-   * @param[in] thickness The line-through thickness in pixels.
+   * @param[in] thickness @LOGICAL_PIXELS The line-through thickness.
    */
   void SetThickness(float thickness);
 
@@ -138,7 +138,7 @@ public:
    * @brief Returns the line-through thickness.
    *
    * @SINCE_3_0.0
-   * @return The line-through thickness in pixels.
+   * @return @LOGICAL_PIXELS The line-through thickness.
    */
   float GetThickness() const;
 

@@ -239,7 +239,7 @@ struct DALI_UI_API InputStyle
   FontWeightType weight;     ///< The font's weight.
   FontWidthType  width;      ///< The font's width.
   FontSlantType  slant;      ///< The font's slant.
-  float          size;       ///< The font's size.
+  float          size;       ///< The font's size in points; a text control multiplies it by the system font size scale and its effective scale when it lays the text out.
 
   float lineSpacing; ///< The line's spacing.
 

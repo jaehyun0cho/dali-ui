@@ -99,18 +99,18 @@ public: // Properties
   void SetFontFamily(const Dali::String& fontFamily);
 
   /**
-   * @brief Gets the font size in pixels.
+   * @brief Gets the font size.
    *
    * @SINCE_3_0.0
-   * @return The font size in pixels
+   * @return @LOGICAL_PIXELS The font size
    */
   float GetFontSize() const;
 
   /**
-   * @brief Sets the size of font in pixels.
+   * @brief Sets the size of font.
    *
    * @SINCE_3_0.0
-   * @param[in] fontSize The size of font in pixels
+   * @param[in] fontSize @LOGICAL_PIXELS The size of font
    */
   void SetFontSize(float fontSize);
 
@@ -246,7 +246,8 @@ public: // Properties
    * @brief Gets the line height.
    *
    * @SINCE_3_0.0
-   * @return The line height
+   * @return @LOGICAL_PIXELS The line height.
+   * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
    */
   float GetLineHeight() const;
 
@@ -254,7 +255,8 @@ public: // Properties
    * @brief Sets the line height.
    *
    * @SINCE_3_0.0
-   * @param[in] lineHeight The line height to set
+   * @param[in] lineHeight @LOGICAL_PIXELS The line height to set.
+   * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
    */
   void SetLineHeight(float lineHeight);
 

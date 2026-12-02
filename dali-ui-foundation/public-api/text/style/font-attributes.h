@@ -127,21 +127,21 @@ public:
   Dali::String GetFamily() const;
 
   /**
-   * @brief Sets an explicit font size override in pixels.
+   * @brief Sets an explicit font size override.
    *
    * @SINCE_3_0.0
-   * @param[in] size The font size in pixels
+   * @param[in] size @LOGICAL_PIXELS The font size
    */
   void SetSize(float size);
 
   /**
-   * @brief Gets the stored font size value in pixels.
+   * @brief Gets the stored font size value.
    *
    * Use Has(Attribute::SIZE) to check whether this value is applied as an
    * override.
    *
    * @SINCE_3_0.0
-   * @return The stored font size value
+   * @return @LOGICAL_PIXELS The stored font size value
    */
   float GetSize() const;
 

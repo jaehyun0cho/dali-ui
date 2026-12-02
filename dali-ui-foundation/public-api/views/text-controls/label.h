@@ -198,7 +198,7 @@ public: // Text Size Measurement
    * @brief Returns the natural size required to lay out the text.
    *
    * @SINCE_3_0.0
-   * @return The natural size, including padding.
+   * @return @PHYSICAL_PIXELS The natural size, including padding.
    */
   Vector3 GetNaturalSize() const;
 
@@ -206,8 +206,8 @@ public: // Text Size Measurement
    * @brief Calculates the height required to lay out the text at the given width.
    *
    * @SINCE_3_0.0
-   * @param[in] width The total view width, including padding.
-   * @return The required height, including padding.
+   * @param[in] width @PHYSICAL_PIXELS The total view width, including padding.
+   * @return @PHYSICAL_PIXELS The required height, including padding.
    */
   float GetHeightForWidth(float width);
 
@@ -268,7 +268,8 @@ public: // Setters for chaining
    * @brief Sets the font size of the text.
    *
    * @SINCE_3_0.0
-   * @param[in] fontSize The font size in pixels.
+   * @param[in] fontSize @LOGICAL_PIXELS The font size.
+   * It may also follow the system font size scale (SYSTEM_FONT_SIZE_SCALE_ENABLED).
    */
   void SetFontSize(float fontSize);
 
@@ -276,7 +277,7 @@ public: // Setters for chaining
    * @brief Gets the font size of the text.
    *
    * @SINCE_3_0.0
-   * @return The font size currently set on the label, in pixels.
+   * @return @LOGICAL_PIXELS The font size currently set on the label.
    */
   float GetFontSize() const;
 
@@ -547,7 +548,7 @@ public: // Setters for chaining
    *   @endcode
    *
    * - If the mode is LineHeightMode::ABSOLUTE, the value is treated as
-   *   an absolute line height in pixels and then scaled by the effective text scale.
+   *   an absolute line height and then scaled by the effective text scale.
    *   @code
    *   CalculatedLineHeight(px) = lineHeight(px) * effectiveTextScale
    *   @endcode
@@ -565,7 +566,7 @@ public: // Setters for chaining
    * @note The final line height is clamped to be no smaller than
    *       the natural line height derived from the font metrics.
    *
-   * @param[in] lineHeight The line height value.
+   * @param[in] lineHeight @LOGICAL_PIXELS The line height value.
    */
   void SetLineHeight(float lineHeight);
 
@@ -579,7 +580,8 @@ public: // Setters for chaining
    * (based on font metrics) is used.
    *
    * @SINCE_3_0.0
-   * @return The line height value.
+   * @return @LOGICAL_PIXELS The line height value.
+   * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
    */
   float GetLineHeight() const;
 
@@ -590,7 +592,7 @@ public: // Setters for chaining
    *   The line height is calculated as a multiplier of the font size.
    *
    * - LineHeightMode::ABSOLUTE:
-   *   The line height is treated as an absolute pixel value.
+   *   The line height is treated as a length in logical pixels.
    *
    * The default mode is LineHeightMode::RELATIVE.
    *
@@ -693,7 +695,7 @@ public: // Setters for chaining
    * @brief Sets the marquee speed.
    *
    * @SINCE_3_0.0
-   * @param[in] speed The marquee speed in pixels per second.
+   * @param[in] speed @LOGICAL_PIXELS The marquee speed per second.
    */
   void SetMarqueeSpeed(int speed);
 
@@ -701,7 +703,7 @@ public: // Setters for chaining
    * @brief Returns the marquee speed.
    *
    * @SINCE_3_0.0
-   * @return The marquee speed in pixels per second.
+   * @return @LOGICAL_PIXELS The marquee speed per second.
    */
   int GetMarqueeSpeed() const;
 
@@ -743,7 +745,7 @@ public: // Setters for chaining
    * @brief Sets the gap before marquee wraps.
    *
    * @SINCE_3_0.0
-   * @param[in] gap The gap in pixels.
+   * @param[in] gap @LOGICAL_PIXELS The gap.
    */
   void SetMarqueeGap(int gap);
 
@@ -751,7 +753,7 @@ public: // Setters for chaining
    * @brief Returns the gap before marquee wraps.
    *
    * @SINCE_3_0.0
-   * @return The gap in pixels.
+   * @return @LOGICAL_PIXELS The gap.
    */
   int GetMarqueeGap() const;
 
@@ -1344,7 +1346,7 @@ public: // Setters for chaining
    * @brief Gets the number of lines of text within the given width.
    *
    * @SINCE_3_0.0
-   * @param[in] width The width used to calculate the line count.
+   * @param[in] width @PHYSICAL_PIXELS The width used to calculate the line count.
    * @return The number of lines.
    */
   int GetLineCount(float width);
@@ -1454,7 +1456,7 @@ public: // Setters for chaining
    * The given width must be the total label width including padding.
    *
    * @SINCE_3_0.0
-   * @param[in] width The total width used for the computation, including padding.
+   * @param[in] width @PHYSICAL_PIXELS The total width used for the computation, including padding.
    *
    * @note The computed result is delivered through Label::AsyncHeightForWidthComputedSignal().
    */
@@ -1485,8 +1487,8 @@ public: // Signals
    *
    * @SINCE_3_0.0
    * @param[in] view The view whose async text rendering has completed.
-   * @param[in] width The rendered text width, including padding.
-   * @param[in] height The rendered text height, including padding.
+   * @param[in] width @PHYSICAL_PIXELS The rendered text width, including padding.
+   * @param[in] height @PHYSICAL_PIXELS The rendered text height, including padding.
    *
    * @return The signal to connect to.
    */
@@ -1501,8 +1503,8 @@ public: // Signals
    *
    * @SINCE_3_0.0
    * @param[in] view The view whose async natural size computation has completed.
-   * @param[in] width The computed natural width, including padding.
-   * @param[in] height The computed natural height, including padding.
+   * @param[in] width @PHYSICAL_PIXELS The computed natural width, including padding.
+   * @param[in] height @PHYSICAL_PIXELS The computed natural height, including padding.
    *
    * @return The signal to connect to.
    */
@@ -1517,8 +1519,8 @@ public: // Signals
    *
    * @SINCE_3_0.0
    * @param[in] view The view whose async height-for-width computation has completed.
-   * @param[in] width The total width used for the computation, including padding.
-   * @param[in] height The computed height for the given width, including padding.
+   * @param[in] width @PHYSICAL_PIXELS The total width used for the computation, including padding.
+   * @param[in] height @PHYSICAL_PIXELS The computed height for the given width, including padding.
    *
    * @return The signal to connect to.
    */

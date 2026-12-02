@@ -640,18 +640,18 @@ public:
   bool IsTextCutoutEnabled() const;
 
   /**
-   * @brief Sets the additional spacing between letters in pixels.
+   * @brief Sets the additional spacing between letters.
    *
    * Positive values increase the spacing, while negative values reduce it.
    *
-   * @param[in] spacing The additional letter spacing in pixels.
+   * @param[in] spacing @PHYSICAL_PIXELS The additional letter spacing.
    */
   void SetLetterSpacing(float spacing);
 
   /**
-   * @brief Gets the additional spacing between letters in pixels.
+   * @brief Gets the additional spacing between letters.
    *
-   * @return The additional letter spacing in pixels.
+   * @return @PHYSICAL_PIXELS The additional letter spacing.
    */
   float GetLetterSpacing() const;
 
@@ -713,6 +713,7 @@ public:
 
   /**
    * @see Dali::Ui::Label::GetLineCount(float)
+   * @param[in] width @PHYSICAL_PIXELS The width used to calculate the line count.
    */
   int GetLineCount(float width);
 
@@ -766,32 +767,32 @@ public:
   /**
    * @brief Requests asynchronous text rendering with a fixed size.
    *
-   * @param[in] width The width used for rendering.
-   * @param[in] height The height used for rendering.
+   * @param[in] width @PHYSICAL_PIXELS The width used for rendering.
+   * @param[in] height @PHYSICAL_PIXELS The height used for rendering.
    */
   void RequestAsyncRenderWithFixedSize(float width, float height);
 
   /**
    * @brief Requests asynchronous text rendering with a fixed width.
    *
-   * @param[in] width The width used for rendering.
-   * @param[in] heightConstraint The maximum available height.
+   * @param[in] width @PHYSICAL_PIXELS The width used for rendering.
+   * @param[in] heightConstraint @PHYSICAL_PIXELS The maximum available height.
    */
   void RequestAsyncRenderWithFixedWidth(float width, float heightConstraint);
 
   /**
    * @brief Requests asynchronous text rendering with a fixed height.
    *
-   * @param[in] widthConstraint The maximum available width.
-   * @param[in] height The height used for rendering.
+   * @param[in] widthConstraint @PHYSICAL_PIXELS The maximum available width.
+   * @param[in] height @PHYSICAL_PIXELS The height used for rendering.
    */
   void RequestAsyncRenderWithFixedHeight(float widthConstraint, float height);
 
   /**
    * @brief Requests asynchronous text rendering within the given constraints.
    *
-   * @param[in] widthConstraint The maximum available width.
-   * @param[in] heightConstraint The maximum available height.
+   * @param[in] widthConstraint @PHYSICAL_PIXELS The maximum available width.
+   * @param[in] heightConstraint @PHYSICAL_PIXELS The maximum available height.
    */
   void RequestAsyncRenderWithConstraints(float widthConstraint, float heightConstraint);
 

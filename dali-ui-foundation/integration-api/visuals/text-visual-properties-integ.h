@@ -66,7 +66,7 @@ enum
   FONT_FAMILY,
 
   /**
-   * @brief The size of font in pixels.
+   * @brief @LOGICAL_PIXELS The size of font.
    * @details Name "fontSize", type Property::FLOAT.
    * @see TextVisual::SetFontSize(), TextVisual::GetFontSize().
    */
@@ -136,7 +136,8 @@ enum
   OVERFLOW_MODE,
 
   /**
-   * @brief The line height.
+   * @brief @LOGICAL_PIXELS The line height.
+   * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
    * @details Name "lineHeight", type Property::FLOAT.
    * @see TextVisual::SetLineHeight(), TextVisual::GetLineHeight().
    */

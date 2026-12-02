@@ -71,7 +71,7 @@ struct InputFieldPropertyIndex
     FONT_FAMILY,
 
     /**
-     * @brief The size of font in pixels.
+     * @brief @LOGICAL_PIXELS The size of font.
      * @SINCE_3_0.0
      * @details Name "fontSize", type Property::FLOAT.
      * @see InputField::SetFontSize(), InputField::GetFontSize().
@@ -138,7 +138,7 @@ struct InputFieldPropertyIndex
     SHOW_PLACEHOLDER_ON_FOCUS,
 
     /**
-     * @brief The width of the text cursor in pixels.
+     * @brief @LOGICAL_PIXELS The width of the text cursor.
      * @SINCE_3_0.0
      * @details Name "cursorWidth", type Property::INTEGER.
      * @see InputField::SetCursorWidth(), InputField::GetCursorWidth().
@@ -411,7 +411,7 @@ struct InputFieldPropertyIndex
     TYPING_FONT_FAMILY,
 
     /**
-     * @brief The font size in pixels used for typing.
+     * @brief @LOGICAL_PIXELS The font size used for typing.
      * @SINCE_3_0.0
      * @details Name "typingFontSize", type Property::FLOAT.
      * @see InputField::SetTypingFontSize(), InputField::GetTypingFontSize().

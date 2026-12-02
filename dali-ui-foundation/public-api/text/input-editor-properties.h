@@ -68,7 +68,7 @@ struct InputEditorPropertyIndex
     FONT_FAMILY,
 
     /**
-     * @brief The size of font in pixels.
+     * @brief @LOGICAL_PIXELS The size of font.
      * @SINCE_3_0.0
      * @details Name "fontSize", type Property::FLOAT.
      * @see InputEditor::SetFontSize(), InputEditor::GetFontSize().
@@ -120,7 +120,8 @@ struct InputEditorPropertyIndex
     OVERFLOW_MODE,
 
     /**
-     * @brief The line height.
+     * @brief @LOGICAL_PIXELS The line height.
+     * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
      * @SINCE_3_0.0
      * @details Name "lineHeight", type Property::FLOAT.
      * @see InputEditor::SetLineHeight(), InputEditor::GetLineHeight().
@@ -161,7 +162,7 @@ struct InputEditorPropertyIndex
     SHOW_PLACEHOLDER_ON_FOCUS,
 
     /**
-     * @brief The width of the text cursor in pixels.
+     * @brief @LOGICAL_PIXELS The width of the text cursor.
      * @SINCE_3_0.0
      * @details Name "cursorWidth", type Property::INTEGER.
      * @see InputEditor::SetCursorWidth(), InputEditor::GetCursorWidth().
@@ -417,7 +418,7 @@ struct InputEditorPropertyIndex
     TYPING_FONT_FAMILY,
 
     /**
-     * @brief The font size in pixels used for typing.
+     * @brief @LOGICAL_PIXELS The font size used for typing.
      * @SINCE_3_0.0
      * @details Name "typingFontSize", type Property::FLOAT.
      * @see InputEditor::SetTypingFontSize(), InputEditor::GetTypingFontSize().

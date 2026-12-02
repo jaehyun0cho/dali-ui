@@ -137,7 +137,7 @@ public:
    * Higher values create a more pronounced bevel effect.
    *
    * @SINCE_3_0.0
-   * @param[in] intensity The bevel intensity.
+   * @param[in] intensity @PHYSICAL_PIXELS The bevel intensity.
    */
   void SetIntensity(float intensity);
 
@@ -145,7 +145,7 @@ public:
    * @brief Returns the bevel intensity.
    *
    * @SINCE_3_0.0
-   * @return The bevel intensity.
+   * @return @PHYSICAL_PIXELS The bevel intensity.
    */
   float GetIntensity() const;
 

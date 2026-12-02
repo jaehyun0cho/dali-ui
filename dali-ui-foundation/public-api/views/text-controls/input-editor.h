@@ -203,7 +203,7 @@ public: // Text Size Measurement
    * @brief Returns the natural size required to lay out the text.
    *
    * @SINCE_3_0.0
-   * @return The natural size, including padding.
+   * @return @PHYSICAL_PIXELS The natural size, including padding.
    */
   Vector3 GetNaturalSize() const;
 
@@ -211,8 +211,8 @@ public: // Text Size Measurement
    * @brief Calculates the height required to lay out the text at the given width.
    *
    * @SINCE_3_0.0
-   * @param[in] width The total view width, including padding.
-   * @return The required height, including padding.
+   * @param[in] width @PHYSICAL_PIXELS The total view width, including padding.
+   * @return @PHYSICAL_PIXELS The required height, including padding.
    */
   float GetHeightForWidth(float width);
 
@@ -270,7 +270,8 @@ public: // Setters for chaining
    * @brief Sets the font size of the text.
    *
    * @SINCE_3_0.0
-   * @param[in] fontSize The font size in pixels.
+   * @param[in] fontSize @LOGICAL_PIXELS The font size.
+   * It may also follow the system font size scale (SYSTEM_FONT_SIZE_SCALE_ENABLED).
    */
   void SetFontSize(float fontSize);
 
@@ -278,7 +279,7 @@ public: // Setters for chaining
    * @brief Gets the font size of the text.
    *
    * @SINCE_3_0.0
-   * @return The font size currently set on the inputEditor, in pixels.
+   * @return @LOGICAL_PIXELS The font size currently set on the inputEditor.
    */
   float GetFontSize() const;
 
@@ -432,7 +433,7 @@ public: // Setters for chaining
    *   @endcode
    *
    * - If the mode is LineHeightMode::ABSOLUTE, the value is treated as
-   *   an absolute line height in pixels and then scaled by the effective text scale.
+   *   an absolute line height and then scaled by the effective text scale.
    *   @code
    *   CalculatedLineHeight(px) = lineHeight(px) * effectiveTextScale
    *   @endcode
@@ -450,7 +451,7 @@ public: // Setters for chaining
    * @note The final line height is clamped to be no smaller than
    *       the natural line height derived from the font metrics.
    *
-   * @param[in] lineHeight The line height value.
+   * @param[in] lineHeight @LOGICAL_PIXELS The line height value.
    */
   void SetLineHeight(float lineHeight);
 
@@ -464,7 +465,8 @@ public: // Setters for chaining
    * (based on font metrics) is used.
    *
    * @SINCE_3_0.0
-   * @return The line height value.
+   * @return @LOGICAL_PIXELS The line height value.
+   * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
    */
   float GetLineHeight() const;
 
@@ -475,7 +477,7 @@ public: // Setters for chaining
    *   The line height is calculated as a multiplier of the font size.
    *
    * - LineHeightMode::ABSOLUTE:
-   *   The line height is treated as an absolute pixel value.
+   *   The line height is treated as a length in logical pixels.
    *
    * The default mode is LineHeightMode::RELATIVE.
    *
@@ -569,7 +571,7 @@ public: // Setters for chaining
    * @brief Sets the width of the text cursor.
    *
    * @SINCE_3_0.0
-   * @param[in] width The cursor width in pixels.
+   * @param[in] width @LOGICAL_PIXELS The cursor width.
    */
   void SetCursorWidth(int width);
 
@@ -577,7 +579,7 @@ public: // Setters for chaining
    * @brief Gets the width of the text cursor.
    *
    * @SINCE_3_0.0
-   * @return The cursor width in pixels.
+   * @return @LOGICAL_PIXELS The cursor width.
    */
   int GetCursorWidth() const;
 
@@ -1187,23 +1189,23 @@ public: // Setters for chaining
   Dali::String GetTypingFontFamily() const;
 
   /**
-   * @brief Sets the font size in pixels used for typing.
+   * @brief Sets the font size used for typing.
    *
    * If a text range is selected, the font size is applied to the selected text.
    * If the selection is collapsed, the font size is applied to text inserted after
    * the current cursor position.
    *
    * @SINCE_3_0.0
-   * @param[in] fontSize The typing font size in pixels.
+   * @param[in] fontSize @LOGICAL_PIXELS The typing font size.
    * @return This input editor.
    */
   void SetTypingFontSize(float fontSize);
 
   /**
-   * @brief Gets the font size in pixels used for typing.
+   * @brief Gets the font size used for typing.
    *
    * @SINCE_3_0.0
-   * @return The typing font size in pixels.
+   * @return @LOGICAL_PIXELS The typing font size.
    */
   float GetTypingFontSize() const;
 
@@ -1387,7 +1389,7 @@ public: // Setters for chaining
    * @brief Gets the number of lines of text within the given width.
    *
    * @SINCE_3_0.0
-   * @param[in] width The width used to calculate the line count.
+   * @param[in] width @PHYSICAL_PIXELS The width used to calculate the line count.
    * @return The number of lines.
    */
   int GetLineCount(float width);

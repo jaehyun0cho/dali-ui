@@ -71,7 +71,8 @@ public:
   /**
    * @brief Called when the text fit point size has changed asynchronously.
    *
-   * @param[in] pointSize The fitted point size.
+   * @param[in] pointSize The fitted font size in points, with the effective text scale (the system font size
+   *                      scale times the Label's effective scale) applied.
    */
   virtual void AsyncTextFitChanged(float pointSize) = 0;
 

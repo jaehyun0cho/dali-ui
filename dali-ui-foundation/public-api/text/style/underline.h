@@ -156,7 +156,7 @@ public:
    * @brief Sets the underline thickness.
    *
    * @SINCE_3_0.0
-   * @param[in] thickness The underline thickness in pixels.
+   * @param[in] thickness @LOGICAL_PIXELS The underline thickness.
    */
   void SetThickness(float thickness);
 
@@ -164,7 +164,7 @@ public:
    * @brief Returns the underline thickness.
    *
    * @SINCE_3_0.0
-   * @return The underline thickness in pixels.
+   * @return @LOGICAL_PIXELS The underline thickness.
    */
   float GetThickness() const;
 
@@ -190,7 +190,7 @@ public:
    * This value is used only when the underline type is DASHED.
    *
    * @SINCE_3_0.0
-   * @param[in] length The length of each dash in pixels.
+   * @param[in] length @LOGICAL_PIXELS The length of each dash.
    */
   void SetDashLength(float length);
 
@@ -198,7 +198,7 @@ public:
    * @brief Returns the dash length for a dashed underline.
    *
    * @SINCE_3_0.0
-   * @return The dash length in pixels.
+   * @return @LOGICAL_PIXELS The dash length.
    */
   float GetDashLength() const;
 
@@ -208,7 +208,7 @@ public:
    * This value is used only when the underline type is DASHED.
    *
    * @SINCE_3_0.0
-   * @param[in] gap The gap between dashes in pixels.
+   * @param[in] gap @LOGICAL_PIXELS The gap between dashes.
    */
   void SetDashGap(float gap);
 
@@ -216,7 +216,7 @@ public:
    * @brief Returns the gap between dashes for a dashed underline.
    *
    * @SINCE_3_0.0
-   * @return The gap between dashes in pixels.
+   * @return @LOGICAL_PIXELS The gap between dashes.
    */
   float GetDashGap() const;
 

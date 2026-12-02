@@ -40,7 +40,7 @@ enum class BlurMode : uint8_t
 };
 
 /**
- * @brief Sets the Reveal blur radius in logical pixels.
+ * @brief Sets the Reveal blur radius.
  *
  * Zero disables blur. Values outside [0.0, 64.0] are clamped, and NaN is
  * normalized to 0.0. The default is 0.0. The getter returns the authored value.
@@ -69,16 +69,16 @@ enum class BlurMode : uint8_t
  * blur, including at progress 1.0.
  *
  * @param[in,out] reveal The configuration to modify. Apply it to a Label to take effect.
- * @param[in] radius The blur radius in [0.0, 64.0].
+ * @param[in] radius @LOGICAL_PIXELS The blur radius in [0.0, 64.0].
  * @pre reveal must not be None() or a moved-from value.
  */
 DALI_UI_API void SetBlurRadius(Ui::Text::Reveal& reveal, float radius);
 
 /**
- * @brief Gets the authored blur radius in logical pixels.
+ * @brief Gets the authored blur radius.
  *
  * @param[in] reveal The Reveal configuration.
- * @return The authored blur radius. The default is 0.0.
+ * @return @LOGICAL_PIXELS The authored blur radius. The default is 0.0.
  * @pre reveal must not be None() or a moved-from value.
  */
 DALI_UI_API float GetBlurRadius(const Ui::Text::Reveal& reveal);

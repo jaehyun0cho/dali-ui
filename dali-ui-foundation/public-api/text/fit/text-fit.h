@@ -97,9 +97,9 @@ public:
      * @brief Creates a fit range with given parameters.
      *
      * @SINCE_3_0.0
-     * @param[in] minimumFontSize The minimum font size in pixels.
-     * @param[in] maximumFontSize The maximum font size in pixels.
-     * @param[in] fontSizeStep The font size step in pixels.
+     * @param[in] minimumFontSize @LOGICAL_PIXELS The minimum font size.
+     * @param[in] maximumFontSize @LOGICAL_PIXELS The maximum font size.
+     * @param[in] fontSizeStep @LOGICAL_PIXELS The font size step.
      */
     Range(float minimumFontSize, float maximumFontSize, float fontSizeStep);
 
@@ -146,7 +146,7 @@ public:
      * @brief Sets the minimum font size.
      *
      * @SINCE_3_0.0
-     * @param[in] size The minimum font size in pixels.
+     * @param[in] size @LOGICAL_PIXELS The minimum font size.
      */
     void SetMinimumFontSize(float size);
 
@@ -154,7 +154,7 @@ public:
      * @brief Returns the minimum font size.
      *
      * @SINCE_3_0.0
-     * @return The minimum font size in pixels.
+     * @return @LOGICAL_PIXELS The minimum font size.
      */
     float GetMinimumFontSize() const;
 
@@ -162,7 +162,7 @@ public:
      * @brief Sets the maximum font size.
      *
      * @SINCE_3_0.0
-     * @param[in] size The maximum font size in pixels.
+     * @param[in] size @LOGICAL_PIXELS The maximum font size.
      */
     void SetMaximumFontSize(float size);
 
@@ -170,7 +170,7 @@ public:
      * @brief Returns the maximum font size.
      *
      * @SINCE_3_0.0
-     * @return The maximum font size in pixels.
+     * @return @LOGICAL_PIXELS The maximum font size.
      */
     float GetMaximumFontSize() const;
 
@@ -181,7 +181,7 @@ public:
      * searching for the largest fitting size.
      *
      * @SINCE_3_0.0
-     * @param[in] step The font size step in pixels.
+     * @param[in] step @LOGICAL_PIXELS The font size step.
      */
     void SetFontSizeStep(float step);
 
@@ -189,7 +189,7 @@ public:
      * @brief Returns the font size step.
      *
      * @SINCE_3_0.0
-     * @return The font size step in pixels.
+     * @return @LOGICAL_PIXELS The font size step.
      */
     float GetFontSizeStep() const;
 
@@ -227,8 +227,8 @@ public:
      * @brief Creates a fit candidate with given parameters.
      *
      * @SINCE_3_0.0
-     * @param[in] fontSize The font size in pixels.
-     * @param[in] lineHeight The line height in pixels.
+     * @param[in] fontSize @LOGICAL_PIXELS The font size.
+     * @param[in] lineHeight @LOGICAL_PIXELS The line height.
      */
     Candidate(float fontSize, float lineHeight);
 
@@ -275,7 +275,7 @@ public:
      * @brief Sets the font size.
      *
      * @SINCE_3_0.0
-     * @param[in] size The font size in pixels.
+     * @param[in] size @LOGICAL_PIXELS The font size.
      */
     void SetFontSize(float size);
 
@@ -283,7 +283,7 @@ public:
      * @brief Returns the font size.
      *
      * @SINCE_3_0.0
-     * @return The font size in pixels.
+     * @return @LOGICAL_PIXELS The font size.
      */
     float GetFontSize() const;
 
@@ -291,7 +291,7 @@ public:
      * @brief Sets the line height.
      *
      * @SINCE_3_0.0
-     * @param[in] height The line height in pixels.
+     * @param[in] height @LOGICAL_PIXELS The line height.
      */
     void SetLineHeight(float height);
 
@@ -299,7 +299,7 @@ public:
      * @brief Returns the line height.
      *
      * @SINCE_3_0.0
-     * @return The line height in pixels.
+     * @return @LOGICAL_PIXELS The line height.
      */
     float GetLineHeight() const;
 

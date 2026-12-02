@@ -119,8 +119,8 @@ enum class LineHeightMode : uint8_t
    */
   RELATIVE = 0,
   /**
-   * @brief The line height is specified as an absolute pixel value.
-   * The specified value is treated as the exact line height in pixels.
+   * @brief The line height is specified as a length in logical pixels.
+   * The specified value is treated as the exact line height.
    * @SINCE_3_0.0
    */
   ABSOLUTE = 1

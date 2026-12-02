@@ -36,7 +36,7 @@ struct MarqueeStartAnchor
 {
   TextAbstraction::CharacterIndex characterIndex{0u};
   TextAbstraction::Length         glyphOccurrence{0u};
-  float                           staticControlX{0.0f}; ///< Logical pixels in the Label content box.
+  float                           staticControlX{0.0f}; ///< @PHYSICAL_PIXELS Position in the Label content box, before the text render scale.
   bool                            valid{false};
 };
 
@@ -50,7 +50,7 @@ struct MarqueeStartAnchor
  */
 struct MarqueeFittingStartGeometry
 {
-  float staticTranslation{0.0f}; ///< Logical pixels in the Label content box.
+  float staticTranslation{0.0f}; ///< @PHYSICAL_PIXELS Translation in the Label content box, before the text render scale.
   bool  valid{false};
 };
 } // namespace DALI_NAMESPACE::Ui::Text

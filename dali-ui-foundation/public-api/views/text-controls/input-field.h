@@ -202,7 +202,7 @@ public: // Text Size Measurement
    * @brief Returns the natural size required to lay out the text.
    *
    * @SINCE_3_0.0
-   * @return The natural size, including padding.
+   * @return @PHYSICAL_PIXELS The natural size, including padding.
    */
   Vector3 GetNaturalSize() const;
 
@@ -260,7 +260,8 @@ public: // Setters for chaining
    * @brief Sets the font size of the text.
    *
    * @SINCE_3_0.0
-   * @param[in] fontSize The font size in pixels.
+   * @param[in] fontSize @LOGICAL_PIXELS The font size.
+   * It may also follow the system font size scale (SYSTEM_FONT_SIZE_SCALE_ENABLED).
    */
   void SetFontSize(float fontSize);
 
@@ -268,7 +269,7 @@ public: // Setters for chaining
    * @brief Gets the font size of the text.
    *
    * @SINCE_3_0.0
-   * @return The font size currently set on the inputField, in pixels.
+   * @return @LOGICAL_PIXELS The font size currently set on the inputField.
    */
   float GetFontSize() const;
 
@@ -472,7 +473,7 @@ public: // Setters for chaining
    * @brief Sets the width of the text cursor.
    *
    * @SINCE_3_0.0
-   * @param[in] width The cursor width in pixels.
+   * @param[in] width @LOGICAL_PIXELS The cursor width.
    */
   void SetCursorWidth(int width);
 
@@ -480,7 +481,7 @@ public: // Setters for chaining
    * @brief Gets the width of the text cursor.
    *
    * @SINCE_3_0.0
-   * @return The cursor width in pixels.
+   * @return @LOGICAL_PIXELS The cursor width.
    */
   int GetCursorWidth() const;
 
@@ -1143,23 +1144,23 @@ public: // Setters for chaining
   Dali::String GetTypingFontFamily() const;
 
   /**
-   * @brief Sets the font size in pixels used for typing.
+   * @brief Sets the font size used for typing.
    *
    * If a text range is selected, the font size is applied to the selected text.
    * If the selection is collapsed, the font size is applied to text inserted after
    * the current cursor position.
    *
    * @SINCE_3_0.0
-   * @param[in] fontSize The typing font size in pixels.
+   * @param[in] fontSize @LOGICAL_PIXELS The typing font size.
    * @return This input field.
    */
   void SetTypingFontSize(float fontSize);
 
   /**
-   * @brief Gets the font size in pixels used for typing.
+   * @brief Gets the font size used for typing.
    *
    * @SINCE_3_0.0
-   * @return The typing font size in pixels.
+   * @return @LOGICAL_PIXELS The typing font size.
    */
   float GetTypingFontSize() const;
 

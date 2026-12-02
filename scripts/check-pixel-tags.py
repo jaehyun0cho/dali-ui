@@ -698,32 +698,7 @@ ALLOWLIST = [
 # entries of these headers still count, and --all reports a header of this list that is not an API header. Empty the
 # list when the headers are tagged.
 PENDING_TEXT_OWNER_REVIEW_REASON = "pending the text owner's review"
-PENDING_TEXT_OWNER_REVIEW = (
-    "dali-ui-foundation/integration-api/input-editor-impl.h",
-    "dali-ui-foundation/integration-api/input-field-impl.h",
-    "dali-ui-foundation/integration-api/label-impl.h",
-    "dali-ui-foundation/integration-api/text/async-text-interface.h",
-    "dali-ui-foundation/integration-api/text/input-style.h",
-    "dali-ui-foundation/integration-api/text/marquee-start-geometry-types.h",
-    "dali-ui-foundation/integration-api/text/reveal-integ.h",
-    "dali-ui-foundation/integration-api/visuals/text-visual-properties-integ.h",
-    "dali-ui-foundation/public-api/text/fit/text-fit.h",
-    "dali-ui-foundation/public-api/text/input-editor-properties.h",
-    "dali-ui-foundation/public-api/text/input-field-properties.h",
-    "dali-ui-foundation/public-api/text/label-properties.h",
-    "dali-ui-foundation/public-api/text/style/bevel.h",
-    "dali-ui-foundation/public-api/text/style/font-attributes.h",
-    "dali-ui-foundation/public-api/text/style/image-attributes.h",
-    "dali-ui-foundation/public-api/text/style/line-through.h",
-    "dali-ui-foundation/public-api/text/style/outline.h",
-    "dali-ui-foundation/public-api/text/style/shadow.h",
-    "dali-ui-foundation/public-api/text/style/underline.h",
-    "dali-ui-foundation/public-api/text/text-enumerations.h",
-    "dali-ui-foundation/public-api/views/text-controls/input-editor.h",
-    "dali-ui-foundation/public-api/views/text-controls/input-field.h",
-    "dali-ui-foundation/public-api/views/text-controls/label.h",
-    "dali-ui-foundation/public-api/visuals/text-visual.h",
-)
+PENDING_TEXT_OWNER_REVIEW = ()
 
 VALID_TAGS = ("LOGICAL_PIXELS", "PHYSICAL_PIXELS", "PHYSICAL_PIXELS_FIXED")
 # A tag, or a word that looks like one: any @ or \ command with PIXEL in it, and the tags of an older scheme.

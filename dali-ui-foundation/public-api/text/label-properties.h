@@ -70,7 +70,7 @@ struct LabelPropertyIndex
     FONT_FAMILY,
 
     /**
-     * @brief The size of font in pixels.
+     * @brief @LOGICAL_PIXELS The size of font.
      * @SINCE_3_0.0
      * @details Name "fontSize", type Property::FLOAT.
      * @see Label::SetFontSize(), Label::GetFontSize().
@@ -122,7 +122,8 @@ struct LabelPropertyIndex
     OVERFLOW_MODE,
 
     /**
-     * @brief The line height.
+     * @brief @LOGICAL_PIXELS The line height.
+     * With the default LineHeightMode::RELATIVE it is a multiplier of the font size.
      * @SINCE_3_0.0
      * @details Name "lineHeight", type Property::FLOAT.
      * @see Label::SetLineHeight(), Label::GetLineHeight().
@@ -172,7 +173,7 @@ struct LabelPropertyIndex
     MARQUEE_TRIGGER_POLICY,
 
     /**
-     * @brief Sets the marquee speed in pixels per second.
+     * @brief @LOGICAL_PIXELS Sets the marquee speed per second.
      * @SINCE_3_0.0
      * @details Name "marqueeSpeed", type Property::INTEGER.
      * @see Label::SetMarqueeSpeed(), Label::GetMarqueeSpeed().
@@ -196,7 +197,7 @@ struct LabelPropertyIndex
     MARQUEE_LOOP_DELAY,
 
     /**
-     * @brief Gap before marquee wraps.
+     * @brief @LOGICAL_PIXELS Gap before marquee wraps.
      * @SINCE_3_0.0
      * @details Name "marqueeGap", type Property::INTEGER.
      * @see Label::SetMarqueeGap(), Label::GetMarqueeGap().

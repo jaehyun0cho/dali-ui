@@ -703,18 +703,18 @@ public:
   void ClearTranslatablePlaceholder();
 
   /**
-   * @brief Sets the additional spacing between letters in pixels.
+   * @brief Sets the additional spacing between letters.
    *
    * Positive values increase the spacing, while negative values reduce it.
    *
-   * @param[in] spacing The additional letter spacing in pixels.
+   * @param[in] spacing @PHYSICAL_PIXELS The additional letter spacing.
    */
   void SetLetterSpacing(float spacing);
 
   /**
-   * @brief Gets the additional spacing between letters in pixels.
+   * @brief Gets the additional spacing between letters.
    *
-   * @return The additional letter spacing in pixels.
+   * @return @PHYSICAL_PIXELS The additional letter spacing.
    */
   float GetLetterSpacing() const;
 
@@ -726,6 +726,7 @@ public:
 
   /**
    * @see Dali::Ui::InputEditor::GetLineCount(float)
+   * @param[in] width @PHYSICAL_PIXELS The width used to calculate the line count.
    */
   int GetLineCount(float width);
 

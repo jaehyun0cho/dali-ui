@@ -131,7 +131,7 @@ public:
    * @brief Sets the outline offset.
    *
    * @SINCE_3_0.0
-   * @param[in] offset The outline offset in pixels.
+   * @param[in] offset @LOGICAL_PIXELS The outline offset.
    */
   void SetOffset(const Vector2& offset);
 
@@ -139,7 +139,7 @@ public:
    * @brief Returns the outline offset.
    *
    * @SINCE_3_0.0
-   * @return The outline offset in pixels.
+   * @return @LOGICAL_PIXELS The outline offset.
    */
   const Vector2& GetOffset() const;
 
@@ -147,7 +147,7 @@ public:
    * @brief Sets the outline width.
    *
    * @SINCE_3_0.0
-   * @param[in] width The outline width in pixels.
+   * @param[in] width @LOGICAL_PIXELS The outline width.
    */
   void SetWidth(float width);
 
@@ -155,7 +155,7 @@ public:
    * @brief Returns the outline width.
    *
    * @SINCE_3_0.0
-   * @return The outline width in pixels.
+   * @return @LOGICAL_PIXELS The outline width.
    */
   float GetWidth() const;
 
@@ -163,7 +163,7 @@ public:
    * @brief Sets the outline blur radius.
    *
    * @SINCE_3_0.0
-   * @param[in] blurRadius The outline blur radius in pixels.
+   * @param[in] blurRadius @PHYSICAL_PIXELS_FIXED The outline blur radius.
    */
   void SetBlurRadius(float blurRadius);
 
@@ -171,7 +171,7 @@ public:
    * @brief Returns the outline blur radius.
    *
    * @SINCE_3_0.0
-   * @return The outline blur radius in pixels.
+   * @return @PHYSICAL_PIXELS_FIXED The outline blur radius.
    */
   float GetBlurRadius() const;
 

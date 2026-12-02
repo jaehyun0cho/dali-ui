@@ -75,9 +75,9 @@ public:
   enum class Attribute : uint32_t
   {
     SOURCE,         ///< The image resource identifier. @SINCE_3_0.0
-    RESERVED_SIZE,  ///< The reserved image box size in logical pixels. @SINCE_3_0.0
+    RESERVED_SIZE,  ///< @LOGICAL_PIXELS The reserved image box size. @SINCE_3_0.0
     ALIGNMENT,      ///< The vertical alignment relative to the surrounding text metrics. @SINCE_3_0.0
-    VERTICAL_OFFSET ///< The vertical offset applied after alignment, in logical pixels. @SINCE_3_0.0
+    VERTICAL_OFFSET ///< @LOGICAL_PIXELS The vertical offset applied after alignment. @SINCE_3_0.0
   };
 
   /**
@@ -95,7 +95,7 @@ public:
    *
    * @SINCE_3_0.0
    * @param[in] source The image resource identifier
-   * @param[in] reservedSize The width and height of the reserved image box in logical pixels
+   * @param[in] reservedSize @LOGICAL_PIXELS The width and height of the reserved image box
    */
   ImageAttributes(const Dali::String& source, const Vector2& reservedSize);
 
@@ -181,7 +181,8 @@ public:
    * changing this authored value.
    *
    * @SINCE_3_0.0
-   * @param[in] size The width and height of the reserved image box in logical pixels
+   * @param[in] size @LOGICAL_PIXELS The width and height of the reserved image box.
+   * Like a font size it may also follow the system font size scale.
    */
   void SetReservedSize(const Vector2& size);
 
@@ -192,7 +193,7 @@ public:
    * to determine whether the size is explicitly set.
    *
    * @SINCE_3_0.0
-   * @return The width and height of the reserved image box in logical pixels
+   * @return @LOGICAL_PIXELS The width and height of the reserved image box
    */
   Vector2 GetReservedSize() const;
 
@@ -226,7 +227,8 @@ public:
    * offset makes an ImageSpan replacement invalid.
    *
    * @SINCE_3_0.0
-   * @param[in] offset The vertical offset in logical pixels
+   * @param[in] offset @LOGICAL_PIXELS The vertical offset.
+   * Like a font size it may also follow the system font size scale.
    */
   void SetVerticalOffset(float offset);
 
@@ -237,7 +239,7 @@ public:
    * distinguish that default from an explicitly set zero value.
    *
    * @SINCE_3_0.0
-   * @return The vertical offset in logical pixels
+   * @return @LOGICAL_PIXELS The vertical offset
    */
   float GetVerticalOffset() const;
 
