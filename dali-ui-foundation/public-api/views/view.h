@@ -264,6 +264,7 @@ public: // Property & enumeration declarations
 
       /**
        * @brief @LOGICAL_PIXELS The radius for the rounded corners of the View.
+       * With CornerRadiusPolicy::RELATIVE it is a fraction of the View's size.
        * @SINCE_3_0.0
        * @details Name "viewCornerRadius", type Property::VECTOR4 or Property::FLOAT
        * @note By default, it is Vector::ZERO.
@@ -1467,7 +1468,7 @@ public: // View configuration & hierarchy (continued: focus, appearance, traits,
    * @brief Sets the corner radius policy.
    *
    * @SINCE_3_0.0
-   * @param[in] policy ABSOLUTE for world-unit values (default), RELATIVE for percentage [0.0, 0.5] of the shorter side
+   * @param[in] policy ABSOLUTE for logical pixels (default), RELATIVE for percentage [0.0, 0.5] of the shorter side
    */
   void SetCornerRadiusPolicy(CornerRadiusPolicy policy);
 

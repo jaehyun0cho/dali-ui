@@ -48,6 +48,7 @@ class TextButtonStyleImpl;
  * @SINCE_3_0.0
  *
  * @LOGICAL_PIXELS Applies to every length in this class.
+ * With CornerRadiusPolicy::RELATIVE the corner radius is a fraction of the TextButton's size.
  */
 class DALI_UI_COMPONENTS_API TextButtonStyle : public UiStyle
 {
@@ -134,6 +135,7 @@ public: // Not intended for application developers
  * @SINCE_3_0.0
  *
  * @LOGICAL_PIXELS Applies to every length in this class.
+ * With CornerRadiusPolicy::RELATIVE the corner radius is a fraction of the TextButton's size.
  */
 class DALI_UI_COMPONENTS_API TextButtonStyle::Builder
 {

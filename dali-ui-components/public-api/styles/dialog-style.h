@@ -80,6 +80,7 @@ public:
   /// @SINCE_3_0.0
   float GetSpacing() const;
   /// @brief @LOGICAL_PIXELS Corner radius. Each component must be finite and non-negative.
+  /// With CornerRadiusPolicy::RELATIVE it is a fraction of the Dialog's size.
   /// @SINCE_3_0.0
   Vector4 GetCornerRadius() const;
   /// @brief Absolute or relative interpretation of the corner radius.
@@ -147,6 +148,7 @@ public:
   /// @copydoc SetSpacing
   Builder&& SetSpacing(float value) &&;
   /// @brief @LOGICAL_PIXELS Corner radius. Each component must be finite and non-negative. Invalid values trigger an assertion.
+  /// With CornerRadiusPolicy::RELATIVE it is a fraction of the Dialog's size.
   /// @SINCE_3_0.0
   Builder& SetCornerRadius(const Vector4& value) &;
   /// @copydoc SetCornerRadius

@@ -457,7 +457,7 @@ public: // Accessors
    * LottieAnimationVisual. It has no effect on other visuals, including an ImageVisual that is
    * showing an n-patch image.
    *
-   * @param[in] policy ABSOLUTE for world-unit values, RELATIVE for a percentage [0.0, 0.5] of the shorter side
+   * @param[in] policy ABSOLUTE for logical pixels, RELATIVE for a percentage [0.0, 0.5] of the shorter side
    */
   void SetCornerRadiusPolicy(CornerRadiusPolicy policy);
 

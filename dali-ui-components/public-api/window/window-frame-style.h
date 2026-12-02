@@ -165,14 +165,16 @@ public:
   /**
    * @brief Sets frame and child clipping radii.
    * @SINCE_3_0.0
-   * @param[in] radius @LOGICAL_PIXELS Per-corner radii
+   * @param[in] radius @LOGICAL_PIXELS Per-corner radii.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the frame's size.
    */
   void SetFrameCornerRadius(const Dali::Vector4& radius);
 
   /**
    * @brief Returns frame corner radii.
    * @SINCE_3_0.0
-   * @return @LOGICAL_PIXELS Configured radii
+   * @return @LOGICAL_PIXELS Configured radii.
+   * With CornerRadiusPolicy::RELATIVE it is a fraction of the frame's size.
    */
   Dali::Vector4 GetFrameCornerRadius() const;
 

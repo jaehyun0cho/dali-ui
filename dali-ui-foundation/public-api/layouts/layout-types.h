@@ -654,7 +654,8 @@ public:
   }
 
   /**
-   * @brief Gets the value.
+   * @brief @LOGICAL_PIXELS Gets the value.
+   * With GridLengthType::STAR it is the star factor, a weight for the remaining space, and with GridLengthType::AUTO it is 0.
    * @SINCE_3_0.0
    */
   constexpr float GetValue() const
