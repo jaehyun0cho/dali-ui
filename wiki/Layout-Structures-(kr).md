@@ -467,8 +467,10 @@ greenBox.SetBackgroundColor(Color::GREEN);
 greenBox.SetLayoutParams(AbsoluteLayoutParams::New()
     .SetBounds(LayoutRect(0.25f, 0.35f, 0.5f, 0.3f))
     .SetFlags(AbsoluteLayoutFlags::ALL));
-absolute.Add(greenBox);                                                                                                                                                                                                                                                                    ```
-                                                                                                                                                                                                                                                                                           | 값 | 동작 |
+absolute.Add(greenBox);
+```
+
+| 값 | 동작 |
 |---|---|
 | `AbsoluteLayoutFlags::NONE` | 위치와 크기 모두 logical pixels. 기본값. |
 | `AbsoluteLayoutFlags::POSITION_PROPORTIONAL` | 위치가 부모 크기에 비례. |
