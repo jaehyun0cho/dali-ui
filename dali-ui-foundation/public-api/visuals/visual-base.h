@@ -311,9 +311,7 @@ public: // Accessors
    * @brief Gets the extra width of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return @LOGICAL_PIXELS The extra width of the VisualBase.
-   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
-   * size is added in physical pixels.
+   * @return @LOGICAL_PIXELS The extra width of the VisualBase
    */
   float GetExtraWidth() const;
 
@@ -322,9 +320,7 @@ public: // Accessors
    * This width is added to the final width absolutely, independent of the transform proportion flags.
    *
    * @SINCE_3_0.0
-   * @param[in] extraWidth @LOGICAL_PIXELS The extra width to set.
-   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
-   * size is added in physical pixels.
+   * @param[in] extraWidth @LOGICAL_PIXELS The extra width to set
    */
   void SetExtraWidth(float extraWidth);
 
@@ -332,9 +328,7 @@ public: // Accessors
    * @brief Gets the extra height of the VisualBase.
    *
    * @SINCE_3_0.0
-   * @return @LOGICAL_PIXELS The extra height of the VisualBase.
-   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
-   * size is added in physical pixels.
+   * @return @LOGICAL_PIXELS The extra height of the VisualBase
    */
   float GetExtraHeight() const;
 
@@ -343,9 +337,7 @@ public: // Accessors
    * This height is added to the final height absolutely, independent of the transform proportion flags.
    *
    * @SINCE_3_0.0
-   * @param[in] extraHeight @LOGICAL_PIXELS The extra height to set.
-   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
-   * size is added in physical pixels.
+   * @param[in] extraHeight @LOGICAL_PIXELS The extra height to set
    */
   void SetExtraHeight(float extraHeight);
 

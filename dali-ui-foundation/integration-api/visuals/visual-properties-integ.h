@@ -257,8 +257,6 @@ enum Type
 
   /**
    * @brief @LOGICAL_PIXELS Extra size value that will be added to the computed visual size.
-   * While a fitting mode places the visual (a fitting mode other than FILL, or FILL in a View with padding) the extra
-   * size is added in physical pixels.
    * @details Name "extraSize", type Vector2.
    *
    * @note It is an absolute value.
@@ -279,11 +277,11 @@ enum Type
  * @brief Shader for Visuals.
  *
  * A custom shader replaces the visual's built-in shader, including the way it applies the effective scale of the
- * owner View. The uniform viewEffectiveScale holds that scale, and visualTransformUseEffectiveScale is 0.0 while a
- * fitting mode has written the transform in physical pixels and 1.0 otherwise. A custom vertex shader multiplies an
- * ABSOLUTE offset or size and the extra size, which are logical pixels, by
- * mix(1.0, viewEffectiveScale, visualTransformUseEffectiveScale), as the built-in shaders do, and logical decoration
- * lengths such as a corner radius or a borderline width by viewEffectiveScale.
+ * owner View. The uniform viewEffectiveScale holds that scale, and visualTransformUseEffectiveScale is 0.0 while
+ * dali-ui has written the offset and size of the transform in physical pixels, as a fitting mode does, and 1.0
+ * otherwise. A custom vertex shader multiplies an ABSOLUTE offset or size by
+ * mix(1.0, viewEffectiveScale, visualTransformUseEffectiveScale), as the built-in shaders do, and the extra size and
+ * logical decoration lengths such as a corner radius or a borderline width by viewEffectiveScale.
  */
 namespace Shader
 {

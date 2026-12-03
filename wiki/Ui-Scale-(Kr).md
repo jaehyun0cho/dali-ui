@@ -230,11 +230,11 @@ effectiveScale = windowScale × uiScale = 1.25 × 2.0 = 2.5
 
 ## 스케일을 따르는 값
 
-dali-ui는 길이에 하나의 규칙을 적용합니다. 애플리케이션, 스타일 또는 프레임워크 기본값이 디자인 기준으로 지정하는 모든 길이(크기, offset, 거리, 반지름, 두께, 간격, 초당 속도)는 logical pixels이며, dali-ui는 그 길이가 윈도우 surface의 physical pixels가 되기 전에 그 길이를 소유한 뷰의 유효 스케일을 정확히 한 번 곱합니다(아래에 적은 fixed physical pixels와 fitting mode가 배치하는 비주얼의 extra size는 예외입니다). 이 규칙은 다음 값에 적용됩니다.
+dali-ui는 길이에 하나의 규칙을 적용합니다. 애플리케이션, 스타일 또는 프레임워크 기본값이 디자인 기준으로 지정하는 모든 길이(크기, offset, 거리, 반지름, 두께, 간격, 초당 속도)는 logical pixels이며, dali-ui는 그 길이가 윈도우 surface의 physical pixels가 되기 전에 그 길이를 소유한 뷰의 유효 스케일을 정확히 한 번 곱합니다(아래에 적은 fixed physical pixels는 예외입니다). 이 규칙은 다음 값에 적용됩니다.
 
 - **레이아웃**: 뷰의 요청 크기와 요청 위치(`SetRequestedX()` / `SetRequestedY()`), margin, 최소/최대 크기, `AbsoluteLayoutParams` bounds는 뷰 자신의 스케일을 따르고, 컨테이너의 padding, `StackLayout`과 `GridLayout`의 간격, `GridLength::Absolute()` 트랙은 컨테이너의 스케일을 따릅니다. `LayoutTransition`의 `LayoutBoundsLength::Pixel()` offset은 ENTER / EXIT 되는 뷰의 스케일을 따릅니다. [Unit & Scale](https://github.sec.samsung.net/NUI/dali-ui/wiki/Unit-&-Scale-(kr))과 [Layout Transition](https://github.sec.samsung.net/NUI/dali-ui/wiki/Layout-Transition-(kr))을 참고하세요.
 - **스크롤**: `ScrollView`의 padding, key scroll step, focus scroll peek, 마우스 휠 스텝, 오버스크롤 한계와 키보드 경계 bump, `PageScrollView`의 page size, `RecyclerView`의 아이템 extent와 간격, decoration offset, group body margin, cache extent. [ScrollView](https://github.sec.samsung.net/NUI/dali-ui/wiki/ScrollView-(kr)#49-스케일과-단위)를 참고하세요.
-- **비주얼**: corner radius, borderline 폭, `USER_SPACE` gradient 좌표와 반지름, n-patch 이미지의 고정 테두리(image pixel 하나를 logical pixel 하나로 그림), arc 비주얼의 두께, fitting mode가 배치하지 않는 비주얼(예: padding이 없는 뷰에서 기본 fitting mode인 `FILL`을 쓰는 비주얼)의 extra size. [ImageView](https://github.sec.samsung.net/NUI/dali-ui/wiki/ImageView-(kr))를 참고하세요.
+- **비주얼**: corner radius, borderline 폭, `USER_SPACE` gradient 좌표와 반지름, n-patch 이미지의 고정 테두리(image pixel 하나를 logical pixel 하나로 그림), arc 비주얼의 두께, 모든 fitting mode에서 비주얼의 extra size. [ImageView](https://github.sec.samsung.net/NUI/dali-ui/wiki/ImageView-(kr))를 참고하세요.
 - **텍스트**: font size 외에도 `USER_SPACE` text gradient 좌표와 반지름, marquee 속도(스케일과 관계없이 marquee 한 loop의 시간이 같음)가 텍스트 컨트롤의 스케일을 따릅니다. [Label](https://github.sec.samsung.net/NUI/dali-ui/wiki/Label-(kr)#ui-scale)과 [Text Gradient](https://github.sec.samsung.net/NUI/dali-ui/wiki/Text-Gradient-(kr))를 참고하세요.
 - **컴포넌트와 canvas**: `WindowFrame`의 decoration inset, 리사이즈 핸들 크기, shadow outset은 frame의 스케일을 따르며, frame은 여전히 윈도우를 채웁니다. `ChartView`는 logical pixels로 그리므로 여백, 선 굵기, 마커 반지름, 대시, `USER_SPACE` gradient 좌표가 레이블과 함께 스케일을 따릅니다. 자체 view box가 없는 `CanvasView`는 처음으로 크기를 받는 레이아웃에서 한 번, logical pixels로 나타낸 자신의 크기를 view box로 정합니다. [WindowFrame](https://github.sec.samsung.net/NUI/dali-ui/wiki/WindowFrame-(kr)), [ChartView](https://github.sec.samsung.net/NUI/dali-ui/wiki/ChartView-(kr)), [CanvasView](https://github.sec.samsung.net/NUI/dali-ui/wiki/CanvasView-(kr))를 참고하세요.
 
@@ -243,7 +243,6 @@ dali-ui는 길이에 하나의 규칙을 적용합니다. 애플리케이션, �
 - **Physical geometry를 받거나 반환하는 API**: `Dali::Ui::Extension::View`의 geometry setter, `ViewAnimationSpec`의 position과 size, `LayoutAnimatorContext`의 bounds, 스크롤 위치(`ScrollView::ScrollTo()` / `GetScrollPosition()`, `RecyclerView::ScrollBy()` / `GetScrollOffset()`). 스크롤 위치는 만들어질 때의 스케일을 반영하며, 스케일이 바뀌어도 변환되지 않습니다.
 - **입력 측정값**: 드래그(콘텐츠가 손가락을 1:1로 따라감)와 플링 속도.
 - **윈도우와 surface 크기**: 레이아웃 루트는 윈도우의 크기를 기준으로 측정되며, `WindowFrame`의 크기·geometry API는 윈도우 surface의 physical pixels를 사용합니다.
-- **Fitting mode가 배치하는 비주얼의 extra size**: `FILL`이 아닌 fitting mode, 또는 뷰의 padding만큼 자리를 남기는 `FILL`만 비주얼의 transform을 physical pixels로 쓰며, 이때 그 비주얼의 extra size도 physical pixels로 더해집니다. padding이 없는 기본 `FILL`에서는 physical transform을 쓰지 않으므로 extra size가 스케일을 따릅니다.
 
 **Fixed physical pixels**는 dali-ui가 의도적으로 어느 스케일에서나 같게 유지하는 physical pixels입니다.
 

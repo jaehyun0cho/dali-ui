@@ -49,11 +49,12 @@ The tag follows what the code does, not what it should do. Decide in this order:
    thresholds, the maximum fling distance). Measurements, such as a window size, a drag delta or a fling velocity,
    are never fixed.
 4. Image or texture pixel counts (decode sizes, framebuffer sizes): no tag; write "image pixels".
-5. A value whose kind depends on a mode (a flag, a fitting mode, a policy): the tag of the mode in which it is a
-   length, and one sentence that names the other mode, even when the other mode is the default (a proportional
+5. A value whose kind depends on a mode (a flag, a policy, the type of a visual): the tag of the mode in which it is
+   a length, and one sentence that names the other mode, even when the other mode is the default (a proportional
    visual offset under the default ProportionFlags::ALL, a RELATIVE corner radius). When both modes give a length,
-   the tag names the default mode and the sentence the other one (the extra size of a visual: logical pixels, and
-   physical pixels while a fitting mode places the visual).
+   the tag names the default mode, or the common one when there is no default, and the sentence the other one (the
+   natural size of a visual from Integration::Visual::Base::GetNaturalSize(): logical pixels, and physical pixels
+   for a text visual).
 
 A font size in logical pixels may also follow the system font size scale; its text says so where it applies.
 

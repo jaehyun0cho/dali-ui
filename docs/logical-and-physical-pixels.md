@@ -42,12 +42,13 @@ The tag follows what the code does.
    Measurements, such as a window size, a drag delta or a fling velocity, are never fixed.
 4. Image and texture pixel counts, such as the desired width and height an image is decoded at, carry no tag; their
    documentation says "image pixels".
-5. A value whose kind depends on a mode, such as a flag, a fitting mode or a policy, carries the tag of the mode in
-   which it is a length, and one sentence names the other mode, even when the other mode is the default. With the
-   default ProportionFlags::ALL a visual offset is a fraction of the View's size, and with
+5. A value whose kind depends on a mode, such as a flag, a policy or the type of a visual, carries the tag of the
+   mode in which it is a length, and one sentence names the other mode, even when the other mode is the default.
+   With the default ProportionFlags::ALL a visual offset is a fraction of the View's size, and with
    CornerRadiusPolicy::RELATIVE a corner radius is a fraction of the size; both carry `@LOGICAL_PIXELS` and say so.
-   When both modes give a length, the tag names the default mode: the extra size of a visual is logical pixels,
-   and its text says that it is added in physical pixels while a fitting mode places the visual.
+   When both modes give a length, the tag names the default mode, or the common one when there is no default: the
+   natural size of a visual (Integration::Visual::Base::GetNaturalSize()) is logical pixels, and its text says
+   that it is physical pixels for a text visual.
 
 ## Reading a tag
 
