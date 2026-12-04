@@ -1,0 +1,20 @@
+# source: GitHub API repos/qt/qtdeclarative/commits?path=src/quicktemplates2/qquickcontrol.cpp (fetched 2026-12-04)
+sha: 6b687ad7ec46fed10766f5d26809c4fe430db608
+url: https://github.com/qt/qtdeclarative/commit/6b687ad7ec46fed10766f5d26809c4fe430db608
+author date: 2021-02-23T01:51:31Z
+
+Fix layout is always RTL when locale is RTL
+
+isMirrored() will always return true when locale is RTL,
+so that we cannot change the layout. To fix this, remove out
+the relation between LayoutMirroring.enabled and locale's text
+direction.
+
+[ChangeLog][Controls][Important Behavior Changes] Control's locale
+property no longer affects layout direction. Use LayoutMirroring
+instead.
+
+Fixes: QTBUG-91227
+Change-Id: Ibedd3f09828f81f1889077892452a27c90e21533
+Reviewed-by: Hyunkook Khang <hyunkook.khang@qt.io>
+Reviewed-by: Mitch Curtis <mitch.curtis@qt.io>
