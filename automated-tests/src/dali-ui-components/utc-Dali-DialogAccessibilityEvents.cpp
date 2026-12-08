@@ -2,8 +2,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+#include <dali-ui-components/dali-ui-components.h>
 #include <dali-ui-components/public-api/dialog/dialog-container.h>
 #include <dali-ui-foundation/dali-ui-foundation.h>
+#include <dali-ui-foundation/extension-api/view.h>
 #include <dali-ui-test-suite-utils.h>
 #include <dali/devel-api/actors/actor-devel.h>
 #include <dali/devel-api/atspi-interfaces/accessible.h>
@@ -68,6 +70,46 @@ bool IsShowingMessage(const ComponentsTest::AtspiStateEvent& event, Actor actor,
          event.state == "showing" && event.value == value && event.reserved == 0 &&
          event.payload == 0 && event.sourceBus == ":1.42" && event.sourcePath == "/org/a11y/atspi/accessible/root";
 }
+
+unsigned CountShowing(const ComponentsTest::AtspiCapture& capture, Actor actor, int value)
+{
+  unsigned count = 0u;
+  for(const auto& event : capture.Events())
+  {
+    if(IsShowingMessage(event, actor, value))
+    {
+      ++count;
+    }
+  }
+  return count;
+}
+
+// A Navigator that fills the Window, as its default page navigation root expects.
+struct NavigatorEventFixture
+{
+  ComponentsTest::AtspiCapture capture;
+  UiTestApplication            application{Components::UiConfig::New()};
+  Navigator                    navigator;
+
+  NavigatorEventFixture()
+  {
+    capture.Start(application.GetScene());
+    navigator = Navigator::New();
+    navigator.SetRequestedWidth(MATCH_PARENT);
+    navigator.SetRequestedHeight(MATCH_PARENT);
+    application.GetScene().Add(navigator);
+  }
+  ~NavigatorEventFixture()
+  {
+    capture.Stop();
+  }
+  void Render()
+  {
+    application.SendNotification();
+    application.Render();
+    application.SendNotification();
+  }
+};
 }
 
 // Catches missing notification requests and duplicate same-handle requests.
@@ -391,5 +433,155 @@ int UtcDaliIndependentFocusNotifiedWhenAccessibilityBridgeStartsP(void)
     DALI_TEST_CHECK(event.member != "ActiveDescendantChanged");
   }
   fixture.capture.Stop();
+  END_TEST;
+}
+
+// Catches a highlighted View that disappears without telling the screen reader,
+// and a report that outlives the highlight.
+int UtcDaliHighlightShowingFalseWhenAncestorHiddenP(void)
+{
+  EventFixture fixture;
+  auto parent  = View::New();
+  auto content = fixture.Content();
+  parent.Add(content);
+  fixture.application.GetScene().Add(parent);
+  fixture.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::GrabAccessibilityHighlight(content));
+  fixture.capture.Clear();
+
+  parent.SetProperty(Actor::Property::VISIBLE, false);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, content, 0), 1u, TEST_LOCATION);
+
+  parent.SetProperty(Actor::Property::VISIBLE, true);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, content, 1), 0u, TEST_LOCATION);
+
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::ClearAccessibilityHighlight(content));
+  fixture.capture.Clear();
+  parent.SetProperty(Actor::Property::VISIBLE, false);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, content, 0) + CountShowing(fixture.capture, content, 1), 0u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Catches a highlight left in a page that Push hides.
+int UtcDaliHighlightShowingFalseWhenPagePushedOverP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  auto pageB = AbsoluteLayout::New();
+  auto a     = TextButton::New("A");
+  pageA.Add(a);
+  fixture.navigator.Push(pageA, false);
+  fixture.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::GrabAccessibilityHighlight(a));
+  fixture.capture.Clear();
+
+  fixture.navigator.Push(pageB, false);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, a, 0), 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Catches a highlight left in a page that Pop removes.
+int UtcDaliHighlightShowingFalseWhenPagePoppedP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  auto pageB = AbsoluteLayout::New();
+  auto b     = TextButton::New("B");
+  pageB.Add(b);
+  fixture.navigator.Push(pageA, false);
+  fixture.navigator.Push(pageB, false);
+  fixture.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::GrabAccessibilityHighlight(b));
+  fixture.capture.Clear();
+
+  fixture.navigator.Pop(false);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, b, 0), 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+// The page under a posted Dialog stays shown, so its highlight is not reported;
+// the Dialog itself still reports showing once.
+int UtcDaliHighlightNoShowingUnderPostedDialogP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  auto a     = TextButton::New("A");
+  pageA.Add(a);
+  fixture.navigator.Push(pageA, false);
+  fixture.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::GrabAccessibilityHighlight(a));
+  fixture.capture.Clear();
+
+  auto dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  DALI_TEST_CHECK(dialog.Post(fixture.navigator, options));
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, a, 0) + CountShowing(fixture.capture, a, 1), 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 1), 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Catches a second report for highlighted Dialog content, whose container
+// already reports it; the coalescer would deliver the duplicate a second later.
+int UtcDaliHighlightedDialogDismissShowingOnceP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  fixture.navigator.Push(pageA, false);
+  auto dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  DALI_TEST_CHECK(dialog.Post(fixture.navigator, options));
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::GrabAccessibilityHighlight(dialog));
+  fixture.capture.Clear();
+
+  dialog.Dismiss(false);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 0), 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+// The focus that Navigator moves into the pushed page reaches accessibility clients.
+int UtcDaliNavigatorPushEmitsFocusedForIncomingP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  auto pageB = AbsoluteLayout::New();
+  auto a     = TextButton::New("A");
+  auto b     = TextButton::New("B");
+  pageA.Add(a);
+  pageB.Add(b);
+  fixture.navigator.Push(pageA, false);
+  fixture.Render();
+  DALI_TEST_CHECK(FocusManager::Get().SetCurrentFocusView(a));
+  Dali::Ui::Extension::View::SetState(GetImpl(a), ViewState::FOCUS_INDICATED, true);
+  fixture.capture.Clear();
+
+  fixture.navigator.Push(pageB, false);
+  const auto path    = "/org/a11y/atspi/accessible/" + std::to_string(b.GetProperty<int>(Actor::Property::ID));
+  bool       focused = false;
+  for(const auto& event : fixture.capture.Events())
+  {
+    if(event.state == "focused" && event.value == 1 && event.path == path)
+    {
+      focused = true;
+    }
+  }
+  DALI_TEST_CHECK(focused);
   END_TEST;
 }

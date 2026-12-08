@@ -85,6 +85,10 @@ public:
   void SetPageModalTransitionSpec(Ui::View page, NavigationTransitionSpec spec);
   void ClearPageModalTransitionSpec(Ui::View page);
 
+  // Accessibility
+  void SetPageAccessibilityRootEnabled(bool enabled);
+  bool IsPageAccessibilityRootEnabled() const;
+
   // Signals
   Ui::Navigator::BackRequestedSignalType& BackRequestedSignal()
   {
@@ -129,6 +133,12 @@ private:
   void          AddChildFill(Ui::View view);
   void          UpdateVisibility();
   void          RestackModals();
+
+  // Keyboard focus and the screen reader's navigation root. Their state lives in
+  // Internal::NavigatorModalData so the class layout does not change.
+  void TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays);
+  void SyncPageAccessibilityRoot();
+  void OnNavigatorSceneVisibilityChanged(Actor actor, bool visible);
 
   // Stack identity and visual transition targets are intentionally separate.
   struct TransitionView

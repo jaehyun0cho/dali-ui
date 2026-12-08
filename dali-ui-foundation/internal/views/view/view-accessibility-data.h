@@ -106,6 +106,20 @@ public:
   void UnregisterAccessibilityPropertySetSignal();
 
   /**
+   * @brief Reports SHOWING false while this View holds the accessibility highlight and stops being on-scene visible.
+   *
+   * A screen reader rebuilds its navigation context when the highlighted object stops
+   * showing. A View with the explicit modal flag is skipped: its presenter, such as
+   * DialogContainer, reports its SHOWING changes through NotifyAccessibilityShowingChanged().
+   */
+  void RegisterHighlightedVisibilityObserver();
+
+  /**
+   * @brief Stops the observation started by RegisterHighlightedVisibilityObserver().
+   */
+  void UnregisterHighlightedVisibilityObserver();
+
+  /**
    * @brief Signal callback of PropertySet when this object is become highlighted, so
    * RegisterAccessibilityPropertySetSignal called.
    *
@@ -177,6 +191,11 @@ public:
   } mAccessibilityProps;
 
 private:
+  /**
+   * @brief Called when the on-scene visibility of the highlighted View changes.
+   */
+  void OnHighlightedSceneVisibilityChanged(Dali::Actor actor, bool visible);
+
   // Accessibility - notification for highlighted object to check if it is showing.
   Dali::PropertyNotification                         mAccessibilityPositionNotification;
   Dali::Devel::Accessibility::ScreenRelativeMoveType mAccessibilityLastScreenRelativeMoveType{                                                              // LCOV_EXCL_LINE
@@ -186,6 +205,7 @@ private:
 
   bool mIsAccessibilityPositionPropertyNotificationSet : 1;
   bool mIsAccessibilityPropertySetSignalRegistered : 1;
+  bool mIsHighlightedVisibilityObserverRegistered : 1;
 };
 } // namespace Internal
 } // namespace Ui

@@ -17,6 +17,7 @@
 #include <dali.h>
 #include <dali-ui-foundation/dali-ui-foundation.h>
 #include <dali-ui-foundation/extension-api/layout-scale-manager.h>
+#include <dali-ui-foundation/extension-api/view.h>
 #include <dali-ui-components/public-api/components-ui-config.h>
 #include <dali-ui-components/public-api/dialog/alert-dialog.h>
 #include <dali-ui-components/public-api/dialog/dialog-container.h>
@@ -742,26 +743,40 @@ int UtcDaliDialogPresentationFocusParity(void)
   auto navigator = Navigator::New();
   application.GetScene().Add(navigator);
   auto focus = FocusManager::Get();
+  auto page = AbsoluteLayout::New();
+  auto pageButton = TextButton::New("Page target");
+  page.Add(pageButton);
+  navigator.Push(page, false);
   auto content = TextButton::New("Focus target");
   auto manual = Dialog::New();
   manual.SetBodyView(content);
   auto container = DialogContainer::New();
   container.SetModalContent(manual);
+
+  // Manual PushModal: focus enters the content, navigation is contained, focus returns.
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(pageButton));
+  Dali::Ui::Extension::View::SetState(GetImpl(pageButton), ViewState::FOCUS_INDICATED, true);
   navigator.PushModal(container, false);
   Advance(application);
-  DALI_TEST_CHECK(focus.SetCurrentFocusView(content));
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == content);
+  DALI_TEST_CHECK(focus.IsFocusGroup(container));
   navigator.PopModal(false);
   auto manualFocusAfter = focus.GetCurrentFocusView();
+  DALI_TEST_CHECK(manualFocusAfter == pageButton);
+  DALI_TEST_CHECK(!focus.IsFocusGroup(container));
+
+  // Managed Post/Dismiss behaves the same.
   container.SetModalContent({});
   DialogPostOptions options;
   options.SetAnimated(false);
   manual.Post(navigator, options);
   Advance(application);
-  DALI_TEST_CHECK(focus.SetCurrentFocusView(content));
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == content);
+  auto managedContainer = DialogContainer::DownCast(manual.GetParent());
+  DALI_TEST_CHECK(focus.IsFocusGroup(managedContainer));
   manual.Dismiss(false);
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == manualFocusAfter);
+  DALI_TEST_CHECK(!focus.IsFocusGroup(managedContainer));
   END_TEST;
 }
 

@@ -90,7 +90,10 @@ public: // Content
    * @note Enables accessibility modality while held and restores the original explicit value on removal, transfer, or container destruction.
    * The role is unchanged. Setting the same handle again has no effect.
    * If called again from a synchronous scene callback on the content, the latest request takes precedence.
-   * The caller is responsible for focus movement and restoration, key handling, and dismissal policy.
+   * While the content is showing, it is the screen reader's navigation root (the accessibility default label of its Window).
+   * When the container is in a Navigator's modal stack, the views it covers in that Navigator take no focus, so directional navigation, touch and focus requests from code stay within the container and any View pushed above it in the modal stack, even when no View has focus; Views outside that Navigator are not affected and still take focus.
+   * Indicated keyboard focus inside the covered view moves into the content and back when the container is popped (see Navigator).
+   * The caller is responsible for other key handling and the dismissal policy.
    * @pre Do not replace or clear content owned by Dialog::Post. Use Dialog::Dismiss
    * or Navigator's modal removal APIs. Mixing the two ownership paths always asserts.
    * @param[in] modalContent The content view, or an empty handle to clear it

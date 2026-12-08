@@ -10,6 +10,9 @@
 4. `중첩` 후 `아래 창 종료`를 누르면 위 창이 유지되고 아래 창만 종료돼야 한다.
 5. 모든 창을 닫은 후 같은 표시 버튼으로 다시 열어 신호가 중복 연결되지 않는지 확인한다.
 6. 기존 수동 미리보기의 padding·제목 재사용·접근성 원래 modal 복원도 다시 확인한다.
+7. 방향키로 `Post 기본 / 종료` 버튼에 focus를 옮긴 뒤 Enter로 Post하면 focus가 Dialog 버튼으로 이동하고, 방향키로 Dialog 밖으로 나가지 않으며, `닫기` 후 `Post 기본 / 종료` 버튼으로 돌아오는지 확인한다.
+8. `Post 기본 / 종료`를 터치해 Post한 뒤 키보드 Enter를 눌러도 Dialog가 닫히지 않고, `닫기`를 터치해 닫은 뒤 Enter를 눌러도 Dialog가 다시 Post되지 않는지(Shown 횟수 변화 없음) 확인한다.
+9. focus가 없는 상태에서 Post한 뒤(예: 터치로 Post) 방향키를 눌러도 배경 페이지의 버튼으로는 이동하지 않는지 확인한다. 이 TC의 Navigator는 창 전체를 덮지 않으므로 launcher 머리글처럼 Navigator 밖의 View로는 이동할 수 있다. `닫기` 후에는 배경 버튼으로 다시 이동할 수 있어야 한다.
 
 화면 배치·RTL·UI scale·키보드 포커스·스크린리더 발화는 실제 GUI에서 확인한다. 자동 UTC/빌드 결과만으로 이 수동 항목을 PASS 처리하지 않는다. 관리형 표시 도중 직접 Add/Remove/Unparent를 시도하는 것은 assertion 계약 위반이므로 이 수동 앱의 정상 조작 시나리오에 포함하지 않는다.
 
@@ -69,10 +72,10 @@ cmake --build /tmp/dali-ui-components-manual-build
 시작해야 한다. OnExit는 연결을 해제하고 modal content를 먼저 분리한 뒤 보관 핸들을 해제한다.
 타이머나 Window 전역 signal은 사용하지 않는다. Escape는 런처의 앱 종료다.
 
-이 화면은 launcher 안의 미리보기이며 전역 입력 차단·focus trap을 구현하지 않는다.
+인라인 미리보기는 Navigator 모달이 아니므로 전역 입력 차단과 방향 focus 제한이 없다. Post한 Dialog는 Navigator가 방향 탐색을 Container 안으로 제한하고, 표시된 focus를 안으로 옮긴다. Dialog가 표시된 동안 가려진 페이지의 View는 focus를 받지 않는다.
 Dialog role의 암묵적 modal 의미와 `IsAccessibilityModal()`의 명시 flag는 다르다.
 명시 false로 복원되어도 DIALOG role의 실제 accessible 상태가 비-modal이라고 단정하면 안 된다.
-실제 focus 이동/복원, 접근성 이름, 키보드 dismiss 정책과 action 연결은 앱 책임이다.
+접근성 이름, 키보드 dismiss 정책과 action 연결은 앱 책임이다. 이 TC의 Navigator는 창 전체를 덮지 않으므로 페이지 탐색 root 등록을 끈다. 표시 중인 인라인 Container 미리보기의 콘텐츠는 스크린 리더의 탐색 root가 되므로, 스크린 리더로 다른 항목을 탐색하려면 `modal 제거 / 재설치`로 콘텐츠를 분리한다.
 이 TC에는 timer 기반 자동 판정이나 스크린 리더/AT 성공 표시가 없다.
 
 위 표의 외형·내용·소유권 결과가 일치해야 통과로 기록한다. 빌드 버전, 기기, 창 크기, 배율,

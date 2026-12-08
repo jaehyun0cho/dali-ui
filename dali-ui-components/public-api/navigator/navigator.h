@@ -30,6 +30,7 @@
 #define DALI_UI_NAVIGATOR_HAS_PAGE_ANIMATION_SWITCH 1
 #define DALI_UI_NAVIGATOR_HAS_MODAL_TRANSITION_SPEC 1
 #define DALI_UI_NAVIGATOR_HAS_MODAL_ANIMATION_SWITCH 1
+#define DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH 1
 
 namespace DALI_NAMESPACE
 {
@@ -47,6 +48,32 @@ class NavigatorImpl;
  * with optional fade transitions; modal content (e.g. a DialogContainer) is
  * shown above the navigation stack and dismissed via NavigateBack or by tapping
  * a DialogContainer's scrim.
+ *
+ * Navigator moves keyboard focus when an operation covers or removes the current
+ * view. If the focus of the Navigator's Window is inside that view and is indicated
+ * (ViewState::FOCUS_INDICATED), it moves after PageWillAppearSignal() to the view that
+ * becomes current: the View that was focused when that view was covered is restored if
+ * it can still take focus; otherwise focus is requested on the view, or on the modal
+ * content of a DialogContainer; otherwise the Window's focus is cleared. Focus that is
+ * not indicated, such as focus that a tap gave, is cleared instead, so no View is
+ * focused on its own while the user interacts by touch. A touch in progress inside the
+ * outgoing view, such as the tap whose click handler started the operation, gives no
+ * focus when it is released. Focus that a Will callback places outside the outgoing
+ * view, or clears, is kept, and a Window whose focus was not inside the outgoing view
+ * keeps its focus, or its lack of focus, unless a DialogContainer starts covering the
+ * page or modal content that holds that focus; such focus is handled like focus in the
+ * outgoing view. In a Window with independent focus, hiding the outgoing view releases
+ * its focus, and Navigator does not focus another View. Focus cannot change while a
+ * FocusNavigationCallback runs, so an operation called from one leaves focus as it is.
+ * A DialogContainer is a focus group while it is in the modal stack, and the pages and
+ * modal content below it take no focus: Navigator sets their ALLOW_DESCENDANT_FOCUS
+ * property to false, and also FOCUSABLE when the page or modal View is focusable itself,
+ * and restores the saved values when they are no longer covered, when they leave the
+ * Navigator, and when the Navigator is destroyed. Directional navigation, touch and focus
+ * requests from code therefore stay within the container and any View pushed above it in
+ * the modal stack, even when no View has focus. Views outside the Navigator are not
+ * affected. By default the top page is also the screen reader's navigation root; see
+ * SetPageAccessibilityRootEnabled().
  * @SINCE_3_0.0
  */
 class DALI_UI_COMPONENTS_API Navigator : public View
@@ -67,6 +94,10 @@ public:
 public: // Navigation stack
   /**
    * @brief Pushes a page onto the navigation stack.
+   *
+   * Keyboard focus inside the covered view moves to @p page, as described in the
+   * class description; the covered view's focused View is restored when it becomes
+   * current again.
    * @SINCE_3_0.0
    * @param[in] page     The page view to show
    * @param[in] animated Whether to fade the transition (default true)
@@ -75,6 +106,10 @@ public: // Navigation stack
 
   /**
    * @brief Pops the top page off the navigation stack.
+   *
+   * Keyboard focus inside the popped page moves to the revealed view as described
+   * in the class description, restoring the View that was focused when it was covered,
+   * or is cleared when nothing is revealed.
    *
    * The last page may be popped, leaving the navigation stack empty.
    * (NavigateBack(), by contrast, never pops the last page and returns false.)
@@ -86,6 +121,8 @@ public: // Navigation stack
 
   /**
    * @brief Inserts a page below the top of the navigation stack (no transition).
+   *
+   * It does not move keyboard focus.
    * @SINCE_3_0.0
    * @param[in] page   The page to insert
    * @param[in] before An existing page; @p page is inserted before it
@@ -93,7 +130,10 @@ public: // Navigation stack
   void InsertBefore(View page, View before);
 
   /**
-   * @brief Removes a page from either stack. Removing the top page pops it.
+   * @brief Removes a page from either stack.
+   *
+   * Removing the top page or the top modal content behaves like Pop(false) or
+   * PopModal(false). Removing a covered item does not move keyboard focus.
    * @SINCE_3_0.0
    * @param[in] page The page to remove
    */
@@ -101,6 +141,8 @@ public: // Navigation stack
 
   /**
    * @brief Removes all pages from both stacks.
+   *
+   * Keyboard focus inside the removed views is cleared as they leave the Window.
    * @SINCE_3_0.0
    */
   void Clear();
@@ -108,6 +150,12 @@ public: // Navigation stack
 public: // Modal stack
   /**
    * @brief Pushes modal content (shown above the navigation stack).
+   *
+   * Keyboard focus inside the covered view moves into @p modal, or into the modal
+   * content of a DialogContainer, as described in the class description. A
+   * DialogContainer is a focus group while it is in the modal stack; its previous
+   * focus-group setting is restored when it leaves. The views it covers take no focus
+   * while it is in the modal stack.
    * @SINCE_3_0.0
    * @param[in] modal    The modal content (e.g. a DialogContainer)
    * @param[in] animated Whether to fade the transition (default true)
@@ -116,6 +164,10 @@ public: // Modal stack
 
   /**
    * @brief Pops the top modal content.
+   *
+   * Keyboard focus inside the popped content moves to the revealed view as described
+   * in the class description, restoring the View that was focused when it was covered,
+   * or is cleared when nothing is revealed.
    * @SINCE_3_0.0
    * @param[in] animated Whether to fade the transition (default true)
    * @return The popped modal content, or an empty handle if the modal stack is empty
@@ -285,6 +337,33 @@ public: // Transition customization
    * @param[in] page The target page or modal view
    */
   void ClearPageModalTransitionSpec(View page);
+
+public: // Accessibility
+  /**
+   * @brief Sets whether the top page is the screen reader's navigation root.
+   *
+   * When enabled, which is the default, Navigator registers its top page as the
+   * accessibility default label of its Window while the Navigator is shown and its
+   * modal stack is empty. The screen reader then navigates only within that page, so
+   * covered pages and Views outside the Navigator are not reachable. The content of a
+   * DialogContainer, including a posted Dialog, is the navigation root while it is
+   * showing. Disable this for a Navigator that does not cover its whole Window, so
+   * that the screen reader can still reach the Views around it. Registration follows
+   * only this Navigator's modal stack: modal content shown in the same Window in
+   * another way, such as by another Navigator, loses the root to a page that this
+   * Navigator registers later, for example on Push(). Present such content through
+   * this Navigator, or disable this.
+   * @SINCE_3_0.4
+   * @param[in] enabled True to make the top page the navigation root
+   */
+  void SetPageAccessibilityRootEnabled(bool enabled);
+
+  /**
+   * @brief Gets whether the top page is the screen reader's navigation root.
+   * @SINCE_3_0.4
+   * @return True if enabled. The default is true.
+   */
+  bool IsPageAccessibilityRootEnabled() const;
 
 public: // Signals
   using PageEventSignalType          = Signal<void(Navigator, View, bool /*byPop*/)>;

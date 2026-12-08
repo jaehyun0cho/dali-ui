@@ -183,6 +183,15 @@ Focus 자동 복원은 navigation algorithm과 다른 state/lifecycle 문제다.
 없다. 다만 history의 저장 시점, View 파괴 처리, group 제거 semantics는 별도 설계가
 필요하다.
 
+Navigator는 이 결정과 별개로 자신의 page·modal 전환에 한해 public `FocusManager`
+API(`SetCurrentFocusView()`, `RequestFocus()`, `ClearFocus(Window)`)와 Focus Group으로
+focus를 옮기고 되돌린다. 표시되지 않은(`ViewState::FOCUS_INDICATED`가 아닌) focus는
+옮기지 않고 해제한다. 가려지거나 제거되는 항목 안에서 진행 중인 touch의 focus는
+`Extension::FocusManager::CancelTouchFocus()`로 취소한다. DialogContainer가 모달 스택에
+있는 동안 그 아래 page·modal에는 `SetAllowDescendantFocusEnabled(false)`(자신이
+focusable이면 `SetFocusable(false)`도)를 적용하고, 가려지지 않게 되면 원래 값을
+되돌린다. FocusManager 자체에는 자동 복원을 추가하지 않는다.
+
 이번 범위에서 제외:
 
 - `focusedByDefault`와 scene 연결 시 자동 focus

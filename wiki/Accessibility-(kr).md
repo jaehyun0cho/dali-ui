@@ -46,7 +46,7 @@ State | Application이 관리하는 현재 상태 결정 | 시각·동작 상태
 Value | 실제 값과 단위, 표현 방식 결정 | 값의 형식화·노출 및 조작 결과 동기화
 Description | 화면별 목적이나 문맥을 설명하는 명시적 override | Component 고유의 기본 사용 안내
 Action | 기능 실행 결과와 Application 고유의 후속 처리 | touch, remote key, API, accessibility action을 동일 기능 경로로 연결
-Tree와 lifecycle | 현재 page와 modal의 활성 subtree, 초기 focus·highlight, 닫기 후 복귀 대상 | AT-SPI object와 D-Bus bridge, 내부 child의 기본 tree 노출, 재사용·recycling 시 semantic 동기화
+Tree와 lifecycle | Navigator 밖에서 표시하는 page와 modal의 활성 subtree, 초기 accessibility highlight, Navigator 기본값과 다른 focus 대상 | AT-SPI object와 D-Bus bridge, 내부 child의 기본 tree 노출, 재사용·recycling 시 semantic 동기화, Navigator의 기본 remote focus 이동·복귀, DialogContainer focus 제한, Screen Reader 탐색 root
 이미지 | 정보 이미지와 decorative 이미지 구분 | 이미지용 기본 tree와 action contract 제공
 
 Description은 한쪽의 독점 책임이 아닙니다. 예를 들어 Slider의 조작 방법처럼 Component 기능에 변하지 않는 안내는 default Description으로 제공하고, 화면에서 그 Slider가 무엇을 조절하는지 설명하는 문구는 Application이 명시적으로 설정합니다. Component의 default Name과 Description은 Application의 explicit override를 덮어쓰지 않아야 하므로 `OnAccessibilityRequestDefaultName()`과 `OnAccessibilityRequestDefaultDescription()` 같은 default hook을 사용하세요. 일반적인 상태나 type 변경 중 `SetAccessibilityDescription()` 또는 `SetTranslatableAccessibilityDescription()`을 다시 호출하여 Application 값을 덮어쓰지 마세요.
@@ -625,6 +625,8 @@ window.Add(page);
 
 페이지가 사라지거나 재사용될 때 더 이상 초기 대상이 아니면 `SetRequestInitialAccessibilityHighlight(false)`로 해제합니다. 같은 context에 여러 초기 대상을 지정하면 최종 선택은 Screen Reader 정책에 따라 달라질 수 있으므로 논리적인 초기 대상 하나만 지정하는 것이 좋습니다.
 
+Screen Reader는 새로 표시된 page나 modal의 context를 다시 구성할 때 초기 대상을 선택합니다. DALi UI는 highlight된 View가 더 이상 표시되지 않으면 이 재구성을 유도합니다. View나 상위 View가 숨겨지거나, View가 Window에서 빠지거나, Window가 숨겨지면 해당 View의 `SHOWING` false를 알립니다. 명시적 modal flag가 있는 View는 `DialogContainer` 같은 표시 주체가 대신 알립니다. 다시 구성된 context는 Window의 탐색 root에서 시작합니다. 가장 최근에 표시된 modal View, [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator-(kr)#포커스와-접근성)의 최상위 page, 또는 Window 전체가 root가 됩니다.
+
 > [!IMPORTANT]
 > 새로운 페이지나 modal의 `SHOWING` 처리와 동시에 `GrabAccessibilityHighlight()`를 호출하면, Screen Reader의 context 재구성과 highlight 발화 요청이 서로 다른 비동기 작업으로 처리될 수 있습니다. 초기 화면은 `SetRequestInitialAccessibilityHighlight()`를 사용하고, `GrabAccessibilityHighlight()`는 화면 구성이 안정된 뒤 발생하는 명시적 사용자 동작에 사용하세요. 임의의 timeout으로 순서를 맞추는 방식은 권장하지 않습니다.
 
@@ -790,6 +792,8 @@ Application project 안의 코드라도 `ViewImpl` subclass를 만들거나 일�
 
 ### 15.3 Page와 remote focus lifecycle
 
+Page와 modal을 [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator-(kr)#포커스와-접근성)로 표시하면 Navigator가 가려진 page를 숨기고, remote focus를 새 현재 View로 옮겼다가 되돌리며, `DialogContainer` 안으로 방향 focus를 제한하고, 최상위 page 또는 표시 중인 modal 콘텐츠를 Screen Reader 탐색 root로 지정합니다. 아래 절차는 Application이 Navigator 없이 page와 modal을 표시하는 경우와 `PageWillAppearSignal()` callback에서 다른 focus 대상을 고르는 경우에 사용합니다.
+
 가려진 page가 탐색되지 않도록 시각 visibility와 accessibility subtree를 함께 관리합니다.
 
 ```cpp
@@ -829,6 +833,8 @@ Modal을 열 때 다음을 함께 처리합니다.
 3. 배경 page의 accessibility subtree를 숨깁니다.
 4. modal 내부 초기 대상과 닫기/escape action을 정합니다.
 5. 닫은 뒤 이전 page를 다시 노출하고 시작 control로 remote focus를 복귀합니다.
+
+Navigator 모달 스택의 `DialogContainer`는 Navigator가 2번과 5번을 처리하며, 배경을 숨기는 대신 표시 중인 콘텐츠가 탐색 root가 됩니다.
 
 목록에서는 collection container와 item index가 논리 순서와 일치해야 합니다. 항목 추가, 삭제, 정렬, recycling 후 index와 semantic을 모두 갱신하세요. pause, background, preload 상태에서는 사용자에게 보이지 않는 root subtree가 읽히지 않아야 합니다.
 

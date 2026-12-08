@@ -34,6 +34,7 @@
 #include <dali.h>
 #include <dali/devel-api/atspi-interfaces/accessible.h>
 #include <dali/devel-api/object/type-registry.h>
+#include <dali/integration-api/adaptor-framework/accessibility/accessibility-bridge.h>
 #include <dali/integration-api/adaptor-framework/accessibility/accessibility-integ.h>
 #include <dali/integration-api/adaptor-framework/adaptor.h>
 #include <dali/integration-api/events/key-event-integ.h>
@@ -12687,5 +12688,73 @@ int UtcDaliViewLegacyRelayoutScalesPaddingAndMarginP(void)
   DALI_TEST_EQUALS(child.GetProperty<float>(Actor::Property::POSITION_Y), 18.0f, TEST_LOCATION);
 
   LayoutScaleManager::Get().SetUiScale(originalScale);
+  END_TEST;
+}
+
+int UtcDaliViewAccessibilityDefaultLabelRegistrationP(void)
+{
+  UiTestApplication application;
+  tet_infoline("The most recently registered default label of a Window is its navigation root");
+
+  auto  bridge = Dali::Integration::Accessibility::Bridge::GetCurrentBridge();
+  auto* root   = Dali::Accessibility::Accessible::Get(application.GetScene().GetRootLayer());
+  DALI_TEST_CHECK(bridge);
+  DALI_TEST_CHECK(root);
+
+  View first    = View::New();
+  View second   = View::New();
+  View offScene = View::New();
+  application.GetScene().Add(first);
+  application.GetScene().Add(second);
+
+  DALI_TEST_CHECK(!Extension::View::RegisterAccessibilityDefaultLabel(View()));
+  DALI_TEST_CHECK(!Extension::View::UnregisterAccessibilityDefaultLabel(View()));
+  DALI_TEST_CHECK(!Extension::View::RegisterAccessibilityDefaultLabel(offScene));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == root);
+
+  DALI_TEST_CHECK(Extension::View::RegisterAccessibilityDefaultLabel(first));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == Dali::Accessibility::Accessible::Get(first));
+  DALI_TEST_CHECK(Extension::View::RegisterAccessibilityDefaultLabel(second));
+  // Registering a View again keeps its place.
+  DALI_TEST_CHECK(Extension::View::RegisterAccessibilityDefaultLabel(first));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == Dali::Accessibility::Accessible::Get(second));
+  DALI_TEST_CHECK(Extension::View::UnregisterAccessibilityDefaultLabel(second));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == Dali::Accessibility::Accessible::Get(first));
+  DALI_TEST_CHECK(Extension::View::UnregisterAccessibilityDefaultLabel(first));
+  DALI_TEST_CHECK(Extension::View::UnregisterAccessibilityDefaultLabel(offScene));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == root);
+  END_TEST;
+}
+
+int UtcDaliViewNotifyAccessibilityShowingDefaultLabelP(void)
+{
+  UiTestApplication application;
+  tet_infoline("A modal View is its Window's navigation root while it is reported as showing");
+
+  auto  bridge = Dali::Integration::Accessibility::Bridge::GetCurrentBridge();
+  auto* root   = Dali::Accessibility::Accessible::Get(application.GetScene().GetRootLayer());
+  DALI_TEST_CHECK(bridge);
+
+  View plain      = View::New();
+  View modal      = View::New();
+  View dialogRole = View::New();
+  modal.SetAccessibilityModal(true);
+  dialogRole.SetAccessibilityRole(UiAccessibility::Role::DIALOG);
+  application.GetScene().Add(plain);
+  application.GetScene().Add(modal);
+  application.GetScene().Add(dialogRole);
+
+  // A non-modal View is reported without becoming the navigation root.
+  DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(plain, true));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == root);
+  DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(modal, true));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == Dali::Accessibility::Accessible::Get(modal));
+  DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(dialogRole, true));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == Dali::Accessibility::Accessible::Get(dialogRole));
+  DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(dialogRole, false));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == Dali::Accessibility::Accessible::Get(modal));
+  DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(modal, false));
+  DALI_TEST_CHECK(bridge->GetDefaultLabel(root) == root);
+  DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(plain, false));
   END_TEST;
 }

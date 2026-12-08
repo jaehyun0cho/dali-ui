@@ -16,8 +16,8 @@
  * limitations under the License.
  */
 
-#include <dali-ui-components/public-api/dialog/dialog.h>
 #include <dali-ui-components/public-api/dialog/dialog-container.h>
+#include <dali-ui-components/public-api/dialog/dialog.h>
 #include <dali-ui-components/public-api/navigator/navigator.h>
 #include <dali/public-api/object/weak-handle.h>
 #include <dali/public-api/signals/connection-tracker.h>
@@ -38,19 +38,25 @@ class DialogPresentationSession;
 
 struct DialogPresentationData
 {
-  DialogDismissPolicy policy{DialogDismissPolicy::BACK_AND_SCRIM};
-  Dialog::DismissRequestedSignalType requested;
-  Dialog::ShownSignalType shown;
-  Dialog::HiddenSignalType hidden;
+  DialogDismissPolicy                        policy{DialogDismissPolicy::BACK_AND_SCRIM};
+  Dialog::DismissRequestedSignalType         requested;
+  Dialog::ShownSignalType                    shown;
+  Dialog::HiddenSignalType                   hidden;
   std::shared_ptr<DialogPresentationSession> current;
-  uint64_t nextId{0u};
+  uint64_t                                   nextId{0u};
 };
 
 class DialogPresentationSession : public ConnectionTracker,
                                   public std::enable_shared_from_this<DialogPresentationSession>
 {
 public:
-  enum class State { PREPARING, REGISTERED, CLOSING, ENDED };
+  enum class State
+  {
+    PREPARING,
+    REGISTERED,
+    CLOSING,
+    ENDED
+  };
   DialogPresentationSession(uint64_t id, Dialog dialog, DialogContainer container, Navigator navigator);
   bool Register(const DialogPostOptions& options);
   bool BeginClose(DialogDismissReason reason);
@@ -60,38 +66,62 @@ public:
   void Complete(DialogDismissReason reason, bool hostDestroyed = false, bool containerDestroyed = false);
   void OnSceneVisibilityChanged(Actor actor, bool visible);
 
-  uint64_t id;
-  State state{State::PREPARING};
-  DialogDismissReason reason{DialogDismissReason::PROGRAMMATIC};
-  bool registeredOnce{false};
-  bool enterCompleted{false};
-  bool shownSent{false};
-  bool completing{false};
-  WeakHandle<Dialog> dialog;
+  uint64_t                    id;
+  State                       state{State::PREPARING};
+  DialogDismissReason         reason{DialogDismissReason::PROGRAMMATIC};
+  bool                        registeredOnce{false};
+  bool                        enterCompleted{false};
+  bool                        shownSent{false};
+  bool                        completing{false};
+  WeakHandle<Dialog>          dialog;
   WeakHandle<DialogContainer> container;
-  WeakHandle<Navigator> navigator;
+  WeakHandle<Navigator>       navigator;
 };
 
 struct NavigatorModalData
 {
   struct Removal
   {
-    const RefObject* target;
+    const RefObject*                 target;
     const DialogPresentationSession* session;
   };
+  // The View to focus again when a covered stack item becomes current.
+  struct SavedFocus
+  {
+    WeakHandle<View> item;
+    WeakHandle<View> focused;
+  };
+  // A DialogContainer's focus-group setting before Navigator made it a focus group.
+  struct SavedFocusGroup
+  {
+    WeakHandle<View> modal;
+    bool             original{false};
+  };
+  // An item's focus settings from before a DialogContainer above it made it take no focus.
+  struct InertItem
+  {
+    WeakHandle<View> item;
+    bool             allowDescendantFocus{true};
+    bool             focusable{false};
+  };
   std::vector<std::shared_ptr<DialogPresentationSession>> sessions;
-  uint64_t revision{0u};
-  uint64_t transitionId{0u};
-  bool destroying{false};
-  std::vector<Removal> removing;
+  uint64_t                                                revision{0u};
+  uint64_t                                                transitionId{0u};
+  bool                                                    destroying{false};
+  std::vector<Removal>                                    removing;
+  std::vector<SavedFocus>                                 savedFocus;
+  std::vector<SavedFocusGroup>                            focusGroups;
+  std::vector<InertItem>                                  inertItems;
+  WeakHandle<View>                                        accessibilityRoot; // The page registered as the Window's default label.
+  bool                                                    pageAccessibilityRootEnabled{true};
 };
 
 struct NavigatorModalBridge
 {
-  static bool Register(Integration::NavigatorImpl& host, std::shared_ptr<DialogPresentationSession> session, const DialogPostOptions& options);
-  static bool Dismiss(Integration::NavigatorImpl& host, std::shared_ptr<DialogPresentationSession> session, bool animated, DialogDismissReason reason);
+  static bool                                       Register(Integration::NavigatorImpl& host, std::shared_ptr<DialogPresentationSession> session, const DialogPostOptions& options);
+  static bool                                       Dismiss(Integration::NavigatorImpl& host, std::shared_ptr<DialogPresentationSession> session, bool animated, DialogDismissReason reason);
   static std::shared_ptr<DialogPresentationSession> Find(Integration::NavigatorImpl& host, View container);
-  static void Detach(Integration::NavigatorImpl& host, uint64_t id, View container);
+  static void                                       Detach(Integration::NavigatorImpl& host, uint64_t id, View container);
 };
 } // namespace Internal
 } // namespace Ui
