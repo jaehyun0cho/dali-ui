@@ -194,6 +194,8 @@ policy까지 호출하지만 그 바깥 ancestor policy는 호출하지 않습�
 Focus Group 밖으로 이동할 수 있습니다. 따라서 dialog나 popup을 닫고 다른 곳에
 focus를 복원하기 위한 별도 escape API는 필요하지 않습니다.
 
+Navigator는 모달 스택에 있는 `DialogContainer`를 Focus Group으로 설정합니다. 그동안 그 아래의 페이지와 모달 콘텐츠는 포커스를 받지 않습니다. Navigator가 이들에 `SetAllowDescendantFocusEnabled(false)`를, 자체로 포커스를 받을 수 있는 페이지나 모달 View에는 `SetFocusable(false)`도 적용하므로 그 안으로의 `RequestFocus()`와 `SetCurrentFocusView()`도 거부됩니다. [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator-(kr)#포커스와-접근성)를 참고하세요.
+
 <br/>
 
 ## 키 이벤트 처리

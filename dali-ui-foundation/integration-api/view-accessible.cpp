@@ -598,6 +598,8 @@ bool ViewAccessible::GrabHighlight()
   SetCurrentlyHighlightedActor(self);
   RegisterPositionPropertyNotification();
   RegisterPropertySetSignal();
+  // Runs only with an active accessibility bridge; covered by tct-dali-ui-components-atspi.
+  GetViewImplementation(Dali::Ui::View::DownCast(self)).GetOrCreateAccessibilityData().RegisterHighlightedVisibilityObserver(); // LCOV_EXCL_LINE
 
   // Let the application update accessibility metadata before AT-SPI clients
   // are notified that this object became highlighted.
@@ -625,6 +627,8 @@ bool ViewAccessible::ClearHighlight()
     Dali::Actor self = Self();
     UnregisterPropertySetSignal();
     UnregisterPositionPropertyNotification();
+    // Runs only with an active accessibility bridge; covered by tct-dali-ui-components-atspi.
+    GetViewImplementation(Dali::Ui::View::DownCast(self)).GetOrCreateAccessibilityData().UnregisterHighlightedVisibilityObserver(); // LCOV_EXCL_LINE
     self.Remove(mCurrentHighlightActor.GetHandle());
     mCurrentHighlightActor = {};
     SetCurrentlyHighlightedActor({});

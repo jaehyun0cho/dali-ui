@@ -12,6 +12,12 @@ extern int UtcDaliDialogShowingBridgeCaptureStartStopIsIdempotentP(void);
 extern int UtcDaliDialogShowingBridgeWorldAlphaTransitionsP(void);
 extern int UtcDaliDialogShowingBridgeCullingTransitionsP(void);
 extern int UtcDaliIndependentFocusNotifiedWhenAccessibilityBridgeStartsP(void);
+extern int UtcDaliHighlightShowingFalseWhenAncestorHiddenP(void);
+extern int UtcDaliHighlightShowingFalseWhenPagePushedOverP(void);
+extern int UtcDaliHighlightShowingFalseWhenPagePoppedP(void);
+extern int UtcDaliHighlightNoShowingUnderPostedDialogP(void);
+extern int UtcDaliHighlightedDialogDismissShowingOnceP(void);
+extern int UtcDaliNavigatorPushEmitsFocusedForIncomingP(void);
 
 // Separate opt-in transport tests: no generated normal-suite header and no
 // adaptor-internal/GIO dependency added to the normal Components executable.
@@ -25,6 +31,12 @@ static testcase tc_array[] = {
   {"UtcDaliDialogShowingBridgeWorldAlphaTransitionsP", UtcDaliDialogShowingBridgeWorldAlphaTransitionsP, nullptr, nullptr},
   {"UtcDaliDialogShowingBridgeCullingTransitionsP", UtcDaliDialogShowingBridgeCullingTransitionsP, nullptr, nullptr},
   {"UtcDaliIndependentFocusNotifiedWhenAccessibilityBridgeStartsP", UtcDaliIndependentFocusNotifiedWhenAccessibilityBridgeStartsP, nullptr, nullptr},
+  {"UtcDaliHighlightShowingFalseWhenAncestorHiddenP", UtcDaliHighlightShowingFalseWhenAncestorHiddenP, nullptr, nullptr},
+  {"UtcDaliHighlightShowingFalseWhenPagePushedOverP", UtcDaliHighlightShowingFalseWhenPagePushedOverP, nullptr, nullptr},
+  {"UtcDaliHighlightShowingFalseWhenPagePoppedP", UtcDaliHighlightShowingFalseWhenPagePoppedP, nullptr, nullptr},
+  {"UtcDaliHighlightNoShowingUnderPostedDialogP", UtcDaliHighlightNoShowingUnderPostedDialogP, nullptr, nullptr},
+  {"UtcDaliHighlightedDialogDismissShowingOnceP", UtcDaliHighlightedDialogDismissShowingOnceP, nullptr, nullptr},
+  {"UtcDaliNavigatorPushEmitsFocusedForIncomingP", UtcDaliNavigatorPushEmitsFocusedForIncomingP, nullptr, nullptr},
   {nullptr, nullptr, nullptr, nullptr}};
 
 int main(int argc, char* const argv[])

@@ -213,6 +213,16 @@ void Navigator::ClearPageModalTransitionSpec(View page)
   GetImpl(*this).ClearPageModalTransitionSpec(page);
 }
 
+void Navigator::SetPageAccessibilityRootEnabled(bool enabled)
+{
+  GetImpl(*this).SetPageAccessibilityRootEnabled(enabled);
+}
+
+bool Navigator::IsPageAccessibilityRootEnabled() const
+{
+  return GetImpl(*this).IsPageAccessibilityRootEnabled();
+}
+
 Navigator::PageEventSignalType& Navigator::PageWillAppearSignal()
 {
   return GetImpl(*this).PageWillAppearSignal();

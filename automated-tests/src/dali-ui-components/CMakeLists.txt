@@ -23,6 +23,7 @@ SET(TC_SOURCES
     utc-Dali-ChartAxis.cpp
     utc-Dali-ChartSection.cpp
     utc-Dali-Navigator.cpp
+    utc-Dali-NavigatorFocusAccessibility.cpp
     utc-Dali-Dialog.cpp
     utc-Dali-DialogPresentation.cpp
     utc-Dali-DialogPostOptions.cpp
