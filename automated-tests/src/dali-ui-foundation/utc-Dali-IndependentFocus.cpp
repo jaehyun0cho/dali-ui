@@ -1286,3 +1286,22 @@ int UtcDaliIndependentFocusPrimaryPromotionKeepsNewestKeyTargetP(void)
   DALI_TEST_CHECK(keyRecorder.views.size() == 1u && keyRecorder.views[0] == latest);
   END_TEST;
 }
+
+int UtcDaliIndependentFocusCancelTouchFocusP(void)
+{
+  FocusScenario s;
+  DALI_TEST_CHECK(s.Enable());
+  s.subB.SetFocusOnTouchEnabled(true);
+
+  // A cancelled touch in an independent Window gives no focus when it is released.
+  s.Touch(s.subB, PointState::DOWN);
+  DALI_TEST_CHECK(KeyFocus::CancelTouchFocus(s.subRoot));
+  s.Touch(s.subB, PointState::UP);
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView(s.sub) == s.subA);
+
+  // Without a cancel, the same touch focuses the View when it is released.
+  s.Touch(s.subB, PointState::DOWN);
+  s.Touch(s.subB, PointState::UP);
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView(s.sub) == s.subB);
+  END_TEST;
+}

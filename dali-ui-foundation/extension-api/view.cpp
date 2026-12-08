@@ -20,7 +20,9 @@
 
 // EXTERNAL INCLUDES
 #include <dali/devel-api/adaptor-framework/accessibility-events.h>
+#include <dali/integration-api/adaptor-framework/accessibility/accessibility-bridge.h> // LCOV_EXCL_LINE
 #include <dali/public-api/actors/actor.h>
+#include <dali/public-api/adaptor-framework/window.h>
 
 // INTERNAL INCLUDES
 #include <dali-ui-foundation/internal/views/view/view-data-impl.h>
@@ -123,13 +125,36 @@ bool NotifyAccessibilityShowingChanged(Ui::View view, bool showing)
     return false;
   }
 
-  auto accessible = Dali::Ui::Internal::ViewDataImpl::Get(Ui::GetImpl(view)).GetAccessibleObject();
-  if(!accessible)
+  auto& viewData = Dali::Ui::Internal::ViewDataImpl::Get(Ui::GetImpl(view));
+  if(!viewData.GetAccessibleObject())
   {
     return false;
   }
 
-  accessible->EmitShowing(showing);
+  // The same SHOWING event; a modal View is also its Window's default label while it shows.
+  viewData.EmitAccessibilityStateChanged(Dali::Integration::Accessibility::State::SHOWING, showing ? 1 : 0);
+  return true;
+}
+
+bool RegisterAccessibilityDefaultLabel(Ui::View view)
+{
+  auto bridge = Dali::Integration::Accessibility::Bridge::GetCurrentBridge();
+  if(!bridge || !view || !Dali::Window::Get(view))
+  {
+    return false;
+  }
+  bridge->RegisterDefaultLabel(view);
+  return true;
+}
+
+bool UnregisterAccessibilityDefaultLabel(Ui::View view)
+{
+  auto bridge = Dali::Integration::Accessibility::Bridge::GetCurrentBridge();
+  if(!bridge || !view)
+  {
+    return false;
+  }
+  bridge->UnregisterDefaultLabel(view);
   return true;
 }
 

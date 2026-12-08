@@ -20,11 +20,15 @@
 #include <dali-ui-components/internal/dialog/dialog-presentation-session.h>
 
 // EXTERNAL INCLUDES
+#include <dali-ui-foundation/extension-api/focus-manager.h>
+#include <dali-ui-foundation/extension-api/view.h>
+#include <dali-ui-foundation/public-api/focus-manager/focus-manager.h>
 #include <dali-ui-foundation/public-api/layouts/absolute-layout-manager.h>
 #include <dali-ui-foundation/public-api/layouts/layout-types.h>
 #include <dali/devel-api/object/type-registry-helper.h>
 #include <dali/devel-api/object/type-registry.h>
 #include <dali/public-api/actors/actor.h>
+#include <dali/public-api/adaptor-framework/window.h>
 #include <dali/public-api/common/unique-ptr.h>
 #include <dali/public-api/object/property.h>
 #include <algorithm>
@@ -73,6 +77,142 @@ private:
   bool& mActive;
 };
 
+using SavedFocus      = Internal::NavigatorModalData::SavedFocus;
+using SavedFocusGroup = Internal::NavigatorModalData::SavedFocusGroup;
+using InertItem       = Internal::NavigatorModalData::InertItem;
+
+// True if view is item or one of its descendants.
+bool IsWithin(Dali::Actor view, Dali::Actor item)
+{
+  while(view && view != item)
+  {
+    view = view.GetParent();
+  }
+  return static_cast<bool>(view);
+}
+
+// True if view is inside item and visible there, so focus can return to it.
+bool IsShownWithin(Dali::Actor view, Dali::Actor item)
+{
+  while(view && view != item)
+  {
+    if(!view.IsVisible()) return false;
+    view = view.GetParent();
+  }
+  return static_cast<bool>(view);
+}
+
+// The actual keyboard focus of the Window that holds actor; empty off-scene.
+Ui::View GetWindowFocus(Dali::Actor actor)
+{
+  Dali::Window window  = Dali::Window::Get(actor);
+  auto         manager = window ? Ui::FocusManager::Get() : Ui::FocusManager();
+  return manager ? manager.GetCurrentFocusView(window) : Ui::View();
+}
+
+// Removes and returns the View saved for item when it was covered.
+Ui::View TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item)
+{
+  auto& records = data.savedFocus;
+  auto  record  = std::find_if(records.begin(), records.end(), [&item](const SavedFocus& saved)
+    { return saved.item.GetHandle() == item; });
+  if(record == records.end()) return Ui::View();
+  Ui::View focused = record->focused.GetHandle();
+  records.erase(record);
+  return focused;
+}
+
+void SaveFocus(Internal::NavigatorModalData& data, Ui::View item, Ui::View focused)
+{
+  TakeSavedFocus(data, item);
+  data.savedFocus.push_back({item, focused});
+}
+
+// Saves the focus inside item, which is about to stop being current.
+void SaveCoveredFocus(Internal::NavigatorModalData& data, Dali::Actor self, Ui::View item)
+{
+  Ui::View focused = GetWindowFocus(self);
+  if(IsWithin(focused, item)) SaveFocus(data, item, focused);
+}
+
+// Keeps directional navigation inside a DialogContainer while it is in the modal stack.
+void ContainModalFocus(Internal::NavigatorModalData& data, Ui::View container)
+{
+  data.focusGroups.push_back({container, container.GetProperty<bool>(Ui::View::Property::FOCUS_GROUP)});
+  container.SetProperty(Ui::View::Property::FOCUS_GROUP, true);
+}
+
+// Forgets item's saved focus and gives an application-owned container its focus-group setting back.
+void ReleaseItemState(Internal::NavigatorModalData& data, Ui::View item)
+{
+  TakeSavedFocus(data, item);
+  auto& groups = data.focusGroups;
+  auto  group  = std::find_if(groups.begin(), groups.end(), [&item](const SavedFocusGroup& saved)
+    { return saved.modal.GetHandle() == item; });
+  if(group == groups.end()) return;
+  const bool original = group->original;
+  groups.erase(group);
+  item.SetProperty(Ui::View::Property::FOCUS_GROUP, original);
+}
+
+// The item that a DialogContainer covers and that holds view, if any.
+Ui::View FindInertItem(const Internal::NavigatorModalData& data, Ui::View view)
+{
+  for(auto& record : data.inertItems)
+  {
+    Ui::View item = record.item.GetHandle();
+    if(item && IsWithin(view, item)) return item;
+  }
+  return Ui::View();
+}
+
+// Writes a focus setting of item; false if a callback of the write changed the stacks.
+bool WriteFocusSetting(Internal::NavigatorModalData& data, Ui::View item, Dali::Property::Index index, bool value)
+{
+  const auto revision = data.revision;
+  if(item.GetProperty<bool>(index) != value) item.SetProperty(index, value);
+  return revision == data.revision;
+}
+
+// While a DialogContainer is in the modal stack, the pages and the modals below the topmost DialogContainer
+// take no focus, neither the Views inside them nor the item itself. Items no longer covered get their saved
+// settings back. A write can run callbacks; a navigation started there syncs again, so this one stops.
+void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::View>& pages, const std::vector<Ui::View>& modals)
+{
+  std::vector<Ui::View> covered;
+  const auto            top = std::find_if(modals.rbegin(), modals.rend(), [](const Ui::View& modal)
+             { return static_cast<bool>(Ui::DialogContainer::DownCast(modal)); });
+  if(!data.destroying && top != modals.rend())
+  {
+    covered = pages;
+    covered.insert(covered.end(), modals.begin(), top.base() - 1);
+  }
+  auto& records = data.inertItems;
+  auto  saved   = records;
+  for(auto& record : saved)
+  {
+    Ui::View item = record.item.GetHandle();
+    if(item && std::find(covered.begin(), covered.end(), item) != covered.end()) continue;
+    if(item && (!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, record.allowDescendantFocus) ||
+                !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, record.focusable))) return;
+    records.erase(std::remove_if(records.begin(), records.end(), [&item](const InertItem& inert)
+    { return inert.item.GetHandle() == item; }),
+                  records.end());
+  }
+  for(auto& item : covered)
+  {
+    auto found = std::find_if(records.begin(), records.end(), [&item](const InertItem& inert)
+    { return inert.item.GetHandle() == item; });
+    if(found == records.end())
+    {
+      records.push_back({item, item.GetProperty<bool>(Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS),
+                         item.GetProperty<bool>(Dali::Actor::Property::FOCUSABLE)});
+    }
+    if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, false) ||
+       !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, false)) return;
+  }
+}
+
 // Register the type with ViewImpl as the base so instances inherit View's
 // (animatable) properties such as viewEffectiveScale, which ViewImpl::Measure
 // reads for every view. Without this, measuring a Navigator throws.
@@ -116,6 +256,9 @@ void NavigatorImpl::OnInitialize()
 
   // Absolute layout so pushed pages (MATCH_PARENT) fill the navigator.
   AttachLayoutManager(Dali::MakeUnique<AbsoluteLayoutManager>());
+
+  // Keep the screen reader's navigation root in step with the Navigator's own on-scene visibility.
+  Self().OnSceneVisibilityChangedSignal().Connect(this, &NavigatorImpl::OnNavigatorSceneVisibilityChanged);
 }
 
 // =============================================================================
@@ -134,6 +277,8 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
 
   Ui::Navigator handle = GetHandle();
   Ui::View      prev   = NavTop();
+  SaveCoveredFocus(*mModalData, Self(), prev);
+  Dali::Ui::Extension::FocusManager::CancelTouchFocus(prev);
 
   mNavStack.push_back(page);
   ++mModalData->revision;
@@ -145,6 +290,7 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
   mTxByModal              = false;
   AddChildFill(page);
   if(transitionId != mModalData->transitionId) return;
+  SyncPageAccessibilityRoot();
   RestackModals();
   UpdateVisibility();
   if(transitionId != mModalData->transitionId) return;
@@ -158,6 +304,8 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
   {
     mPageWillAppearSignal.Emit(handle, page, false);
   }
+  if(transitionId != mModalData->transitionId) return;
+  TransferFocus(prev, page, true);
   if(transitionId != mModalData->transitionId) return;
   RunTransition(animated && mPageTransitionAnimationEnabled, true);
 }
@@ -179,6 +327,7 @@ Ui::View NavigatorImpl::Pop(bool animated)
     Remove(top);
     return top;
   }
+  Dali::Ui::Extension::FocusManager::CancelTouchFocus(top);
   mNavStack.pop_back();
   ++mModalData->revision;
   Ui::View   newTop       = NavTop();
@@ -188,6 +337,8 @@ Ui::View NavigatorImpl::Pop(bool animated)
   mTxByPop                = true;
   mTxRemoveOutgoing       = true;
   mTxByModal              = false;
+  SyncPageAccessibilityRoot();
+  ReleaseItemState(*mModalData, top);
 
   UpdateVisibility();
   RestackModals();
@@ -202,6 +353,8 @@ Ui::View NavigatorImpl::Pop(bool animated)
   {
     mPageWillAppearSignal.Emit(handle, newTop, true);
   }
+  if(transitionId != mModalData->transitionId) return top;
+  TransferFocus(top, newTop, false);
   if(transitionId != mModalData->transitionId) return top;
   RunTransition(animated && mPageTransitionAnimationEnabled, false);
   return top;
@@ -219,6 +372,7 @@ void NavigatorImpl::InsertBefore(Ui::View page, Ui::View before)
     return;
   }
   mNavStack.insert(it, page);
+  ++mModalData->revision;
   AddChildFill(page);
   RestackModals();
   UpdateVisibility(); // inserted below the top -> hidden
@@ -240,6 +394,8 @@ void NavigatorImpl::Remove(Ui::View page)
       return;
     }
     mNavStack.erase(it);
+    ++mModalData->revision;
+    ReleaseItemState(*mModalData, page);
     DetachChild(page);
     RemovePageSpec(page);
     UpdateVisibility();
@@ -279,6 +435,7 @@ void NavigatorImpl::Remove(Ui::View page)
       }
     }
     mModalStack.erase(mit);
+    ReleaseItemState(*mModalData, page);
     ++mModalData->revision;
     DetachChild(page);
     RemovePageSpec(page);
@@ -309,13 +466,16 @@ void NavigatorImpl::Clear()
     mNavStack.erase(std::remove(mNavStack.begin(), mNavStack.end(), v), mNavStack.end());
   }
   ++mModalData->revision;
+  SyncPageAccessibilityRoot();
   for(auto& v : modals)
   {
+    ReleaseItemState(*mModalData, v);
     DetachChild(v);
     RemovePageSpec(v);
   }
   for(auto& v : pages)
   {
+    ReleaseItemState(*mModalData, v);
     DetachChild(v);
     RemovePageSpec(v);
   }
@@ -342,10 +502,14 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   SettlePendingTransition();
   if(InAnyStack(modal) || (session && session->state != DialogPresentationSession::State::PREPARING)) return false;
 
-  Ui::View prevModal = ModalTop();
+  Ui::View prevModal    = ModalTop();
+  Ui::View disappearing = prevModal ? prevModal : NavTop();
+  SaveCoveredFocus(*mModalData, Self(), disappearing);
+  Dali::Ui::Extension::FocusManager::CancelTouchFocus(disappearing);
 
   mModalStack.push_back(modal);
   ++mModalData->revision;
+  SyncPageAccessibilityRoot();
   if(session)
   {
     mModalData->sessions.push_back(session);
@@ -353,7 +517,6 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
     session->registeredOnce = true;
   }
   const auto transitionId = ++mModalData->transitionId;
-  Ui::View   disappearing = prevModal ? prevModal : NavTop();
   mTxIncoming             = modal;
   mTxOutgoing             = disappearing;
   mTxByPop                = false;
@@ -363,11 +526,13 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   RestackModals();
   if(transitionId != mModalData->transitionId) return true;
 
-  // Wire tap-to-dismiss when the modal is a DialogContainer.
+  // Wire tap-to-dismiss and directional focus containment when the modal is a DialogContainer.
   Ui::DialogContainer dialogContainer = Ui::DialogContainer::DownCast(modal);
   if(dialogContainer)
   {
     dialogContainer.ScrimClickedSignal().Connect(this, &NavigatorImpl::OnScrimClicked);
+    ContainModalFocus(*mModalData, dialogContainer);
+    if(transitionId != mModalData->transitionId) return true;
   }
 
   UpdateVisibility();
@@ -384,6 +549,8 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   {
     mPageWillAppearSignal.Emit(handle, modal, false);
   }
+  if(transitionId != mModalData->transitionId) return true;
+  TransferFocus(disappearing, modal, true);
   if(transitionId != mModalData->transitionId) return true;
   RunTransition(animated && mModalTransitionAnimationEnabled, true);
   return true;
@@ -406,6 +573,7 @@ Ui::View NavigatorImpl::PopModal(bool animated)
     Remove(top);
     return top;
   }
+  Dali::Ui::Extension::FocusManager::CancelTouchFocus(top);
   mModalStack.pop_back();
   ++mModalData->revision;
   Ui::View   newModalTop  = ModalTop();
@@ -416,6 +584,9 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   mTxByPop                = true;
   mTxRemoveOutgoing       = true;
   mTxByModal              = true;
+  SyncPageAccessibilityRoot();
+  ReleaseItemState(*mModalData, top);
+  if(transitionId != mModalData->transitionId) return top;
 
   UpdateVisibility();
   RestackModals();
@@ -432,6 +603,8 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   {
     mPageWillAppearSignal.Emit(handle, appearing, true);
   }
+  if(transitionId != mModalData->transitionId) return top;
+  TransferFocus(top, appearing, false);
   if(transitionId != mModalData->transitionId) return top;
   RunTransition(animated && mModalTransitionAnimationEnabled, false);
   return top;
@@ -580,6 +753,17 @@ void NavigatorImpl::ClearPageModalTransitionSpec(Ui::View page)
   ClearPageSpec(mModalPageSpecs, page);
 }
 
+void NavigatorImpl::SetPageAccessibilityRootEnabled(bool enabled)
+{
+  mModalData->pageAccessibilityRootEnabled = enabled;
+  SyncPageAccessibilityRoot();
+}
+
+bool NavigatorImpl::IsPageAccessibilityRootEnabled() const
+{
+  return mModalData->pageAccessibilityRootEnabled;
+}
+
 // =============================================================================
 // Helpers
 // =============================================================================
@@ -621,6 +805,8 @@ void NavigatorImpl::UpdateVisibility()
     if(revision != mModalData->revision) return;
     modal.SetProperty(Dali::Actor::Property::VISIBLE, modal == ModalTop());
   }
+  if(revision != mModalData->revision) return;
+  SyncInertItems(*mModalData, pages, modals);
 }
 
 void NavigatorImpl::RestackModals()
@@ -631,6 +817,54 @@ void NavigatorImpl::RestackModals()
   {
     if(InStack(mModalStack, modal)) modal.RaiseToTop();
   }
+}
+
+void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays)
+{
+  const auto transitionId = mModalData->transitionId;
+  // A record ends when its item becomes current; a page revealed under modal content keeps it.
+  Ui::View     restored = incoming == GetCurrentView() ? TakeSavedFocus(*mModalData, incoming) : Ui::View();
+  Dali::Window window   = Dali::Window::Get(Self());
+  auto         manager  = window ? Ui::FocusManager::Get() : Ui::FocusManager();
+  Ui::View     focused  = manager ? manager.GetCurrentFocusView(window) : Ui::View();
+  // Keep focus that a Will callback placed elsewhere or cleared, and never create focus. Focus left in an
+  // item that a DialogContainer now covers is handled like focus in the outgoing view.
+  Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(*mModalData, focused);
+  if(!holder) return;
+  if(outgoingStays || holder != outgoing) SaveFocus(*mModalData, holder, focused);
+  // Focus that is not indicated came from touch or was set without key navigation: release it.
+  if(!focused.GetState().Contains(Ui::ViewState::FOCUS_INDICATED))
+  {
+    manager.ClearFocus(window);
+    return;
+  }
+
+  // Each request can run focus callbacks. A navigation started there owns the focus.
+  auto     container = Ui::DialogContainer::DownCast(incoming);
+  Ui::View target    = container ? container.GetModalContent() : incoming;
+  if(IsShownWithin(restored, incoming) && manager.SetCurrentFocusView(restored)) return;
+  if(transitionId != mModalData->transitionId) return;
+  if(target && manager.RequestFocus(target)) return;
+  if(transitionId != mModalData->transitionId) return;
+  manager.ClearFocus(window);
+}
+
+void NavigatorImpl::SyncPageAccessibilityRoot()
+{
+  auto&    data       = *mModalData;
+  Ui::View registered = data.accessibilityRoot.GetHandle();
+  // Self() is never used while the Navigator is being destroyed.
+  const bool allowed = data.pageAccessibilityRootEnabled && !data.destroying && mModalStack.empty();
+  Ui::View   page    = allowed && Self().IsOnSceneVisible() ? NavTop() : Ui::View();
+  if(page == registered) return;
+  data.accessibilityRoot.Reset();
+  if(registered) Dali::Ui::Extension::View::UnregisterAccessibilityDefaultLabel(registered);
+  if(page && Dali::Ui::Extension::View::RegisterAccessibilityDefaultLabel(page)) data.accessibilityRoot = page;
+}
+
+void NavigatorImpl::OnNavigatorSceneVisibilityChanged(Actor, bool)
+{
+  SyncPageAccessibilityRoot();
 }
 
 NavigatorImpl::TransitionView NavigatorImpl::CaptureTransitionView(Ui::View view) const
@@ -893,6 +1127,13 @@ void NavigatorImpl::OnChildRemove(Actor& child)
 void NavigatorImpl::OnDestroy()
 {
   mModalData->destroying = true;
+  // Application-owned containers get their focus-group setting back.
+  auto modals = mModalStack;
+  for(auto& modal : modals)
+  {
+    ReleaseItemState(*mModalData, modal);
+  }
+  SyncInertItems(*mModalData, {}, {}); // Covered pages and modals get their focus settings back.
   AbortTransition();
   RestoreScrim();
   RestoreModalContent(mTxIncomingVisual);

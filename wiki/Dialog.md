@@ -63,7 +63,13 @@ Empty style/spec handles use the existing defaults. `NoScrimPreset()` removes
 the tint and blur, not the input surface: background input stays blocked and
 outside taps still follow the dismiss policy. Options apply only to a new
 session. LayoutParams and child appearance are preserved; Post adds neither
-automatic centering nor a new size clamp, focus trap, or scroll wrapper.
+automatic centering nor a new size clamp or scroll wrapper. While a Dialog is posted,
+the Views it covers in the Navigator take no focus, so directional navigation, touch and
+focus requests from code stay within its container and any View pushed above it in the
+modal stack, even when no View has focus. Views outside the Navigator are not affected
+and still take focus. Indicated keyboard focus inside the covered view moves into the
+Dialog and returns when it is dismissed, as described in
+[Navigator focus and accessibility](Navigator.md#focus-and-accessibility).
 
 ### Do not mix ownership paths
 
@@ -159,8 +165,16 @@ temporarily marks its content modal, preserves its role, and restores the prior
 explicit modal flag on removal, transfer, or destruction. Reinstalling the same
 handle is a no-op. This is distinct from the implicit modal state of a Dialog role.
 Showing notifications follow actual accessible visibility, including scene removal,
-ancestor visibility, world alpha, and culling. Applications still own focus placement,
-focus restoration, accessible names, dismissal callbacks, and keyboard policy.
+ancestor visibility, world alpha, and culling. While the content is showing, it is its
+Window's accessibility default label, so the screen reader navigates only within it; the
+previous navigation root returns when it stops showing. For a container in a Navigator's
+modal stack, the Views it covers in that Navigator take no focus, so directional
+navigation, touch and focus requests stay within the container and any View pushed above
+it in the modal stack; Views outside that Navigator are not affected and still take
+focus. Navigator moves indicated keyboard focus inside the covered view into the content
+and back when the container is popped (see
+[Navigator focus and accessibility](Navigator.md#focus-and-accessibility)). Applications
+still own accessible names, dismissal callbacks, and other key handling.
 State UTCs are not evidence of actual screen-reader speech or D-Bus delivery.
 
 The built-in Dialog surface uses the OneUI fallback appearance: absolute corner

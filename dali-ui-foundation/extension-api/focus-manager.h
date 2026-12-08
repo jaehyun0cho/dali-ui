@@ -88,6 +88,21 @@ DALI_UI_API bool ClearKeyInputTarget(Ui::View view);
  */
 DALI_UI_API bool IsKeyInputTarget(Ui::View view);
 
+/**
+ * @brief Cancels the focus that a touch in progress would give inside @p view.
+ *
+ * FocusManager focuses a focusable View with focus on touch enabled when the touch that
+ * pressed it is released. A component that hides, covers or removes @p view during that
+ * touch, for example from a click handler, calls this so that no View inside @p view takes
+ * focus on release. The current focus and its indication do not change.
+ *
+ * @SINCE_3_0.4
+ * @pre This function must be called from the UI thread.
+ * @param[in] view The View whose subtree takes no focus from touches in progress
+ * @return true if a pending touch focus inside @p view was cancelled; false otherwise
+ */
+DALI_UI_API bool CancelTouchFocus(Ui::View view);
+
 } // namespace FocusManager
 } // namespace Extension
 } // namespace Ui

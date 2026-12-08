@@ -294,6 +294,13 @@ DALI_UI_API void SetAccessibilityRequestDefaultValueCallback(Ui::View view, Call
  * concurrent accessibility context change, such as a newly showing page or
  * modal, may cause an accessibility client to choose a different highlight.
  *
+ * While the View holds the highlight, accessibility clients are notified that it
+ * is no longer showing when it stops being shown on the scene: when it or an
+ * ancestor is hidden, when it leaves its Window, or when the Window is hidden. A
+ * screen reader then rebuilds its navigation context. A View with the explicit
+ * modal flag is not notified this way; its presenter, such as DialogContainer,
+ * reports it through NotifyAccessibilityShowingChanged().
+ *
  * @SINCE_3_0.0
  * @param[in] view The View to request accessibility highlight for
  * @return true if the View has the accessibility highlight, false otherwise
@@ -324,12 +331,50 @@ DALI_UI_API bool NotifyAccessibilityValueChanged(Ui::View view);
 /**
  * @brief Explicitly notifies accessibility clients that a View's showing state changed.
  *
+ * A modal View, one with the explicit modal flag or a modal role such as DIALOG, is
+ * also registered as its Window's accessibility default label when @p showing is true,
+ * and unregistered when it is false, so the screen reader navigates within the most
+ * recently shown modal View. Notify false when such a View is hidden or removed.
+ *
  * @SINCE_3_0.0
  * @param[in] view The View whose showing-state event should be emitted
  * @param[in] showing The new showing state
  * @return True if the View had an accessible object to notify
  */
 DALI_UI_API bool NotifyAccessibilityShowingChanged(Ui::View view, bool showing);
+
+/**
+ * @brief Registers the View as the accessibility default label of its Window.
+ *
+ * The default label is the root of the screen reader's navigation context. When the
+ * screen reader rebuilds that context for the Window, for example after a modal View
+ * shows or the highlighted View stops showing, it navigates only within the most
+ * recently registered View of that Window, or within the whole Window if none is
+ * registered. Registering a View that is already registered keeps its position; to
+ * make it the most recent, unregister it first. A registration lasts until the View is
+ * unregistered or destroyed, even if it leaves its Window, so unregister a View before
+ * it is hidden or removed. NotifyAccessibilityShowingChanged() registers and
+ * unregisters a modal View automatically.
+ *
+ * @SINCE_3_0.4
+ * @param[in] view The View to register
+ * @return True if the View belongs to a Window and was registered, false otherwise
+ */
+DALI_UI_API bool RegisterAccessibilityDefaultLabel(Ui::View view);
+
+/**
+ * @brief Unregisters the View as an accessibility default label.
+ *
+ * When the screen reader next rebuilds its navigation context, it uses the previously
+ * registered View of the Window, or the whole Window. Unregistering a View that is not
+ * registered has no effect.
+ *
+ * @SINCE_3_0.4
+ * @param[in] view The View to unregister
+ * @return True if the request reached the accessibility bridge, false for an empty View
+ *         or when there is no accessibility bridge
+ */
+DALI_UI_API bool UnregisterAccessibilityDefaultLabel(Ui::View view);
 
 /**
  * @brief Sets the rendered X position of the view.

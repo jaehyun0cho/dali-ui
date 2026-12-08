@@ -81,6 +81,10 @@ public:
 
     mNavigator = Navigator::New();
     mNavigator.SetLayoutParams(StackLayoutParams::New().SetWeight(1.0f).SetAlignment(LayoutAlignment::FILL));
+#ifdef DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH
+    // The sample's buttons are outside the Navigator; keep them reachable by the screen reader.
+    mNavigator.SetPageAccessibilityRootEnabled(false);
+#endif
     mNavigator.TransitionFinishedSignal().Connect(this, &NavigatorExample::OnTransitionFinished);
 #ifdef DALI_UI_NAVIGATOR_HAS_PAGE_ANIMATION_SWITCH
     mNavigator.SetPageTransitionAnimationEnabled(mPageAnimationEnabled);

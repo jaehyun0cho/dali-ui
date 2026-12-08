@@ -101,6 +101,17 @@ bool IsScreenPointInsideView(View view, const Vector2& screenPosition)
   return localX >= 0.0f && localY >= 0.0f && localX <= size.x && localY <= size.y;
 }
 
+// True if view is root or one of its descendants.
+bool IsWithinSubtree(View view, View root)
+{
+  Dali::Actor actor = view;
+  while(actor && actor != root)
+  {
+    actor = actor.GetParent();
+  }
+  return static_cast<bool>(actor);
+}
+
 const char* const FOCUS_BORDER_IMAGE_FILE_NAME = "keyboard_focus.9.png";
 
 // Key name constants for OnKeyEvent
@@ -681,11 +692,11 @@ FocusManager::PendingAccessibilityFocus& FocusManager::GetOrCreatePendingAccessi
   auto& pending = mPendingAccessibilityFocus;
   pending.erase(
     std::remove_if(pending.begin(), pending.end(), [&](const auto& entry)
-    {
-      auto pendingWindow = entry.window.GetHandle();
-      auto pendingOwner  = entry.owner.GetHandle();
-      return !pendingWindow || !pendingOwner || (pendingOwner == owner && pendingWindow != window);
-    }),
+  {
+    auto pendingWindow = entry.window.GetHandle();
+    auto pendingOwner  = entry.owner.GetHandle();
+    return !pendingWindow || !pendingOwner || (pendingOwner == owner && pendingWindow != window);
+  }),
     pending.end());
 
   auto entry = std::find_if(pending.begin(), pending.end(), [&](const auto& record)
@@ -718,10 +729,10 @@ void FocusManager::UpdatePendingAccessibilityFocus(View view, bool defer)
   auto& pending = mPendingAccessibilityFocus;
   pending.erase(
     std::remove_if(pending.begin(), pending.end(), [&](const auto& entry)
-    {
-      auto owner = entry.owner.GetHandle();
-      return !entry.window.GetHandle() || !owner || owner == view;
-    }),
+  {
+    auto owner = entry.owner.GetHandle();
+    return !entry.window.GetHandle() || !owner || owner == view;
+  }),
     pending.end());
 }
 
@@ -1569,6 +1580,26 @@ void FocusManager::OnDragStarted(Window window)
   {
     ClearTouchFocusCandidate();
   }
+}
+
+bool FocusManager::CancelTouchFocus(View view)
+{
+  bool cancelled = false;
+  if(IsWithinSubtree(mTouchFocusCandidate.GetHandle(), view))
+  {
+    ClearTouchFocusCandidate();
+    cancelled = true;
+  }
+  for(auto& state : mIndependentFocusStates)
+  {
+    if(IsWithinSubtree(state.touchCandidate.GetHandle(), view))
+    {
+      state.touchCandidate.Reset();
+      state.touchDeviceId = -1;
+      cancelled           = true;
+    }
+  }
+  return cancelled;
 }
 
 bool FocusManager::ShouldIndicateFocus(const FocusChangeContext& context, bool previousFocusIndicated) const

@@ -1,6 +1,6 @@
 # Navigator 예제
 
-일반 페이지 Push/Pop과 모달 전환을 비교한다. Show Dialog는 AlertDialog.Post로 표시하며 버튼은 약한 핸들을 통해 해당 Dialog만 Dismiss한다. Per-modal Custom Ani는 DialogPostOptions::SetTransitionSpec을 사용한다. Back/Escape는 모달이 있으면 NavigateBack으로 사용자 요청을 전달한다.
+일반 페이지 Push/Pop과 모달 전환을 비교한다. Show Dialog는 AlertDialog.Post로 표시하며 버튼은 약한 핸들을 통해 해당 Dialog만 Dismiss한다. Per-modal Custom Ani는 DialogPostOptions::SetTransitionSpec을 사용한다. Back/Escape는 모달이 있으면 NavigateBack으로 사용자 요청을 전달한다. Navigator가 창 전체를 덮지 않으므로 아래 버튼이 스크린 리더로 탐색되도록 `SetPageAccessibilityRootEnabled(false)`로 최상위 페이지의 탐색 root 등록을 끈다.
 
 Show Dialog는 콘텐츠 scale/fade, Per-modal Custom Ani는 콘텐츠 keyframe bounce를 사용한다. scrim은 움직이지 않고 Navigator가 독립적으로 fade한다. 모달 콜백은 Container가 아닌 콘텐츠를 받으므로, 샘플은 중앙 배치 좌표를 0으로 덮어쓰지 않는다. 일반 페이지의 slide 전환은 유지한다.
 

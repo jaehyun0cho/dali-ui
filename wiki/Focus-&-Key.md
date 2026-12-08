@@ -201,6 +201,12 @@ own local policy is included, but policies above it are not.
 so they may leave a focus group. This allows an application to close a dialog or
 popup and restore focus elsewhere without a separate escape API.
 
+Navigator makes a `DialogContainer` a focus group while the container is in its modal
+stack. Meanwhile the pages and modal content below it take no focus: Navigator applies
+`SetAllowDescendantFocusEnabled(false)` to them, and `SetFocusable(false)` to a page or
+modal View that is focusable itself, so `RequestFocus()` and `SetCurrentFocusView()` are
+rejected there as well; see [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator#focus-and-accessibility).
+
 <br/>
 
 ## Handling Key Events
