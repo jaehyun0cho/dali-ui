@@ -22,6 +22,7 @@
 #include <dali/integration-api/adaptor-framework/scene-holder.h>
 
 // INTERNAL INCLUDES
+#include <dali-ui-foundation/internal/focus-manager/focus-manager-impl.h>
 #include <dali-ui-foundation/internal/focus-manager/keyinput-focus-manager.h>
 
 namespace DALI_NAMESPACE
@@ -75,6 +76,12 @@ bool IsKeyInputTarget(Ui::View view)
 
   Internal::KeyInputFocusManager manager = Internal::KeyInputFocusManager::Get();
   return manager && manager.GetCurrentFocusView(Window::DownCast(Dali::Integration::SceneHolder::Get(view))) == view;
+}
+
+bool CancelTouchFocus(Ui::View view)
+{
+  Ui::FocusManager manager = view ? Ui::FocusManager::Get() : Ui::FocusManager();
+  return manager && GetImpl(manager).CancelTouchFocus(view);
 }
 
 } // namespace FocusManager

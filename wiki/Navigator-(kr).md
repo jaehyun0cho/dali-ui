@@ -39,6 +39,22 @@ dialog.Dismiss();
 
 사용자 정의 scrim View나 복잡한 scrim 조합이 필요한 경우에 이 수동 경로를 선택한다. 단순 색상·blur·비표시는 Post의 containerStyle 옵션으로 충분하다. 종료 애니메이션 중에도 두 방식을 혼용하지 않으며 기존 소유권 정리가 끝난 뒤에만 전환한다. [수동 조립 예제와 해제 순서](Dialog-(kr).md#dialogcontainer)
 
+## 포커스와 접근성
+
+Navigator는 현재 View를 바꿀 때 키보드 포커스를 함께 옮겨, 가려지거나 제거된 페이지에 키 입력이 전달되지 않게 한다. `Push`, `Pop`, `PushModal`, `PopModal`과 이에 해당하는 `Remove`·`NavigateBack`이 현재 View를 가리거나 제거할 때 Navigator가 속한 Window의 포커스가 그 View 안에 있으면, `PageWillAppearSignal` 다음에 포커스를 새 현재 View로 옮긴다. 새 현재 View가 가려질 때 포커스를 가졌던 View가 아직 포커스를 받을 수 있으면 그 View로 복원하고, 아니면 새 현재 View(DialogContainer는 그 콘텐츠)에 `FocusManager::RequestFocus()`를 요청하며, 받을 대상이 없으면 Window의 포커스를 지운다. `RequestFocus()`는 `Layout`이나 레이아웃 매니저가 있는 View 안을 찾으며, 일반 View 페이지는 자신이 포커스를 받을 수 있을 때만 포커스를 받는다.
+
+Navigator는 포커스가 표시된(`ViewState::FOCUS_INDICATED`) 동안에만 포커스를 옮긴다. FocusManager는 키로 옮긴 포커스를 표시하고, 코드로 포커스를 옮기면 표시 상태를 이어 주며, 기본 설정에서는 화면을 터치하면 표시를 지운다. 버튼을 탭해서 받은 포커스나 표시된 포커스가 없을 때 코드로 설정한 포커스처럼 표시되지 않은 포커스는 옮기지 않고 지운다. 따라서 사용자가 터치로 조작하는 동안에는 어떤 View도 스스로 포커스를 받지 않고 입력기도 열리지 않는다. 탭의 클릭 처리에서 `Push`나 Dialog `Post` 등으로 탭한 View를 가리거나 제거하면, 손가락을 뗄 때 그 View는 포커스를 받지 않는다. Will 신호 콜백이 사라지는 View 밖에 두거나 지운 포커스는 그대로 둔다. Window에 포커스가 없었거나 사라지는 View 밖에 있었으면 포커스를 만들거나 옮기지 않는다. 단, 그 포커스를 가진 페이지나 모달 콘텐츠를 DialogContainer가 새로 가리게 되면 그 포커스는 사라지는 View 안의 포커스처럼 처리한다. 독립 포커스 Window에서는 사라지는 View가 숨겨질 때 포커스가 해제되며, Navigator는 다른 View에 포커스를 주지 않는다. `FocusNavigationCallback`이 실행되는 동안에는 포커스를 바꿀 수 없으므로 그 안에서 호출한 Navigator 동작은 포커스를 그대로 둔다. DialogContainer는 모달 스택에 있는 동안 Focus Group이 되고, 스택에서 빠지면 원래 설정으로 돌아간다. 그동안 그 아래의 페이지와 모달 콘텐츠는 포커스를 받지 않는다. Navigator가 이들에 `SetAllowDescendantFocusEnabled(false)`를, 페이지나 모달 View 자체가 포커스를 받을 수 있으면 `SetFocusable(false)`도 적용하고, 더 이상 가려지지 않을 때, Navigator에서 빠질 때, Navigator가 소멸할 때 저장한 값을 되돌린다. 따라서 포커스를 가진 View가 없을 때에도 방향키, 터치, 코드의 포커스 요청은 Container와 모달 스택에서 그 위에 넣은 View 안에 머문다. 예를 들어 가려진 페이지의 View에 `FocusManager::SetCurrentFocusView()`를 호출하면 false를 반환한다. Navigator 밖의 View는 영향을 받지 않으므로, 창 전체를 덮지 않는 Navigator 주변의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 포커스를 받지만 이동을 제한하지 않으며, 그 아래 View도 DialogContainer가 가리지 않는 한 계속 포커스를 받는다. `InsertBefore`, 가려진 항목의 `Remove`, `Clear`는 포커스를 옮기지 않으며, 제거된 View 안의 포커스는 Window에서 빠질 때 지워진다.
+
+스크린 리더를 위해 Navigator는 표시 중이고 모달이 없을 때 최상위 페이지를 Window의 접근성 default label로 등록한다. 스크린 리더는 그 페이지 안에서만 탐색하며, 표시 중인 DialogContainer 콘텐츠(Post한 Dialog 포함)가 있으면 그 콘텐츠가 탐색 root가 된다. 접근성 highlight를 가진 View가 전환으로 숨겨지거나 제거되면 스크린 리더가 새 탐색 root에서 context를 다시 구성하도록 알린다.
+
+페이지 등록은 이 Navigator의 모달 스택만 따른다. 같은 Window에서 다른 방법으로 표시한 모달 콘텐츠(Navigator 밖에 추가한 `DialogContainer`나 다른 Navigator에 Post한 Dialog 등)는 이 Navigator가 나중에(예: `Push`) 등록하는 페이지에 탐색 root를 넘겨준다. 그런 콘텐츠는 이 Navigator로 표시하거나 페이지 등록을 끈다.
+
+창 전체를 덮지 않는 Navigator는 주변 컨트롤에 스크린 리더가 닿도록 페이지 등록을 끈다. 이 API가 있으면 `DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH`가 정의된다.
+
+```cpp
+navigator.SetPageAccessibilityRootEnabled(false);
+```
+
 ## 전환과 신호
 
 `SetPageTransitionAnimationEnabled`, `SetModalTransitionAnimationEnabled`로 전환을 켜거나 끈다. `SetPageTransitionSpec`, `SetModalTransitionSpec`, `SetPageModalTransitionSpec`으로 NavigationTransitionSpec을 선택한다. Post의 `options.SetTransitionSpec()`은 해당 표시 세션의 전환을 선택한다.

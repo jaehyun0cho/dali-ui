@@ -46,7 +46,7 @@ State | Determine the current state managed by the Application | Expose and sync
 Value | Determine the actual value, unit, and presentation | Format and expose the value and synchronize action results
 Description | Explicit override that explains a screen-specific purpose or context | Default usage guidance intrinsic to the Component
 Action | Handle feature results and Application-specific follow-up behavior | Route touch, remote key, API, and accessibility actions through the same feature path
-Tree and lifecycle | Active page and modal subtree, initial focus and highlight, and return target | AT-SPI object and D-Bus bridge, default tree exposure of internal children, and semantic synchronization during reuse and recycling
+Tree and lifecycle | Active page and modal subtree outside Navigator, initial accessibility highlight, and focus targets that differ from Navigator's defaults | AT-SPI object and D-Bus bridge, default tree exposure of internal children, semantic synchronization during reuse and recycling, and Navigator's default remote focus movement and return, DialogContainer focus containment, and Screen Reader navigation root
 Images | Distinguish informative images from decorative images | Provide the default image tree and action contract
 
 Description is not owned exclusively by either side. For example, stable instructions for operating a Slider belong in the Component's default Description, while an explanation of what that Slider controls on a particular screen is set explicitly by the Application. A Component's default Name and Description must not overwrite an Application's explicit override, so use default hooks such as `OnAccessibilityRequestDefaultName()` and `OnAccessibilityRequestDefaultDescription()`. Do not call `SetAccessibilityDescription()` or `SetTranslatableAccessibilityDescription()` again during an ordinary state or type change if doing so would overwrite the Application value.
@@ -625,6 +625,8 @@ window.Add(page);
 
 Call `SetRequestInitialAccessibilityHighlight(false)` when the View is reused or is no longer the initial target. If multiple Views in the same context request initial highlight, the Screen Reader policy determines the final selection. Prefer one logical initial target per context.
 
+The Screen Reader selects the initial target when it rebuilds its context for a newly shown page or modal. DALi UI triggers that rebuild when the highlighted View stops showing: when it or an ancestor is hidden, when it leaves its Window, or when the Window is hidden, `SHOWING` false is reported for it. A View with the explicit modal flag is reported by its presenter, such as `DialogContainer`, instead. The rebuilt context starts at the Window's navigation root: the most recently shown modal View, the top page of a [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator#focus-and-accessibility), or the whole Window.
+
 > [!IMPORTANT]
 > Calling `GrabAccessibilityHighlight()` at the same time as `SHOWING` for a new page or modal can race with the Screen Reader's asynchronous context reconstruction and announcement work. Use `SetRequestInitialAccessibilityHighlight()` for an initial screen. Reserve `GrabAccessibilityHighlight()` for explicit actions after the screen structure is stable. Do not use an arbitrary timeout to enforce ordering.
 
@@ -790,6 +792,8 @@ Do not combine a virtual override and a per-View callback for the same request h
 
 ### 15.3 Page and remote focus lifecycle
 
+When pages and modals are presented through [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator#focus-and-accessibility), Navigator hides covered pages, moves remote focus to the new current view and back, keeps directional focus inside a `DialogContainer`, and makes the top page or the showing modal content the Screen Reader navigation root. Use the steps below for pages and modals that the Application presents without Navigator, and to choose a different focus target from a `PageWillAppearSignal()` callback.
+
 Manage visual visibility and the accessibility subtree together so covered pages cannot be explored.
 
 ```cpp
@@ -829,6 +833,8 @@ When opening a modal:
 3. Hide the background page accessibility subtree.
 4. Define the initial modal target and close or escape action.
 5. On close, expose the previous page and restore remote focus to the originating control.
+
+For a `DialogContainer` in a Navigator's modal stack, Navigator performs steps 2 and 5, and the showing content becomes the navigation root instead of the background being hidden.
 
 For lists, keep the collection container and item indices aligned with logical order. Rebind index and all semantics after insertion, deletion, sorting, or recycling. In pause, background, and preload states, users must not be able to explore a root subtree that is not visible to them.
 
