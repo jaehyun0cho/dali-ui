@@ -71,7 +71,7 @@ public:
     mRoot.SetSpacing(12.0f);
     mRoot.SetPadding(Insets(16.0f, 16.0f, 16.0f, 16.0f));
     mRoot.SetBackgroundColor(UiColor(0xF6F7F9u));
-    mRoot.Add(MakeDialogLabel("아래로 스크롤해 네 미리보기를 확인하세요. focus·dismiss 정책은 앱 책임입니다."));
+    mRoot.Add(MakeDialogLabel("아래로 스크롤해 네 미리보기를 확인하세요. Post한 Dialog의 focus 이동·복원은 Navigator가, dismiss 정책은 앱이 담당합니다."));
 
     AddControl("제목 갱신", &TcDialogBasics::OnUpdateTitle);
     AddControl("scrim 교체 / 복원", &TcDialogBasics::OnReplaceScrim);
@@ -173,6 +173,8 @@ public:
     mNavigator = Navigator::New();
     mNavigator.SetRequestedWidth(MATCH_PARENT);
     mNavigator.SetRequestedHeight(MATCH_PARENT);
+    // This Navigator sits below the launcher header; keep the header reachable by the screen reader.
+    mNavigator.SetPageAccessibilityRootEnabled(false);
     mNavigator.Push(scroll, false);
     contentArea.Add(mNavigator);
     UpdateStatus();

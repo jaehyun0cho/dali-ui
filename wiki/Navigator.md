@@ -151,6 +151,74 @@ navigator.BackRequestedSignal().Connect(this, [editPage](Navigator, View page) {
 
 ---
 
+## Focus and Accessibility
+
+Navigator moves keyboard focus when it changes the current view, so key presses never
+reach a covered or removed page:
+
+- When `Push()`, `Pop()`, `PushModal()`, `PopModal()`, or the `Remove()` and
+  `NavigateBack()` calls that act like them, cover or remove the current view while the
+  focus of the Navigator's Window is inside it, Navigator moves the focus after
+  `PageWillAppearSignal()`. It restores the View that had focus when the new current view
+  was covered, if that View can still take focus. Otherwise it calls
+  `FocusManager::RequestFocus()` on the new current view, or on the content of a
+  `DialogContainer`, and clears the Window's focus if nothing can take it.
+  `RequestFocus()` looks inside layout containers, such as a `Layout` or a View with a
+  layout manager; a plain View page takes focus only if it is focusable itself.
+- Navigator moves focus only while it is indicated (`ViewState::FOCUS_INDICATED`).
+  FocusManager indicates focus that keys move, passes the indication on when code moves
+  focus, and by default removes it when the screen is touched. Focus that is not
+  indicated, such as focus that a tap gave to a button or focus that code set while no
+  indicated focus existed, is cleared instead of moved. No View is then focused on its
+  own, and no input method opens, while the user interacts by touch.
+  A tap whose click handler covers or removes the tapped View, for example with `Push()`
+  or a Dialog `Post()`, gives that View no focus when the finger is lifted.
+- Focus that a `PageWillDisappearSignal()` or `PageWillAppearSignal()` callback places
+  outside the outgoing view, or clears, is kept. If the Window had no focus, or focus
+  outside the outgoing view, Navigator leaves it as it is, unless a `DialogContainer`
+  starts covering the page or modal content that holds that focus; such focus is handled
+  like focus in the outgoing view. In a Window with independent focus, hiding the outgoing
+  view releases its focus, and Navigator does not focus another View.
+- Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
+  called from one leaves focus as it is.
+- While a `DialogContainer` is in the modal stack it is a focus group; its previous
+  focus-group setting returns when it leaves the stack. Meanwhile the pages and modal
+  content below it take no focus: Navigator applies `SetAllowDescendantFocusEnabled(false)`
+  to them, and `SetFocusable(false)` to a page or modal View that is focusable itself, and
+  restores the saved values when they are no longer covered, when they leave the Navigator,
+  and when the Navigator is destroyed. Directional keys, touch and focus requests from code
+  therefore stay within the container and any View pushed above it in the modal stack, even
+  when no View has focus; for example, `FocusManager::SetCurrentFocusView()` on a View of
+  the covered page returns false. Views outside the Navigator are not affected, so a
+  Navigator that does not cover its Window leaves the Views around it reachable. A plain
+  View pushed with `PushModal()` receives focus but does not contain it, and the Views
+  below it keep taking focus unless a `DialogContainer` covers them.
+- `InsertBefore()`, removing a covered item, and `Clear()` do not move focus. Focus inside
+  a removed View is cleared when the View leaves the Window.
+
+For the Screen Reader, Navigator registers its top page as the accessibility default label
+of its Window while the Navigator is shown and no modal content is presented. The Screen
+Reader then navigates only within that page. The content of a `DialogContainer`, including
+a posted Dialog, takes over while it is showing. When a navigation hides or removes the
+View that holds the accessibility highlight, the Screen Reader is notified and rebuilds its
+context from the new navigation root.
+
+The page registration follows only this Navigator's modal stack. Modal content shown in
+the same Window in another way, such as a `DialogContainer` added outside the Navigator or
+a Dialog posted to another Navigator, loses the navigation root to a page that this
+Navigator registers later, for example on `Push()`. Present such content through this
+Navigator, or turn the page registration off.
+
+A Navigator that does not cover its whole Window should turn the page registration off, so
+that the Screen Reader can still reach the controls around it.
+`DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH` is defined when this is available.
+
+```cpp
+navigator.SetPageAccessibilityRootEnabled(false);
+```
+
+---
+
 ## Queries
 
 | API | Description |
@@ -279,6 +347,7 @@ navigator.PageDidAppearSignal().Connect(
   same time.
 - Page transition settings and modal transition settings are independent.
 - Prefer Dialog Post/Dismiss; manually own a DialogContainer for complex scrim composition.
+- Navigator moves keyboard focus and sets the Screen Reader navigation root by default; see [Focus and Accessibility](#focus-and-accessibility).
 
 <br/>
 

@@ -181,6 +181,13 @@ public:
   void NotifyKeyInputFocus(View view, bool focused, Window window);
 
   /**
+   * @brief Cancels the touch focus candidates inside view, in every Window.
+   * @param[in] view The subtree whose candidates are cancelled
+   * @return True if a candidate was cancelled
+   */
+  bool CancelTouchFocus(View view);
+
+  /**
    * @copydoc Ui::FocusManager::MoveFocus(FocusDirection,const Dali::String&)
    */
   bool MoveFocus(Ui::FocusDirection direction, const Dali::String& deviceName = "");
@@ -339,7 +346,7 @@ private:
   };
 
   PendingAccessibilityFocus& GetOrCreatePendingAccessibilityFocus(Window window, View owner);
-  void OnAccessibilityBridgeEnabled();
+  void                       OnAccessibilityBridgeEnabled();
 
   typedef std::vector<WeakHandle<View>> FocusStack;
 

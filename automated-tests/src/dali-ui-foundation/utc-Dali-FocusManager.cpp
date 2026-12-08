@@ -3465,3 +3465,46 @@ int UtcDaliFocusManagerBorrowedNavigationResultP(void)
   ResetFallbackState();
   END_TEST;
 }
+
+int UtcDaliFocusManagerCancelTouchFocusP(void)
+{
+  UiTestApplication application;
+  View parent = View::New();
+  parent.SetPivot(Pivot::TOP_LEFT);
+  parent.SetParentOrigin(ParentOrigin::TOP_LEFT);
+  parent.SetRequestedWidth(100.0f);
+  parent.SetRequestedHeight(100.0f);
+  View view = View::New();
+  view.SetPivot(Pivot::TOP_LEFT);
+  view.SetParentOrigin(ParentOrigin::TOP_LEFT);
+  view.SetRequestedWidth(100.0f);
+  view.SetRequestedHeight(100.0f);
+  view.SetFocusable(true);
+  view.SetFocusOnTouchEnabled(true);
+  parent.Add(view);
+  View other = View::New();
+  other.SetFocusable(true);
+  other.SetRequestedX(300.0f);
+  other.SetRequestedY(300.0f);
+  application.GetScene().Add(parent);
+  application.GetScene().Add(other);
+  application.SendNotification();
+  application.Render();
+
+  FocusManager manager = FocusManager::Get();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(other));
+
+  // A cancelled touch gives no focus when it is released.
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::DOWN, Vector2(20.0f, 20.0f)));
+  DALI_TEST_CHECK(!UiExtension::FocusManager::CancelTouchFocus(View()));
+  DALI_TEST_CHECK(!UiExtension::FocusManager::CancelTouchFocus(other));
+  DALI_TEST_CHECK(UiExtension::FocusManager::CancelTouchFocus(parent));
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::UP, Vector2(20.0f, 20.0f)));
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == other);
+
+  // Without a cancel, the same touch focuses the View when it is released.
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::DOWN, Vector2(20.0f, 20.0f)));
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::UP, Vector2(20.0f, 20.0f)));
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == view);
+  END_TEST;
+}

@@ -164,7 +164,8 @@ ViewDataImpl::AccessibilityData::AccessibilityData(ViewImpl& viewImpl)
 : mAccessibilityDoGestureSignal(),
   mViewImpl(viewImpl),
   mIsAccessibilityPositionPropertyNotificationSet(false),
-  mIsAccessibilityPropertySetSignalRegistered(false)
+  mIsAccessibilityPropertySetSignalRegistered(false),
+  mIsHighlightedVisibilityObserverRegistered(false)
 {
   mAccessibilityProps.states = GetDefaultViewAccessibilityStates();
 }
@@ -289,6 +290,33 @@ void ViewDataImpl::AccessibilityData::UnregisterAccessibilityPropertySetSignal()
   mViewImpl.Self().PropertySetSignal().Disconnect(this,
                                                   &ViewDataImpl::AccessibilityData::OnAccessibilityPropertySet);
   mIsAccessibilityPropertySetSignalRegistered = false;
+}
+
+void ViewDataImpl::AccessibilityData::RegisterHighlightedVisibilityObserver()
+{
+  if(!mIsHighlightedVisibilityObserverRegistered)
+  {
+    mViewImpl.Self().OnSceneVisibilityChangedSignal().Connect(this, &ViewDataImpl::AccessibilityData::OnHighlightedSceneVisibilityChanged);
+    mIsHighlightedVisibilityObserverRegistered = true;
+  }
+}
+
+void ViewDataImpl::AccessibilityData::UnregisterHighlightedVisibilityObserver()
+{
+  if(mIsHighlightedVisibilityObserverRegistered)
+  {
+    mViewImpl.Self().OnSceneVisibilityChangedSignal().Disconnect(this, &ViewDataImpl::AccessibilityData::OnHighlightedSceneVisibilityChanged);
+    mIsHighlightedVisibilityObserverRegistered = false;
+  }
+}
+
+void ViewDataImpl::AccessibilityData::OnHighlightedSceneVisibilityChanged(Dali::Actor /*actor*/, bool visible)
+{
+  // The presenter of a View with the explicit modal flag reports it; avoid a second event.
+  auto accessible = (visible || mAccessibilityProps.isModal) ? SharedPtr<Ui::ViewAccessible>() : GetAccessibleObject();
+  // Only while the View still holds the highlight. Checking it here also keeps the bridge's
+  // emitter from querying states, which needs FocusManager, during application shutdown.
+  if(accessible && accessible->IsHighlighted()) accessible->EmitShowing(false);
 }
 
 void ViewDataImpl::AccessibilityData::OnAccessibilityPropertySet(Dali::Handle handle, Dali::Property::Index index,

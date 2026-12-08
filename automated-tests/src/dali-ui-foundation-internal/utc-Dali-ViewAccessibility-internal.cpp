@@ -1191,6 +1191,11 @@ int UtcDaliViewAccessibilityExtensionNotificationsP(void)
   DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(view, true));
   DALI_TEST_CHECK(Extension::View::NotifyAccessibilityShowingChanged(view, false));
 
+  // A View that cannot create an accessible object has nothing to notify.
+  View creationDisabled = View::New();
+  Ui::Internal::ViewDataImpl::Get(Ui::GetImpl(creationDisabled)).EnableCreateAccessible(false);
+  DALI_TEST_CHECK(!Extension::View::NotifyAccessibilityShowingChanged(creationDisabled, true));
+
   END_TEST;
 }
 
@@ -1279,5 +1284,32 @@ int UtcDaliViewAccessibilityNotificationLifecycleAndGeometryP(void)
   application.Render();
   data.CheckHighlightedObjectGeometry();
   data.UnregisterAccessibilityPositionPropertyNotification();
+  END_TEST;
+}
+
+int UtcDaliViewAccessibilityHighlightedVisibilityObserverP(void)
+{
+  UiTestApplication application;
+  View              parent = View::New();
+  View              child  = View::New();
+  parent.Add(child);
+  application.GetScene().Add(parent);
+
+  auto& data = Dali::Ui::Internal::ViewDataImpl::Get(Ui::GetImpl(child)).GetOrCreateAccessibilityData();
+  DALI_TEST_EQUALS(data.GetConnectionCount(), 0u, TEST_LOCATION);
+  data.RegisterHighlightedVisibilityObserver();
+  data.RegisterHighlightedVisibilityObserver();
+  DALI_TEST_EQUALS(data.GetConnectionCount(), 1u, TEST_LOCATION);
+
+  // Hiding an ancestor runs the observer; nothing is reported for a View without the highlight.
+  parent.SetProperty(Actor::Property::VISIBLE, false);
+  parent.SetProperty(Actor::Property::VISIBLE, true);
+  // A View with the explicit modal flag is left to its presenter.
+  child.SetAccessibilityModal(true);
+  application.GetScene().Remove(parent);
+
+  data.UnregisterHighlightedVisibilityObserver();
+  data.UnregisterHighlightedVisibilityObserver();
+  DALI_TEST_EQUALS(data.GetConnectionCount(), 0u, TEST_LOCATION);
   END_TEST;
 }

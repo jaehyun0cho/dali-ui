@@ -61,7 +61,7 @@ alert.Post(navigator, options);
 
 기존 NavigationTransitionSpec·keyframe·duration API를 그대로 사용하며 ViewAnimationSpec용 추가 API는 없다. 콜백에서 대상을 DialogContainer로 downcast하던 코드는 수정해야 한다. 콘텐츠의 배치 위치를 임의로 원점으로 되돌리지 말고 사용자 정의 전환의 종료 상태는 snap 콜백으로 정리한다. 제거 직전에는 position·scale·opacity를 종료 전환 시작 값으로 복원하여 Hidden 안에서의 재Post를 보호한다. 그 밖의 사용자 정의 속성은 앱이 정리한다. Shown/Hidden은 scrim뿐 아니라 전체 전환과 기존 수명 조건을 만족한 뒤 발생한다.
 
-기존 LayoutParams·자식 외형을 보존한다. 자동 중앙 정렬·크기 축소·ScrollView 래핑·새 포커스 제한을 추가하지 않는다. 포커스 이동·복원과 키 처리 등 기존 앱 책임도 유지된다.
+기존 LayoutParams·자식 외형을 보존한다. 자동 중앙 정렬·크기 축소·ScrollView 래핑을 추가하지 않는다. 표시 중에는 Navigator에서 Dialog가 가리는 View가 포커스를 받지 않으므로, 포커스를 가진 View가 없을 때에도 방향키, 터치, 코드의 포커스 요청이 Container와 모달 스택에서 그 위에 넣은 View 안에 머문다. Navigator 밖의 View는 영향을 받지 않고 계속 포커스를 받는다. 가려진 View 안의 표시된 키보드 포커스는 Dialog 안으로 이동하고, 닫히면 이전 포커스로 돌아간다([Navigator 포커스와 접근성](Navigator-(kr).md#포커스와-접근성)). 그 밖의 키 처리는 앱이 담당한다.
 
 ## 부모 관리 혼용 금지
 
@@ -96,7 +96,7 @@ navigator.Remove(container);
 container.SetModalContent(View{});
 ```
 
-`SetModalContent/GetModalContent`, `SetScrim/GetScrim`, `ScrimClickedSignal`을 제공한다. 콘텐츠 소유 중 접근성 modal 값을 설정하고 해제·소멸 시 원래 explicit 값을 복원한다. 수동 세션은 Post가 자동으로 인계받지 않는다.
+`SetModalContent/GetModalContent`, `SetScrim/GetScrim`, `ScrimClickedSignal`을 제공한다. 콘텐츠 소유 중 접근성 modal 값을 설정하고 해제·소멸 시 원래 explicit 값을 복원한다. 콘텐츠가 표시되는 동안에는 Window의 접근성 default label이 되어 스크린 리더가 콘텐츠 안에서만 탐색하고, 표시가 끝나면 이전 탐색 root로 돌아간다. Navigator 모달 스택에 있는 Container가 가리는 그 Navigator의 View는 포커스를 받지 않으므로 방향키, 터치, 포커스 요청이 Container와 모달 스택에서 그 위에 넣은 View 안에 머문다. 그 Navigator 밖의 View는 영향을 받지 않고 계속 포커스를 받는다. Navigator는 가려진 View 안의 표시된 키보드 포커스를 콘텐츠로 옮겼다가 Container가 pop될 때 되돌린다. 접근성 이름·닫기 콜백·그 밖의 키 처리는 앱이 담당한다. 수동 세션은 Post가 자동으로 인계받지 않는다.
 
 사용자 scrim의 색상·효과는 유지되며 요청 크기는 Container를 채우도록 설정된다. 클릭을 `ScrimClickedSignal`로 전달하려면 `InteractiveView`를 사용해야 한다. 위 예시의 일반 `View`는 외형만 제공한다.
 
