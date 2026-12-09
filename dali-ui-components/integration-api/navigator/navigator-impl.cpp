@@ -27,6 +27,7 @@
 #include <dali-ui-foundation/public-api/layouts/layout-types.h>
 #include <dali/devel-api/object/type-registry-helper.h>
 #include <dali/devel-api/object/type-registry.h>
+#include <dali/integration-api/adaptor-framework/adaptor.h>
 #include <dali/public-api/actors/actor.h>
 #include <dali/public-api/adaptor-framework/window.h>
 #include <dali/public-api/common/unique-ptr.h>
@@ -1120,8 +1121,10 @@ void NavigatorImpl::OnChildRemove(Actor& child)
     DALI_ASSERT_ALWAYS((!session || expected != mModalData->removing.rend()) &&
                        "Managed DialogContainer must be removed through Navigator or Dialog::Dismiss");
     if(expected != mModalData->removing.rend()) expected->target = nullptr;
+    // Skipped while this Navigator is being destroyed: the base class invalidates the layout
+    // through Self().
+    ViewImpl::OnChildRemove(child);
   }
-  ViewImpl::OnChildRemove(child);
 }
 
 void NavigatorImpl::OnDestroy()
@@ -1134,14 +1137,29 @@ void NavigatorImpl::OnDestroy()
     ReleaseItemState(*mModalData, modal);
   }
   SyncInertItems(*mModalData, {}, {}); // Covered pages and modals get their focus settings back.
-  AbortTransition();
-  RestoreScrim();
-  RestoreModalContent(mTxIncomingVisual);
-  RestoreModalContent(mTxOutgoingVisual);
+  // After the adaptor has stopped, Core may be gone: a transition cannot be stopped and no animatable
+  // property can be written.
+  if(Dali::Adaptor::IsAvailable())
+  {
+    AbortTransition();
+    RestoreScrim();
+    RestoreModalContent(mTxIncomingVisual);
+    RestoreModalContent(mTxOutgoingVisual);
+  }
+  // The handle is dropped either way, so the destructor never stops the transition.
+  mTransition.Reset();
   mTxIncomingVisual = {};
   mTxOutgoingVisual = {};
   auto sessions     = std::move(mModalData->sessions);
-  for(auto& session : sessions) session->Complete(DialogDismissReason::HOST_REMOVED, true);
+  for(auto& session : sessions)
+  {
+    // Completing removes the Dialog from its container, which invalidates the layout of each ancestor,
+    // and this Navigator can no longer be referenced: the container leaves it first, as it does on
+    // every other removal.
+    Ui::View container = session->container.GetHandle();
+    if(container) container.Unparent();
+    session->Complete(DialogDismissReason::HOST_REMOVED, true);
+  }
   ViewImpl::OnDestroy();
 }
 
