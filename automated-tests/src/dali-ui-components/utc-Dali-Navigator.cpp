@@ -767,3 +767,29 @@ int UtcDaliNavigatorModalTransitionAnimationEnabledP(void)
   DALI_TEST_EQUALS(2, exitCount, TEST_LOCATION);
   END_TEST;
 }
+
+int UtcDaliNavigatorPageTransitionAtTeardownP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+
+  int finishedCount = 0;
+  navigator.TransitionFinishedSignal().Connect(&tracker, [&finishedCount](Navigator)
+  {
+    ++finishedCount;
+  });
+
+  View page1 = View::New();
+  View page2 = View::New();
+  navigator.Push(page1, false);
+  DALI_TEST_EQUALS(1, finishedCount, TEST_LOCATION);
+
+  // Left unfinished on purpose. The scene keeps the Navigator until the application is torn down,
+  // so it is destroyed after the adaptor has stopped and Core is gone, with the fade still running.
+  navigator.Push(page2, true);
+  DALI_TEST_EQUALS(1, finishedCount, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == page2);
+  END_TEST;
+}
