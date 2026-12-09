@@ -260,6 +260,70 @@ int UtcDaliDialogPresentationHostDestroyed(void)
   END_TEST;
 }
 
+int UtcDaliDialogPresentationHostDestroyedAfterLayout(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  unsigned hidden = 0;
+  bool detached = false;
+  dialog.HiddenSignal().Connect(&tracker, [&](Dialog value, DialogDismissReason reason) {
+    ++hidden;
+    detached = reason == DialogDismissReason::HOST_REMOVED && !value.IsPosted() && !value.GetParent();
+  });
+  {
+    auto navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    DALI_TEST_CHECK(dialog.Post(navigator, options));
+    // Once a layout pass has measured the container, removing the Dialog from it invalidates
+    // the layout of the container's ancestors again.
+    Advance(application);
+    application.GetScene().Remove(navigator);
+  }
+  DALI_TEST_EQUALS(hidden, 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(detached);
+  DALI_TEST_CHECK(!dialog.GetParent());
+  END_TEST;
+}
+
+int UtcDaliDialogPresentationPostedAtTeardown(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto page = View::New();
+  navigator.Push(page, false);
+  auto dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  Advance(application);
+  // Left posted on purpose. The scene keeps the Navigator until the application is torn down,
+  // so it is destroyed after the adaptor has stopped and Core is gone, with the Dialog in it.
+  DALI_TEST_CHECK(dialog.IsPosted());
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+int UtcDaliDialogPresentationEnterTransitionAtTeardown(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto dialog = Dialog::New();
+  unsigned shown = 0;
+  dialog.ShownSignal().Connect(&tracker, [&](Dialog) { ++shown; });
+  DALI_TEST_CHECK(dialog.Post(navigator));
+  // Left unfinished on purpose: the scrim and content transition is still running when the
+  // Navigator is destroyed, after the adaptor has stopped and Core is gone.
+  DALI_TEST_CHECK(dialog.IsPosted());
+  DALI_TEST_EQUALS(shown, 0u, TEST_LOCATION);
+  END_TEST;
+}
+
 int UtcDaliDialogPresentationContentReparentAsserts(void)
 {
   return CheckFatalPresentationMixing(0u);
