@@ -258,7 +258,8 @@ public: // Property & enumeration declarations
        * @SINCE_3_0.0
        * @details Name "dispatchKeyEvents", type Property::BOOLEAN
        * @note If a View's dispatchKeyEvents is set to false, then it's children will not emit a key event signal
-       * either.
+       * either. While the focused View is such a View or inside one, no View receives the key event, not even the
+       * ancestors of that View; the event is not consumed, so only the Window's KeyEventSignal receives it.
        */
       DISPATCH_KEY_EVENTS,
 
