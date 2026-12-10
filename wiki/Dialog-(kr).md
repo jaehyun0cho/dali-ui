@@ -96,7 +96,7 @@ navigator.Remove(container);
 container.SetModalContent(View{});
 ```
 
-`SetModalContent/GetModalContent`, `SetScrim/GetScrim`, `ScrimClickedSignal`을 제공한다. 콘텐츠 소유 중 접근성 modal 값을 설정하고 해제·소멸 시 원래 explicit 값을 복원한다. 콘텐츠가 표시되는 동안에는 Window의 접근성 default label이 되어 스크린 리더가 콘텐츠 안에서만 탐색하고, 표시가 끝나면 이전 탐색 root로 돌아간다. Navigator 모달 스택에 있는 Container가 가리는 그 Navigator의 View는 포커스를 받지 않으므로 방향키, 터치, 포커스 요청이 Container와 모달 스택에서 그 위에 넣은 View 안에 머문다. 그 Navigator 밖의 View는 영향을 받지 않고 계속 포커스를 받는다. Navigator는 가려진 View 안의 표시된 키보드 포커스를 콘텐츠로 옮겼다가 Container가 pop될 때 되돌린다. 접근성 이름·닫기 콜백·그 밖의 키 처리는 앱이 담당한다. 수동 세션은 Post가 자동으로 인계받지 않는다.
+`SetModalContent/GetModalContent`, `SetScrim/GetScrim`, `ScrimClickedSignal`을 제공한다. 콘텐츠 소유 중 접근성 modal 값을 설정하고 해제·소멸 시 원래 explicit 값을 복원한다. 콘텐츠가 표시되는 동안에는 Window의 접근성 default label이 되어 스크린 리더가 콘텐츠 안에서만 탐색하고, 표시가 끝나면 이전 탐색 root로 돌아간다. Navigator가 전환으로 Container를 표시하면 콘텐츠는 그 전환이 끝날 때 표시 중으로 알린다. Navigator 모달 스택에 있는 Container가 가리는 그 Navigator의 View는 포커스를 받지 않으므로 방향키, 터치, 포커스 요청이 Container와 모달 스택에서 그 위에 넣은 View 안에 머문다. 그 Navigator 밖의 View는 영향을 받지 않고 계속 포커스를 받는다. Navigator는 가려진 View 안의 표시된 키보드 포커스를 콘텐츠로 옮겼다가 Container가 pop될 때 되돌린다. 접근성 이름·닫기 콜백·그 밖의 키 처리는 앱이 담당한다. 수동 세션은 Post가 자동으로 인계받지 않는다.
 
 사용자 scrim의 색상·효과는 유지되며 요청 크기는 Container를 채우도록 설정된다. 클릭을 `ScrimClickedSignal`로 전달하려면 `InteractiveView`를 사용해야 한다. 위 예시의 일반 `View`는 외형만 제공한다.
 

@@ -625,7 +625,7 @@ window.Add(page);
 
 페이지가 사라지거나 재사용될 때 더 이상 초기 대상이 아니면 `SetRequestInitialAccessibilityHighlight(false)`로 해제합니다. 같은 context에 여러 초기 대상을 지정하면 최종 선택은 Screen Reader 정책에 따라 달라질 수 있으므로 논리적인 초기 대상 하나만 지정하는 것이 좋습니다.
 
-Screen Reader는 새로 표시된 page나 modal의 context를 다시 구성할 때 초기 대상을 선택합니다. DALi UI는 highlight된 View가 더 이상 표시되지 않으면 이 재구성을 유도합니다. View나 상위 View가 숨겨지거나, View가 Window에서 빠지거나, Window가 숨겨지면 해당 View의 `SHOWING` false를 알립니다. 명시적 modal flag가 있는 View는 `DialogContainer` 같은 표시 주체가 대신 알립니다. 다시 구성된 context는 Window의 탐색 root에서 시작합니다. 가장 최근에 표시된 modal View, [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator-(kr)#포커스와-접근성)의 최상위 page, 또는 Window 전체가 root가 됩니다.
+Screen Reader는 새로 표시된 page나 modal의 context를 다시 구성할 때 초기 대상을 선택합니다. DALi UI는 highlight된 View가 더 이상 표시되지 않으면 이 재구성을 유도합니다. View나 상위 View가 숨겨지거나, View가 Window에서 빠지거나, Window가 숨겨지면 해당 View의 `SHOWING` false를 알립니다. 명시적 modal flag가 있는 View는 `DialogContainer` 같은 표시 주체가 대신 알립니다. 다시 구성된 context는 Window의 탐색 root에서 시작합니다. 가장 최근에 표시된 modal View, [Navigator](https://github.sec.samsung.net/NUI/dali-ui/wiki/Navigator-(kr)#포커스와-접근성)의 최상위 page, 또는 Window 전체가 root가 됩니다. Navigator는 가려진 page를 숨기는 일과 `DialogContainer` 콘텐츠를 표시 중으로 알리는 일을 전환이 끝날 때 하므로, 재구성은 전환 뒤에 일어납니다.
 
 > [!IMPORTANT]
 > 새로운 페이지나 modal의 `SHOWING` 처리와 동시에 `GrabAccessibilityHighlight()`를 호출하면, Screen Reader의 context 재구성과 highlight 발화 요청이 서로 다른 비동기 작업으로 처리될 수 있습니다. 초기 화면은 `SetRequestInitialAccessibilityHighlight()`를 사용하고, `GrabAccessibilityHighlight()`는 화면 구성이 안정된 뒤 발생하는 명시적 사용자 동작에 사용하세요. 임의의 timeout으로 순서를 맞추는 방식은 권장하지 않습니다.

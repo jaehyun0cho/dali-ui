@@ -34,6 +34,9 @@
 #include <dali/public-api/object/property.h>
 #include <algorithm>
 
+// INTERNAL INCLUDES
+#include <dali-ui-components/integration-api/dialog/dialog-container-impl.h>
+
 namespace DALI_NAMESPACE
 {
 namespace Ui
@@ -81,6 +84,8 @@ private:
 using SavedFocus      = Internal::NavigatorModalData::SavedFocus;
 using SavedFocusGroup = Internal::NavigatorModalData::SavedFocusGroup;
 using InertItem       = Internal::NavigatorModalData::InertItem;
+using BlockedInput    = Internal::NavigatorModalData::BlockedInput;
+using HeldShowing     = Internal::NavigatorModalData::HeldShowing;
 
 // True if view is item or one of its descendants.
 bool IsWithin(Dali::Actor view, Dali::Actor item)
@@ -176,9 +181,10 @@ bool WriteFocusSetting(Internal::NavigatorModalData& data, Ui::View item, Dali::
 }
 
 // While a DialogContainer is in the modal stack, the pages and the modals below the topmost DialogContainer
-// take no focus, neither the Views inside them nor the item itself. Items no longer covered get their saved
-// settings back. A write can run callbacks; a navigation started there syncs again, so this one stops.
-void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::View>& pages, const std::vector<Ui::View>& modals)
+// take no focus, neither the Views inside them nor the item itself; so does the item that a playing transition
+// covers or removes. Items no longer covered get their saved settings back. A write can run callbacks; a
+// navigation started there syncs again, so this one stops.
+void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::View>& pages, const std::vector<Ui::View>& modals, Ui::View leaving)
 {
   std::vector<Ui::View> covered;
   const auto            top = std::find_if(modals.rbegin(), modals.rend(), [](const Ui::View& modal)
@@ -187,6 +193,10 @@ void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::Vi
   {
     covered = pages;
     covered.insert(covered.end(), modals.begin(), top.base() - 1);
+  }
+  if(!data.destroying && leaving && std::find(covered.begin(), covered.end(), leaving) == covered.end())
+  {
+    covered.push_back(leaving);
   }
   auto& records = data.inertItems;
   auto  saved   = records;
@@ -211,6 +221,15 @@ void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::Vi
     }
     if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, false) ||
        !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, false)) return;
+  }
+}
+
+// A held DialogContainer that is leaving stays held until it has left the Navigator.
+void MarkHeldLeaving(Internal::NavigatorModalData& data, Ui::View item)
+{
+  for(auto& held : data.heldShowing)
+  {
+    if(held.container.GetHandle() == item) held.leaving = true;
   }
 }
 
@@ -457,6 +476,7 @@ void NavigatorImpl::Clear()
   auto pages    = mNavStack;
   auto sessions = mModalData->sessions;
   for(auto& session : sessions) session->BeginClose(DialogDismissReason::PROGRAMMATIC);
+  for(auto& held : mModalData->heldShowing) held.leaving = true;
   SettlePendingTransition();
   for(auto& v : modals)
   {
@@ -480,6 +500,8 @@ void NavigatorImpl::Clear()
     DetachChild(v);
     RemovePageSpec(v);
   }
+  // A container that a callback pushed meanwhile stays held until its own transition finishes.
+  ReleaseHeldShowing(HeldRelease::LEFT);
   UpdateVisibility();
   for(auto& session : sessions) session->Complete(DialogDismissReason::PROGRAMMATIC);
 }
@@ -523,6 +545,8 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   mTxByPop                = false;
   mTxRemoveOutgoing       = false;
   mTxByModal              = true;
+  // A DialogContainer that the transition shows is reported to the screen reader when the transition finishes.
+  if(animated && mModalTransitionAnimationEnabled) HoldShowing(modal);
   AddChildFill(modal);
   RestackModals();
   if(transitionId != mModalData->transitionId) return true;
@@ -567,6 +591,7 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   Ui::View      top     = mModalStack.back();
   auto          session = NavigatorModalBridge::Find(*this, top);
   if(session) session->BeginClose(DialogDismissReason::PROGRAMMATIC);
+  MarkHeldLeaving(*mModalData, top);
   SettlePendingTransition();
   if(!InStack(mModalStack, top)) return top;
   if(ModalTop() != top)
@@ -585,6 +610,7 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   mTxByPop                = true;
   mTxRemoveOutgoing       = true;
   mTxByModal              = true;
+  if(animated && mModalTransitionAnimationEnabled) HoldShowing(newModalTop);
   SyncPageAccessibilityRoot();
   ReleaseItemState(*mModalData, top);
   if(transitionId != mModalData->transitionId) return top;
@@ -796,18 +822,20 @@ void NavigatorImpl::UpdateVisibility()
   auto       pages    = mNavStack;
   auto       modals   = mModalStack;
   const auto revision = mModalData->revision;
+  // The item that a transition covers stays visible until the transition finishes.
+  Ui::View covered = mTxRemoveOutgoing ? Ui::View() : mTxOutgoing;
   for(auto& page : pages)
   {
     if(revision != mModalData->revision) return;
-    page.SetProperty(Dali::Actor::Property::VISIBLE, page == NavTop());
+    page.SetProperty(Dali::Actor::Property::VISIBLE, page == NavTop() || page == covered);
   }
   for(auto& modal : modals)
   {
     if(revision != mModalData->revision) return;
-    modal.SetProperty(Dali::Actor::Property::VISIBLE, modal == ModalTop());
+    modal.SetProperty(Dali::Actor::Property::VISIBLE, modal == ModalTop() || modal == covered);
   }
   if(revision != mModalData->revision) return;
-  SyncInertItems(*mModalData, pages, modals);
+  SyncInertItems(*mModalData, pages, modals, mModalData->leavingItem.GetHandle());
 }
 
 void NavigatorImpl::RestackModals()
@@ -833,6 +861,14 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
   Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(*mModalData, focused);
   if(!holder) return;
   if(outgoingStays || holder != outgoing) SaveFocus(*mModalData, holder, focused);
+  // In a Window with independent focus, focus in a view that this operation hides is released, as hiding the view
+  // releases it, although the view stays visible until the transition finishes.
+  if(holder == outgoing && outgoingStays && outgoing != NavTop() && outgoing != ModalTop() &&
+     manager.IsIndependentFocusEnabled(window))
+  {
+    manager.ClearFocus(window);
+    return;
+  }
   // Focus that is not indicated came from touch or was set without key navigation: release it.
   if(!focused.GetState().Contains(Ui::ViewState::FOCUS_INDICATED))
   {
@@ -936,15 +972,6 @@ void NavigatorImpl::RunTransition(bool animated, bool fadeIncoming)
     Ui::View   target = fadeIncoming ? mTxIncomingVisual.view : mTxOutgoingVisual.view;
     if(custom || target || mTxScrim)
     {
-      if(custom && mTxIncoming)
-      {
-        mTxIncoming.SetProperty(Dali::Actor::Property::VISIBLE, true);
-      }
-      if(custom && mTxOutgoing)
-      {
-        mTxOutgoing.SetProperty(Dali::Actor::Property::VISIBLE, true);
-      }
-
       const float duration = (custom || container) ? ResolveTransitionDuration(mTxIncoming, mTxOutgoing)
                                                    : TRANSITION_DURATION;
       mTransition          = Dali::Animation::New(duration);
@@ -975,6 +1002,11 @@ void NavigatorImpl::RunTransition(bool animated, bool fadeIncoming)
         target.SetProperty(Dali::Actor::Property::OPACITY, fadeIncoming ? 0.0f : opacity);
         mTransition.AnimateTo(Dali::Property(target, Dali::Actor::Property::OPACITY), fadeIncoming ? opacity : 0.0f);
       }
+      // Until the transition finishes, the outgoing item takes no focus and no child takes input. A write can run
+      // callbacks; a navigation started there finishes this transition, so it does not play.
+      const auto transitionId = mModalData->transitionId;
+      SetLeavingItem(mTxOutgoing);
+      if(transitionId != mModalData->transitionId || !BlockTransitionInput()) return;
       mTransition.FinishedSignal().Connect(this, &NavigatorImpl::OnTransitionFinished);
       mTransition.Play();
       return;
@@ -998,6 +1030,12 @@ void NavigatorImpl::FinishTransition()
   const bool    removeOutgoing  = mTxRemoveOutgoing;
   auto          incomingSession = NavigatorModalBridge::Find(*this, incoming);
   auto          outgoingSession = NavigatorModalBridge::Find(*this, outgoing);
+
+  // Input and focus come back first, so the callbacks below and a removed item see the saved settings.
+  ReleaseTransitionInput();
+  if(transitionId != mModalData->transitionId) return;
+  SetLeavingItem(Ui::View());
+  if(transitionId != mModalData->transitionId) return;
 
   if(incoming)
   {
@@ -1039,6 +1077,7 @@ void NavigatorImpl::FinishTransition()
   ++mModalData->transitionId;
   const auto completedId = mModalData->transitionId;
   UpdateVisibility();
+  if(completedId == mModalData->transitionId) ReleaseHeldShowing(HeldRelease::FINISHED);
 
   if(handle)
   {
@@ -1079,6 +1118,129 @@ void NavigatorImpl::SettlePendingTransition()
   }
 }
 
+bool NavigatorImpl::BlockTransitionInput()
+{
+  // No child takes touch or key input while a transition plays. The Navigator takes their touches itself, so no View
+  // behind it gets them. A write can run callbacks; returns false if a navigation started there.
+  auto&       data         = *mModalData;
+  const auto  transitionId = data.transitionId;
+  Dali::Actor self         = Self();
+  if(!data.inputBlocked)
+  {
+    data.inputBlocked            = true;
+    data.touchPropagationBlocked = self.IsTouchPropagationBlocked();
+    self.SetTouchPropagationBlocked(true);
+  }
+  std::vector<Dali::Actor> children;
+  for(uint32_t index = 0u; index < self.GetChildCount(); ++index)
+  {
+    children.push_back(self.GetChildAt(index));
+  }
+  for(auto& child : children)
+  {
+    Ui::View   childView = Ui::View::DownCast(child);
+    auto&      records   = data.blockedInput;
+    const bool saved     = std::any_of(records.begin(), records.end(), [&child](const BlockedInput& blocked)
+        { return blocked.child.GetHandle() == child; });
+    // A record left by a transition that a callback interrupted keeps the values from before that transition.
+    if(!saved)
+    {
+      records.push_back({child, child.GetProperty<bool>(Dali::Actor::Property::SENSITIVE),
+                         !childView || childView.GetProperty<bool>(Ui::View::Property::DISPATCH_KEY_EVENTS)});
+    }
+    child.SetProperty(Dali::Actor::Property::SENSITIVE, false);
+    if(transitionId != data.transitionId) return false;
+    if(childView) childView.SetProperty(Ui::View::Property::DISPATCH_KEY_EVENTS, false);
+    if(transitionId != data.transitionId) return false;
+  }
+  return true;
+}
+
+void NavigatorImpl::ReleaseTransitionInput()
+{
+  // Gives the children and the Navigator the input settings they had before the transition.
+  auto&      data         = *mModalData;
+  const auto transitionId = data.transitionId;
+  if(data.inputBlocked)
+  {
+    data.inputBlocked = false;
+    // Self() is never used while the Navigator is being destroyed.
+    if(!data.destroying) Self().SetTouchPropagationBlocked(data.touchPropagationBlocked);
+  }
+  auto records = data.blockedInput;
+  for(auto& record : records)
+  {
+    Dali::Actor child = record.child.GetHandle();
+    if(child) RestoreChildInput(child);
+    // A navigation that a callback of the write started settles this transition and restores the remaining
+    // children itself.
+    if(transitionId != data.transitionId) return;
+  }
+  data.blockedInput.clear(); // Only the records of destroyed children are left.
+}
+
+void NavigatorImpl::RestoreChildInput(Dali::Actor child)
+{
+  auto& data = *mModalData;
+  if(data.leavingItem.GetHandle() == child) data.leavingItem.Reset();
+  auto& records = data.blockedInput;
+  auto  record  = std::find_if(records.begin(), records.end(), [&child](const BlockedInput& blocked)
+    { return blocked.child.GetHandle() == child; });
+  if(record == records.end()) return;
+  const bool sensitive    = record->sensitive;
+  const bool dispatch     = record->dispatchKeyEvents;
+  const auto transitionId = data.transitionId;
+  // The record stays until both values are back: a navigation that a callback of a write starts restores this child
+  // itself and saves its values from before, so this one stops.
+  child.SetProperty(Dali::Actor::Property::SENSITIVE, sensitive);
+  if(transitionId != data.transitionId) return;
+  Ui::View childView = Ui::View::DownCast(child);
+  if(childView) childView.SetProperty(Ui::View::Property::DISPATCH_KEY_EVENTS, dispatch);
+  if(transitionId != data.transitionId) return;
+  records.erase(std::remove_if(records.begin(), records.end(), [&child](const BlockedInput& blocked)
+  { return blocked.child.GetHandle() == child; }),
+                records.end());
+}
+
+void NavigatorImpl::SetLeavingItem(Ui::View item)
+{
+  // The item that a playing transition covers or removes takes no focus; an empty item ends that.
+  mModalData->leavingItem = item;
+  auto pages              = mNavStack;
+  auto modals             = mModalStack;
+  SyncInertItems(*mModalData, pages, modals, item);
+}
+
+void NavigatorImpl::HoldShowing(Ui::View item)
+{
+  Ui::DialogContainer container = Ui::DialogContainer::DownCast(item);
+  if(!container) return;
+  mModalData->heldShowing.push_back({item, false});
+  GetImpl(container).SetAccessibilityShowingHeld(true);
+}
+
+void NavigatorImpl::ReleaseHeldShowing(HeldRelease scope)
+{
+  // Reports the held content as showing again. Content that is closing stays held until its container has left,
+  // so the screen reader never moves into it.
+  auto& held    = mModalData->heldShowing;
+  auto  entries = held;
+  for(auto& entry : entries)
+  {
+    Ui::DialogContainer container = Ui::DialogContainer::DownCast(entry.container.GetHandle());
+    if(scope != HeldRelease::ALL && container && container.GetParent() == Self())
+    {
+      if(scope == HeldRelease::LEFT) continue;
+      auto session = NavigatorModalBridge::Find(*this, container);
+      if(entry.leaving || (session && session->state == DialogPresentationSession::State::CLOSING)) continue;
+    }
+    held.erase(std::remove_if(held.begin(), held.end(), [&entry](const HeldShowing& other)
+    { return other.container.GetHandle() == entry.container.GetHandle(); }),
+               held.end());
+    if(container) GetImpl(container).SetAccessibilityShowingHeld(false);
+  }
+}
+
 void NavigatorImpl::OnScrimClicked(Ui::DialogContainer container)
 {
   if(ModalTop() != container) return;
@@ -1105,6 +1267,18 @@ void NavigatorImpl::DetachChild(Ui::View view)
       }
     } resetRemovalPermission{mModalData->removing};
     Self().Remove(view);
+    // A container that has left the Navigator is no longer held by it. Only its own entry is released, since other
+    // held containers still wait for their transitions; the entry is erased first because the release can re-enter.
+    // This runs before the input restore below, so a hold that a callback of those writes starts again stays.
+    auto&      held      = mModalData->heldShowing;
+    const auto heldCount = held.size();
+    held.erase(std::remove_if(held.begin(), held.end(), [&view](const HeldShowing& entry)
+    { return entry.container.GetHandle() == view; }),
+               held.end());
+    Ui::DialogContainer container = Ui::DialogContainer::DownCast(view);
+    if(held.size() != heldCount && container) GetImpl(container).SetAccessibilityShowingHeld(false);
+    // A child removed while a transition plays gets its input settings back.
+    RestoreChildInput(view);
   }
 }
 
@@ -1136,7 +1310,9 @@ void NavigatorImpl::OnDestroy()
   {
     ReleaseItemState(*mModalData, modal);
   }
-  SyncInertItems(*mModalData, {}, {}); // Covered pages and modals get their focus settings back.
+  mModalData->leavingItem.Reset();
+  SyncInertItems(*mModalData, {}, {}, Ui::View()); // Covered pages and modals get their focus settings back.
+  ReleaseTransitionInput();                        // Children get their input settings back; the Navigator itself is not used.
   // After the adaptor has stopped, Core may be gone: a transition cannot be stopped and no animatable
   // property can be written.
   if(Dali::Adaptor::IsAvailable())
@@ -1145,7 +1321,9 @@ void NavigatorImpl::OnDestroy()
     RestoreScrim();
     RestoreModalContent(mTxIncomingVisual);
     RestoreModalContent(mTxOutgoingVisual);
+    ReleaseHeldShowing(HeldRelease::ALL);
   }
+  mModalData->heldShowing.clear();
   // The handle is dropped either way, so the destructor never stops the transition.
   mTransition.Reset();
   mTxIncomingVisual = {};

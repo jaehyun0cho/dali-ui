@@ -104,6 +104,19 @@ struct NavigatorModalData
     bool             allowDescendantFocus{true};
     bool             focusable{false};
   };
+  // A child's input settings from before an animated transition turned them off.
+  struct BlockedInput
+  {
+    WeakHandle<Actor> child;
+    bool              sensitive{true};
+    bool              dispatchKeyEvents{true};
+  };
+  // A DialogContainer whose content is reported as showing only when the transition that shows it finishes.
+  struct HeldShowing
+  {
+    WeakHandle<View> container;
+    bool             leaving{false}; // Released only after it has left the Navigator.
+  };
   std::vector<std::shared_ptr<DialogPresentationSession>> sessions;
   uint64_t                                                revision{0u};
   uint64_t                                                transitionId{0u};
@@ -112,7 +125,12 @@ struct NavigatorModalData
   std::vector<SavedFocus>                                 savedFocus;
   std::vector<SavedFocusGroup>                            focusGroups;
   std::vector<InertItem>                                  inertItems;
-  WeakHandle<View>                                        accessibilityRoot; // The page registered as the Window's default label.
+  std::vector<BlockedInput>                               blockedInput;
+  std::vector<HeldShowing>                                heldShowing;
+  WeakHandle<View>                                        leavingItem;                    // The item a playing transition covers or removes; it takes no focus.
+  bool                                                    inputBlocked{false};            // Whether the Navigator takes the touches of its children.
+  bool                                                    touchPropagationBlocked{false}; // The Navigator's own setting from before.
+  WeakHandle<View>                                        accessibilityRoot;              // The page registered as the Window's default label.
   bool                                                    pageAccessibilityRootEnabled{true};
 };
 

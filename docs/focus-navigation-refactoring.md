@@ -190,7 +190,9 @@ focus를 옮기고 되돌린다. 표시되지 않은(`ViewState::FOCUS_INDICATED
 `Extension::FocusManager::CancelTouchFocus()`로 취소한다. DialogContainer가 모달 스택에
 있는 동안 그 아래 page·modal에는 `SetAllowDescendantFocusEnabled(false)`(자신이
 focusable이면 `SetFocusable(false)`도)를 적용하고, 가려지지 않게 되면 원래 값을
-되돌린다. FocusManager 자체에는 자동 복원을 추가하지 않는다.
+되돌린다. 애니메이션 전환 동안에는 가려지거나 제거되는 항목에도 같은 값을 적용하고
+전환이 끝나면 되돌린다. 독립 포커스 Window에서는 동작이 숨기는 항목 안의 focus를
+`ClearFocus(Window)`로 해제한다. FocusManager 자체에는 자동 복원을 추가하지 않는다.
 
 이번 범위에서 제외:
 

@@ -17,6 +17,9 @@ extern int UtcDaliHighlightShowingFalseWhenPagePushedOverP(void);
 extern int UtcDaliHighlightShowingFalseWhenPagePoppedP(void);
 extern int UtcDaliHighlightNoShowingUnderPostedDialogP(void);
 extern int UtcDaliHighlightedDialogDismissShowingOnceP(void);
+extern int UtcDaliDialogShowingBridgeNavigatorEnterReportsAtEndP(void);
+extern int UtcDaliDialogShowingBridgeNavigatorDismissDuringEnterSilentP(void);
+extern int UtcDaliHighlightShowingFalseAfterPushTransitionP(void);
 extern int UtcDaliNavigatorPushEmitsFocusedForIncomingP(void);
 
 // Separate opt-in transport tests: no generated normal-suite header and no
@@ -36,6 +39,9 @@ static testcase tc_array[] = {
   {"UtcDaliHighlightShowingFalseWhenPagePoppedP", UtcDaliHighlightShowingFalseWhenPagePoppedP, nullptr, nullptr},
   {"UtcDaliHighlightNoShowingUnderPostedDialogP", UtcDaliHighlightNoShowingUnderPostedDialogP, nullptr, nullptr},
   {"UtcDaliHighlightedDialogDismissShowingOnceP", UtcDaliHighlightedDialogDismissShowingOnceP, nullptr, nullptr},
+  {"UtcDaliDialogShowingBridgeNavigatorEnterReportsAtEndP", UtcDaliDialogShowingBridgeNavigatorEnterReportsAtEndP, nullptr, nullptr},
+  {"UtcDaliDialogShowingBridgeNavigatorDismissDuringEnterSilentP", UtcDaliDialogShowingBridgeNavigatorDismissDuringEnterSilentP, nullptr, nullptr},
+  {"UtcDaliHighlightShowingFalseAfterPushTransitionP", UtcDaliHighlightShowingFalseAfterPushTransitionP, nullptr, nullptr},
   {"UtcDaliNavigatorPushEmitsFocusedForIncomingP", UtcDaliNavigatorPushEmitsFocusedForIncomingP, nullptr, nullptr},
   {nullptr, nullptr, nullptr, nullptr}};
 

@@ -346,11 +346,12 @@ bool KeyInputFocusManagerImpl::OnKeyEvent(Dali::Integration::SceneHolder sceneHo
     Dali::Actor dispatch = view;
     while(dispatch)
     {
-      // If the DISPATCH_KEY_EVENTS is false, it cannot emit key event.
+      // If the focused View or an ancestor has DISPATCH_KEY_EVENTS false, no View gets the key, not even the
+      // ancestors of that View. The key is not consumed, so only the Window's KeyEventSignal receives it.
       Ui::View dispatchView = Ui::View::DownCast(dispatch);
       if(dispatchView && !dispatchView.GetProperty<bool>(Ui::View::Property::DISPATCH_KEY_EVENTS))
       {
-        return true;
+        return false;
       }
       dispatch = dispatch.GetParent();
     }
