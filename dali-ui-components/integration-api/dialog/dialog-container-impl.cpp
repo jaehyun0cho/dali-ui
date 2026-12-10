@@ -21,6 +21,7 @@
 
 // EXTERNAL INCLUDES
 #include <unordered_map>
+#include <unordered_set>
 
 #include <dali-ui-foundation/extension-api/view.h>
 #include <dali-ui-foundation/public-api/focus-manager/focus-manager.h>
@@ -59,6 +60,10 @@ DALI_TYPE_REGISTRATION_END()
 // Entries exist only for acquired state and are erased by Release/OnDestroy.
 std::unordered_map<const RefObject*, DialogContainerImpl*> gModalOwners;
 
+// Containers whose content a Navigator transition keeps from being reported as showing. UI-thread only,
+// non-owning; an entry is erased on release and on destruction.
+std::unordered_set<const DialogContainerImpl*> gShowingHeld;
+
 bool IsAccessibilityShowing(Ui::View view)
 {
   auto* accessible = Dali::Accessibility::Accessible::Get(view);
@@ -91,6 +96,7 @@ DialogContainerImpl::DialogContainerImpl()
 
 DialogContainerImpl::~DialogContainerImpl()
 {
+  gShowingHeld.erase(this);
 }
 
 void DialogContainerImpl::OnInitialize()
@@ -246,12 +252,25 @@ void DialogContainerImpl::UpdateModalShowing()
   {
     return;
   }
-  const bool showing = IsAccessibilityShowing(mModalContent);
+  const bool showing = gShowingHeld.find(this) == gShowingHeld.end() && IsAccessibilityShowing(mModalContent);
   if(showing != mModalShowing)
   {
     mModalShowing = showing;
     Dali::Ui::Extension::View::NotifyAccessibilityShowingChanged(mModalContent, showing);
   }
+}
+
+void DialogContainerImpl::SetAccessibilityShowingHeld(bool held)
+{
+  if(held)
+  {
+    gShowingHeld.insert(this);
+  }
+  else
+  {
+    gShowingHeld.erase(this);
+  }
+  UpdateModalShowing();
 }
 
 void DialogContainerImpl::OnModalVisibilityChanged(Actor actor, bool /*visible*/)
@@ -351,6 +370,7 @@ void DialogContainerImpl::OnDestroy()
   auto session = mPresentationSession.lock();
   mPresentationSession.reset();
   ReleaseModalContent();
+  gShowingHeld.erase(this);
   if(session) session->Complete(DialogDismissReason::HOST_REMOVED, false, true);
   ViewImpl::OnDestroy();
 }

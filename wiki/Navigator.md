@@ -177,8 +177,8 @@ reach a covered or removed page:
   outside the outgoing view, or clears, is kept. If the Window had no focus, or focus
   outside the outgoing view, Navigator leaves it as it is, unless a `DialogContainer`
   starts covering the page or modal content that holds that focus; such focus is handled
-  like focus in the outgoing view. In a Window with independent focus, hiding the outgoing
-  view releases its focus, and Navigator does not focus another View.
+  like focus in the outgoing view. In a Window with independent focus, focus in an outgoing
+  view that the operation hides is released, and Navigator does not focus another View.
 - Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
   called from one leaves focus as it is.
 - While a `DialogContainer` is in the modal stack it is a focus group; its previous
@@ -199,9 +199,11 @@ reach a covered or removed page:
 For the Screen Reader, Navigator registers its top page as the accessibility default label
 of its Window while the Navigator is shown and no modal content is presented. The Screen
 Reader then navigates only within that page. The content of a `DialogContainer`, including
-a posted Dialog, takes over while it is showing. When a navigation hides or removes the
+a posted Dialog, takes over while it is reported as showing. When a navigation hides or removes the
 View that holds the accessibility highlight, the Screen Reader is notified and rebuilds its
-context from the new navigation root.
+context from the new navigation root. Navigator hides a covered view, and a `DialogContainer`
+reports its content as showing, when the transition finishes, so the Screen Reader starts on
+the new view after the transition.
 
 The page registration follows only this Navigator's modal stack. Modal content shown in
 the same Window in another way, such as a `DialogContainer` added outside the Navigator or
@@ -248,6 +250,20 @@ independently:
 navigator.SetPageTransitionAnimationEnabled(false);   // Affects Push/Pop.
 navigator.SetModalTransitionAnimationEnabled(false);  // Affects PushModal/PopModal.
 ```
+
+While an animated transition plays, the Views inside the Navigator take no touch or key
+input. Navigator turns off the `SENSITIVE` and `DISPATCH_KEY_EVENTS` properties of its
+children and takes their touches itself, so Views behind the Navigator do not receive them
+either (with geometry hit-testing, which `UiConfig` enables); the saved values return when
+the transition finishes. While the focused View is inside the Navigator, no View receives a
+key event, not even the Navigator or the Views around it; only the Window's `KeyEventSignal`
+does. A Back handler connected there can call `NavigateBack()` during a transition: the
+running transition finishes at once and the next one starts. `Push()`, `Pop()`,
+`PushModal()`, `PopModal()` and `Clear()` also finish it at once, and so does removing the
+modal item that a running modal transition covers; `InsertBefore()` and `Remove()` of any
+other item below the top do not. A covered view stays visible until the transition
+finishes, so the default page transition fades the new page in over it, and the view that
+is covered or removed takes no focus while the transition plays.
 
 ---
 
