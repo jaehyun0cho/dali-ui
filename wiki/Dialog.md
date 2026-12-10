@@ -167,11 +167,12 @@ handle is a no-op. This is distinct from the implicit modal state of a Dialog ro
 Showing notifications follow actual accessible visibility, including scene removal,
 ancestor visibility, world alpha, and culling. While the content is showing, it is its
 Window's accessibility default label, so the screen reader navigates only within it; the
-previous navigation root returns when it stops showing. For a container in a Navigator's
-modal stack, the Views it covers in that Navigator take no focus, so directional
-navigation, touch and focus requests stay within the container and any View pushed above
-it in the modal stack; Views outside that Navigator are not affected and still take
-focus. Navigator moves indicated keyboard focus inside the covered view into the content
+previous navigation root returns when it stops showing. When a Navigator shows the container
+with a transition, the content is reported as showing when that transition finishes. For a
+container in a Navigator's modal stack, the Views it covers in that Navigator take no focus,
+so directional navigation, touch and focus requests stay within the container and any View
+pushed above it in the modal stack; Views outside that Navigator are not affected and still
+take focus. Navigator moves indicated keyboard focus inside the covered view into the content
 and back when the container is popped (see
 [Navigator focus and accessibility](Navigator.md#focus-and-accessibility)). Applications
 still own accessible names, dismissal callbacks, and other key handling.

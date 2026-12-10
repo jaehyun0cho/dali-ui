@@ -53,6 +53,17 @@ public:
   void     SetScrim(Ui::View scrim);
   Ui::View GetScrim() const;
 
+  /**
+   * @brief Sets whether the showing state of the modal content is held back.
+   *
+   * While it is held, the container does not report the content as showing, so the content does not become the
+   * screen reader's navigation root. Navigator holds a DialogContainer while a transition that shows
+   * it plays and releases it when the transition finishes; releasing reports the content's actual showing state.
+   * @SINCE_3_0.4
+   * @param[in] held True to hold the showing state back, false to report it again
+   */
+  void SetAccessibilityShowingHeld(bool held);
+
   Ui::DialogContainer::ScrimClickedSignalType& ScrimClickedSignal()
   {
     return mScrimClickedSignal;
@@ -69,17 +80,17 @@ protected:
 private:
   friend class Internal::DialogPresentationSession;
   std::weak_ptr<Internal::DialogPresentationSession> mPresentationSession;
-  const Internal::DialogPresentationSession* mContentClearOwner{nullptr};
-  const RefObject* mExpectedContentRemoval{nullptr};
-  uint64_t mExpectedRemovalSessionId{0u};
-  void ClearPresentationContent(const Internal::DialogPresentationSession& session);
-  void CreateDefaultScrim();
-  void OnScrimClicked(Ui::View view, Ui::InputEvent event);
-  void ObserveModalContent();
-  void ReleaseModalContent();
-  void UpdateModalShowing();
-  void OnModalVisibilityChanged(Actor actor, bool visible);
-  void OnModalPropertyChanged(PropertyNotification notification);
+  const Internal::DialogPresentationSession*         mContentClearOwner{nullptr};
+  const RefObject*                                   mExpectedContentRemoval{nullptr};
+  uint64_t                                           mExpectedRemovalSessionId{0u};
+  void                                               ClearPresentationContent(const Internal::DialogPresentationSession& session);
+  void                                               CreateDefaultScrim();
+  void                                               OnScrimClicked(Ui::View view, Ui::InputEvent event);
+  void                                               ObserveModalContent();
+  void                                               ReleaseModalContent();
+  void                                               UpdateModalShowing();
+  void                                               OnModalVisibilityChanged(Actor actor, bool visible);
+  void                                               OnModalPropertyChanged(PropertyNotification notification);
 
   DialogContainerImpl(const DialogContainerImpl&)            = delete;
   DialogContainerImpl(DialogContainerImpl&&)                 = delete;

@@ -3753,6 +3753,46 @@ int UtcDaliViewKeyEventSignalNotConsumedP(void)
   END_TEST;
 }
 
+// A View inside a View whose DISPATCH_KEY_EVENTS is false gets no key event, and the key is not consumed, so the
+// Window's KeyEventSignal still receives it.
+int UtcDaliViewDispatchKeyEventsDisabledReachesWindowP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  View              parent = CreateFocusableView(application);
+  View              child  = CreateFocusableView(application);
+  parent.Add(child);
+  application.SendNotification();
+  application.Render();
+
+  KeyEventSignalData    childData;
+  KeyEventSignalFunctor childFunctor(childData, true);
+  child.KeyEventSignal().Connect(&tracker, childFunctor);
+  bool windowReceived = false;
+  application.GetScene().KeyEventSignal().Connect(&tracker, [&windowReceived](Dali::KeyEvent)
+  { windowReceived = true; });
+  FocusManager::Get().SetCurrentFocusView(child);
+  application.SendNotification();
+  application.Render();
+
+  Dali::Integration::KeyEvent keyDown(
+    "Return", "", "", 0, 0, 100, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::NONE, Device::Subclass::NONE);
+  parent.SetProperty(View::Property::DISPATCH_KEY_EVENTS, false);
+  application.ProcessEvent(keyDown);
+  DALI_TEST_CHECK(!childData.called);
+  DALI_TEST_CHECK(windowReceived);
+
+  // With dispatching on again, the View receives the key and consumes it.
+  parent.SetProperty(View::Property::DISPATCH_KEY_EVENTS, true);
+  childData.Reset();
+  windowReceived = false;
+  application.ProcessEvent(keyDown);
+  DALI_TEST_CHECK(childData.called);
+  DALI_TEST_CHECK(!windowReceived);
+
+  END_TEST;
+}
+
 int UtcDaliViewKeyEventSignalWithoutFocusN(void)
 {
   UiTestApplication application;

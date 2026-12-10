@@ -19,8 +19,10 @@
 #include <iostream>
 #include <dali.h>
 #include <dali-ui-foundation/dali-ui-foundation.h>
+#include <dali-ui-components/public-api/dialog/dialog-container.h>
 #include <dali-ui-components/public-api/navigator/navigator.h>
 #include <dali-ui-test-suite-utils.h>
+#include <test-gesture-generator.h>
 
 using namespace Dali;
 using namespace Dali::Ui;
@@ -34,6 +36,55 @@ void utc_dali_navigator_cleanup(void)
 {
   test_return_value = TET_PASS;
 }
+
+namespace
+{
+void Advance(UiTestApplication& application)
+{
+  application.SendNotification();
+  application.Render(500);
+  application.SendNotification();
+  application.Render(500);
+}
+
+// Renders a frame in the middle of a default 0.25 second transition.
+void RenderMidTransition(UiTestApplication& application)
+{
+  application.SendNotification();
+  application.Render(100);
+  application.SendNotification();
+}
+
+// Places view at the top-left corner of its parent with a 200x200 size.
+void PlaceTopLeft(View view)
+{
+  view.SetPivot(Pivot::TOP_LEFT);
+  view.SetParentOrigin(ParentOrigin::TOP_LEFT);
+  view.SetRequestedWidth(200.0f);
+  view.SetRequestedHeight(200.0f);
+}
+
+void LayoutTopLeft(View view)
+{
+  view.Measure(200, 200);
+  view.Arrange(LayoutRect(0, 0, 200, 200));
+}
+
+bool IsSensitive(Actor actor)
+{
+  return actor.GetProperty<bool>(Actor::Property::SENSITIVE);
+}
+
+bool DispatchesKeys(View view)
+{
+  return view.GetProperty<bool>(View::Property::DISPATCH_KEY_EVENTS);
+}
+
+bool IsVisible(Actor actor)
+{
+  return actor.GetProperty<bool>(Actor::Property::VISIBLE);
+}
+} // namespace
 
 int UtcDaliNavigatorConstructorP(void)
 {
@@ -791,5 +842,352 @@ int UtcDaliNavigatorPageTransitionAtTeardownP(void)
   navigator.Push(page2, true);
   DALI_TEST_EQUALS(1, finishedCount, TEST_LOCATION);
   DALI_TEST_CHECK(navigator.GetCurrentView() == page2);
+  END_TEST;
+}
+
+// The covered page stays visible until the Push transition finishes; meanwhile it takes no focus and no child takes
+// input.
+int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  navigator.Push(pageA, false);
+
+  int  visibilityChanges = 0;
+  bool visibleAtWill     = false;
+  bool visibleAtDid      = true;
+  pageA.OnSceneVisibilityChangedSignal().Connect(&tracker, [&visibilityChanges](Actor, bool)
+  { ++visibilityChanges; });
+  navigator.PageWillDisappearSignal().Connect(&tracker, [&](Navigator, View page, bool)
+  {
+    if(page == pageA) visibleAtWill = IsVisible(page);
+  });
+  navigator.PageDidDisappearSignal().Connect(&tracker, [&](Navigator, View page, bool)
+  {
+    if(page == pageA) visibleAtDid = IsVisible(page);
+  });
+
+  navigator.Push(pageB, true);
+  DALI_TEST_EQUALS(visibilityChanges, 0, TEST_LOCATION);
+  DALI_TEST_CHECK(visibleAtWill);
+  DALI_TEST_CHECK(IsVisible(pageA));
+  DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+  DALI_TEST_CHECK(!IsSensitive(pageB));
+  DALI_TEST_CHECK(!DispatchesKeys(pageA));
+  DALI_TEST_CHECK(!DispatchesKeys(pageB));
+  DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
+  DALI_TEST_CHECK(IsSensitive(navigator));
+
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(IsVisible(pageA));
+  DALI_TEST_EQUALS(visibilityChanges, 0, TEST_LOCATION);
+
+  Advance(application);
+  DALI_TEST_CHECK(!IsVisible(pageA));
+  DALI_TEST_EQUALS(visibilityChanges, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(!visibleAtDid);
+  DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(DispatchesKeys(pageA));
+  DALI_TEST_CHECK(DispatchesKeys(pageB));
+  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+  END_TEST;
+}
+
+// A custom transition does not hide the covered page at the start and show it again; it is hidden once, at the end.
+int UtcDaliNavigatorCustomPushKeepsCoveredPageVisibleP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  navigator.Push(pageA, false);
+
+  NavigationTransitionSpec spec = NavigationTransitionSpec::New();
+  spec.EnterSignal().Connect(&tracker, [](Animation& animation, View view)
+  {
+    view.SetProperty(Actor::Property::OPACITY, 0.0f);
+    animation.AnimateTo(Property(view, Actor::Property::OPACITY), 1.0f);
+  });
+  spec.ExitSignal().Connect(&tracker, [](Animation& animation, View view)
+  { animation.AnimateTo(Property(view, Actor::Property::OPACITY), 0.0f); });
+  navigator.SetTransitionSpec(spec);
+
+  int visibilityChanges = 0;
+  pageA.OnSceneVisibilityChangedSignal().Connect(&tracker, [&visibilityChanges](Actor, bool)
+  { ++visibilityChanges; });
+
+  navigator.Push(pageB, true);
+  DALI_TEST_EQUALS(visibilityChanges, 0, TEST_LOCATION);
+  DALI_TEST_CHECK(IsVisible(pageA));
+  DALI_TEST_CHECK(IsVisible(pageB));
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(IsVisible(pageA));
+
+  Advance(application);
+  DALI_TEST_EQUALS(visibilityChanges, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(!IsVisible(pageA));
+  DALI_TEST_CHECK(IsVisible(pageB));
+  END_TEST;
+}
+
+// A modal covered by an animated PushModal stays visible until the transition finishes and takes no focus meanwhile.
+// The page below it, which is not part of the transition, takes no input either.
+int UtcDaliNavigatorStackedPushModalKeepsCoveredModalVisibleP(void)
+{
+  UiTestApplication application;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View page = View::New();
+  View m1   = View::New();
+  View m2   = View::New();
+  navigator.Push(page, false);
+  navigator.PushModal(m1, false);
+
+  navigator.PushModal(m2, true);
+  DALI_TEST_CHECK(IsVisible(m1));
+  DALI_TEST_CHECK(!m1.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!IsSensitive(m1));
+  DALI_TEST_CHECK(!IsSensitive(m2));
+  DALI_TEST_CHECK(!IsSensitive(page));
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(IsVisible(m1));
+
+  Advance(application);
+  DALI_TEST_CHECK(!IsVisible(m1));
+  DALI_TEST_CHECK(IsVisible(page));
+  DALI_TEST_CHECK(m1.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(IsSensitive(m1));
+  DALI_TEST_CHECK(IsSensitive(m2));
+  DALI_TEST_CHECK(IsSensitive(page));
+  END_TEST;
+}
+
+// While a transition plays, the Navigator takes the touches of its children, so neither they nor a View behind the
+// Navigator receive them. Values that the application set are restored.
+int UtcDaliNavigatorTransitionBlocksTouchP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  // Applications get geometry hit-testing from UiConfig; the touch boundary of the Navigator relies on it.
+  application.GetScene().SetGeometryHittestEnabled(true);
+  InteractiveView background = InteractiveView::New();
+  PlaceTopLeft(background);
+  application.GetScene().Add(background);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  InteractiveView pageA = InteractiveView::New();
+  View            pageB = View::New();
+  pageB.SetProperty(View::Property::DISPATCH_KEY_EVENTS, false);
+  unsigned backgroundClicks = 0u;
+  unsigned pageAClicks      = 0u;
+  background.ClickedSignal().Connect(&tracker, [&backgroundClicks](View, InputEvent)
+  { ++backgroundClicks; });
+  pageA.ClickedSignal().Connect(&tracker, [&pageAClicks](View, InputEvent)
+  { ++pageAClicks; });
+  navigator.Push(pageA, false);
+  LayoutTopLeft(background);
+  LayoutTopLeft(navigator);
+  Advance(application);
+
+  navigator.Push(pageB, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  TestGenerateTap(application, 100.0f, 100.0f, 100u);
+  DALI_TEST_EQUALS(pageAClicks, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(backgroundClicks, 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
+
+  // After the transition the covered page is hidden and the boundary is gone, so the tap reaches the background.
+  Advance(application);
+  TestGenerateTap(application, 100.0f, 100.0f, 300u);
+  DALI_TEST_EQUALS(pageAClicks, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(backgroundClicks, 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(!DispatchesKeys(pageB));
+  END_TEST;
+}
+
+// A modal covered by a stacked PushModal takes no touch during the transition, so its scrim does not protect the
+// page below it; that page takes no touch either, and the tap dismisses nothing.
+int UtcDaliNavigatorTransitionBlocksTouchUnderModalsP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  InteractiveView pageA       = InteractiveView::New();
+  unsigned        pageAClicks = 0u;
+  pageA.ClickedSignal().Connect(&tracker, [&pageAClicks](View, InputEvent)
+  { ++pageAClicks; });
+  View content = View::New();
+  content.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 40.0f, 40.0f)));
+  DialogContainer c1 = DialogContainer::New();
+  c1.SetModalContent(content);
+  DialogContainer c2 = DialogContainer::New();
+  navigator.Push(pageA, false);
+  navigator.PushModal(c1, false);
+  LayoutTopLeft(navigator);
+  Advance(application);
+
+  navigator.PushModal(c2, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  TestGenerateTap(application, 100.0f, 100.0f, 100u);
+  DALI_TEST_EQUALS(pageAClicks, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 2u, TEST_LOCATION);
+  DALI_TEST_CHECK(!IsSensitive(c1));
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+
+  Advance(application);
+  DALI_TEST_CHECK(IsSensitive(c1));
+  DALI_TEST_CHECK(IsSensitive(c2));
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 2u, TEST_LOCATION);
+  END_TEST;
+}
+
+// A Pop during an animated Pop finishes the running transition at once and starts the next one.
+int UtcDaliNavigatorPopDuringPopP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  View pageC = View::New();
+  navigator.Push(pageA, false);
+  navigator.Push(pageB, false);
+  navigator.Push(pageC, false);
+  int finished = 0;
+  navigator.TransitionFinishedSignal().Connect(&tracker, [&finished](Navigator)
+  { ++finished; });
+
+  navigator.Pop(true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(pageC.GetParent() == navigator);
+  navigator.Pop(true);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageA);
+  DALI_TEST_CHECK(!pageC.GetParent());
+  DALI_TEST_CHECK(pageB.GetParent() == navigator);
+  DALI_TEST_EQUALS(finished, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(IsSensitive(pageC));
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+
+  Advance(application);
+  DALI_TEST_CHECK(!pageB.GetParent());
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(finished, 2, TEST_LOCATION);
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  END_TEST;
+}
+
+// A page removed while a transition plays gets its input and focus settings back at once.
+int UtcDaliNavigatorTransitionRemoveRestoresInputP(void)
+{
+  UiTestApplication application;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  navigator.Push(pageA, false);
+
+  navigator.Push(pageB, true);
+  RenderMidTransition(application);
+  navigator.Remove(pageA);
+  DALI_TEST_CHECK(!pageA.GetParent());
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(DispatchesKeys(pageA));
+  DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!IsSensitive(pageB));
+
+  Advance(application);
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(DispatchesKeys(pageB));
+  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+  END_TEST;
+}
+
+// The writes that block and restore input run application callbacks; a navigation started there owns the input
+// settings.
+int UtcDaliNavigatorTransitionInputReentrantP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  View pageC = View::New();
+  View pageD = View::New();
+  View pageE = View::New();
+  navigator.Push(pageA, false);
+
+  // A Push started by a blocking write finishes the transition, which then does not play.
+  bool blockArmed = true;
+  pageA.PropertySetSignal().Connect(&tracker, [&](Dali::Handle, Dali::Property::Index index, const Dali::Property::Value& value)
+  {
+    if(blockArmed && index == Actor::Property::SENSITIVE && !value.Get<bool>())
+    {
+      blockArmed = false;
+      navigator.Push(pageC, false);
+    }
+  });
+  navigator.Push(pageB, true);
+  DALI_TEST_CHECK(!blockArmed);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageC);
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(IsSensitive(pageC));
+  DALI_TEST_CHECK(DispatchesKeys(pageB));
+  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+
+  // A Push started by a restoring write blocks every child again until its own transition finishes.
+  bool restoreArmed = true;
+  pageC.PropertySetSignal().Connect(&tracker, [&](Dali::Handle, Dali::Property::Index index, const Dali::Property::Value& value)
+  {
+    if(restoreArmed && index == Actor::Property::SENSITIVE && value.Get<bool>())
+    {
+      restoreArmed = false;
+      navigator.Push(pageE, true);
+    }
+  });
+  navigator.Push(pageD, true);
+  DALI_TEST_CHECK(restoreArmed);
+  Advance(application);
+  DALI_TEST_CHECK(!restoreArmed);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageE);
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+  DALI_TEST_CHECK(!IsSensitive(pageB));
+  DALI_TEST_CHECK(!IsSensitive(pageC));
+  DALI_TEST_CHECK(!IsSensitive(pageD));
+  DALI_TEST_CHECK(!IsSensitive(pageE));
+  DALI_TEST_CHECK(!DispatchesKeys(pageC));
+  DALI_TEST_CHECK(!DispatchesKeys(pageE));
+  DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
+
+  Advance(application);
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(IsSensitive(pageC));
+  DALI_TEST_CHECK(IsSensitive(pageD));
+  DALI_TEST_CHECK(IsSensitive(pageE));
+  DALI_TEST_CHECK(DispatchesKeys(pageC));
+  DALI_TEST_CHECK(DispatchesKeys(pageE));
+  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }

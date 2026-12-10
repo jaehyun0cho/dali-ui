@@ -161,6 +161,22 @@ private:
   // Finalizes any in-flight transition immediately before starting a new one.
   void SettlePendingTransition();
 
+  // Input, focus and screen-reader state of an animated transition. Their state lives in
+  // Internal::NavigatorModalData so the class layout does not change.
+  bool BlockTransitionInput();
+  void ReleaseTransitionInput();
+  void RestoreChildInput(Dali::Actor child);
+  void SetLeavingItem(Ui::View item);
+  void HoldShowing(Ui::View item);
+  // Which held DialogContainers a release reports as showing again.
+  enum class HeldRelease
+  {
+    LEFT,     // Those that have left the Navigator, and entries whose container is gone.
+    FINISHED, // Also those that the finished transition no longer holds back.
+    ALL       // Every one.
+  };
+  void ReleaseHeldShowing(HeldRelease scope);
+
   void OnScrimClicked(Ui::DialogContainer container);
 
   bool                     EmitBackRequested(Ui::Navigator navigator, Ui::View page);

@@ -90,7 +90,7 @@ public: // Content
    * @note Enables accessibility modality while held and restores the original explicit value on removal, transfer, or container destruction.
    * The role is unchanged. Setting the same handle again has no effect.
    * If called again from a synchronous scene callback on the content, the latest request takes precedence.
-   * While the content is showing, it is the screen reader's navigation root (the accessibility default label of its Window).
+   * While the content is showing, it is the screen reader's navigation root (the accessibility default label of its Window). When a Navigator shows the container with a transition, the content is reported as showing when that transition finishes.
    * When the container is in a Navigator's modal stack, the views it covers in that Navigator take no focus, so directional navigation, touch and focus requests from code stay within the container and any View pushed above it in the modal stack, even when no View has focus; Views outside that Navigator are not affected and still take focus.
    * Indicated keyboard focus inside the covered view moves into the content and back when the container is popped (see Navigator).
    * The caller is responsible for other key handling and the dismissal policy.

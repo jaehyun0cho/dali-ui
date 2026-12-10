@@ -556,6 +556,89 @@ int UtcDaliHighlightedDialogDismissShowingOnceP(void)
   END_TEST;
 }
 
+// Catches a posted Dialog that reports showing while its enter transition plays.
+int UtcDaliDialogShowingBridgeNavigatorEnterReportsAtEndP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  fixture.navigator.Push(pageA, false);
+  fixture.Render();
+  fixture.capture.Clear();
+
+  auto dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(true);
+  DALI_TEST_CHECK(dialog.Post(fixture.navigator, options));
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 1), 0u, TEST_LOCATION);
+
+  fixture.application.SendNotification();
+  fixture.application.Render(500);
+  fixture.application.SendNotification();
+  fixture.application.Render(500);
+  fixture.application.SendNotification();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 1), 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 0), 0u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Catches a Dialog dismissed during its enter transition that is reported at all.
+int UtcDaliDialogShowingBridgeNavigatorDismissDuringEnterSilentP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  fixture.navigator.Push(pageA, false);
+  fixture.Render();
+  fixture.capture.Clear();
+
+  auto dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(true);
+  DALI_TEST_CHECK(dialog.Post(fixture.navigator, options));
+  fixture.Render();
+  dialog.Dismiss(true);
+  fixture.application.SendNotification();
+  fixture.application.Render(500);
+  fixture.application.SendNotification();
+  fixture.application.Render(500);
+  fixture.application.SendNotification();
+  fixture.capture.Tick(22u);
+  DALI_TEST_CHECK(!dialog.IsPosted());
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 1), 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, dialog, 0), 0u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Catches a highlight in a page that an animated Push reports as hidden before the transition finishes.
+int UtcDaliHighlightShowingFalseAfterPushTransitionP(void)
+{
+  NavigatorEventFixture fixture;
+  auto pageA = AbsoluteLayout::New();
+  auto pageB = AbsoluteLayout::New();
+  auto a     = TextButton::New("A");
+  pageA.Add(a);
+  fixture.navigator.Push(pageA, false);
+  fixture.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::View::GrabAccessibilityHighlight(a));
+  fixture.capture.Clear();
+
+  fixture.navigator.Push(pageB, true);
+  fixture.Render();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, a, 0), 0u, TEST_LOCATION);
+
+  fixture.application.SendNotification();
+  fixture.application.Render(500);
+  fixture.application.SendNotification();
+  fixture.application.Render(500);
+  fixture.application.SendNotification();
+  fixture.capture.Tick(22u);
+  DALI_TEST_EQUALS(CountShowing(fixture.capture, a, 0), 1u, TEST_LOCATION);
+  END_TEST;
+}
+
 // The focus that Navigator moves into the pushed page reaches accessibility clients.
 int UtcDaliNavigatorPushEmitsFocusedForIncomingP(void)
 {
