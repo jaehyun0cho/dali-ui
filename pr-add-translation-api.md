@@ -1,70 +1,95 @@
 ### Summary
-- dali-ui 같은 라이브러리가 actor subtree를 애플리케이션과 다른 language로 보여 줄 때 쓰는 integration API Integration::Translation::GetText() / GetPluralText()를 추가합니다. 호출할 때마다 language를 받아 gettext 메시지를 번역합니다.
-- 앱이 직접 부르는 API가 아니라 actor의 language를 아는 라이브러리가 부르는 API라서 integration API로 둡니다.
-- adaptor 코드는 환경변수(LANGUAGE 등)나 locale을 바꾸지 않습니다. Tizen에서는 app-core의 조회 API를 쓰고, Ubuntu 계열과 Windows에서는 adaptor가 .mo 파일을 직접 읽습니다.
+- dali-ui 같은 라이브러리가 actor subtree를 애플리케이션과 다른 language로 보여 줄 때 쓰는 integration API `Integration::Translation::GetText()` / `GetPluralText()`를 추가합니다. 호출할 때마다 language를 받아 gettext 메시지를 번역합니다.
+- Tizen은 app-core 1.29.0의 조회 API를 쓰고, Ubuntu 계열과 Windows는 adaptor가 .mo 파일을 직접 읽습니다. adaptor는 환경변수나 locale을 바꾸지 않습니다.
+- 다른 language를 요청하면 그 language의 번역문을, 없으면 원문(msgid)을 돌려줍니다. OS와 관계없이 같은 규칙입니다.
 
 ### Why
-- gettext의 dgettext() / dngettext()는 프로세스의 language(LANGUAGE 환경변수, LC_MESSAGES)로만 번역하고, 호출마다 language를 받는 함수가 없습니다.
-- 호출할 때마다 LANGUAGE나 locale을 바꿨다가 되돌리면 프로세스 전체의 상태가 바뀝니다. 그동안 다른 thread와 다른 코드의 번역도 바뀌고 thread-safe하지도 않아서 이 방법은 쓰지 않습니다.
-- Tizen은 app-core 1.29.0부터 language를 받는 조회 API(app_core_locale_manager_get_text() / get_plural_text())를 제공하므로 그것을 씁니다. 플랫폼이 제공하는 방법을 그대로 따르는 것입니다.
-- 다른 OS에는 그런 API가 없어서, adaptor가 gettext와 같은 .mo 파일을 gettext와 같은 규칙으로 찾아 읽습니다. 앱이 gettext용으로 설치한 .mo 파일을 그대로 쓰므로 따로 준비할 것이 없습니다.
+- `dgettext()`는 프로세스의 language로만 번역하고, 호출마다 language를 받는 함수가 없습니다. 호출할 때마다 `LANGUAGE`나 locale을 바꾸면 다른 thread를 포함한 프로세스 전체가 영향을 받고 thread-safe하지도 않아서 이 방법은 쓰지 않습니다.
+- Tizen은 app-core가 제공하는 조회 API(`app_core_locale_manager_get_text()` / `get_plural_text()`)를 씁니다. 다른 OS에는 그런 API가 없어서, 앱이 설치한 .mo 파일을 adaptor가 gettext와 같은 규칙으로 읽습니다.
+- 같은 요청에는 OS와 관계없이 같은 결과가 나오도록 .mo parser를 Tizen(glibc) 결과에 맞췄습니다. 다만 **glibc의 결함이나 한계는 따라 하지 않습니다.** 따라 하면 glibc가 나중에 고쳐졌을 때 Tizen만 조용히 번역하게 되기 때문입니다. .mo parser가 번역하지 않는 것은 보안·안전 때문이거나 올바른 번역을 만들 수 없는 경우뿐입니다.
 
 ### How a message is translated
-판단 순서
-1. language가 ""이거나 애플리케이션 language면 dgettext() / dngettext()로 번역합니다.
-2. 아니면 OS별 방법으로 그 language에서 찾습니다. Tizen은 app-core, Ubuntu 계열과 Windows는 .mo 파일입니다. .mo 파일은 프로세스 main thread에서만 읽고, 다른 thread에서는 dgettext()로 번역합니다. Android와 macOS는 찾지 않고 원문을 돌려줍니다.
-3. 찾아서 번역이 있으면 번역문, 찾았지만 번역이 없으면 원문을 돌려줍니다. 찾는 것 자체를 할 수 없으면 dgettext()로 번역합니다. 단, Tizen에서 app-core가 오류를 돌려주면 원문을 돌려줍니다.
 
-애플리케이션 language는 LocaleContext::GetLocaleName()입니다. 시스템 locale을 따르며, 프로세스의 gettext가 번역하는 language와 같습니다. domain이 ""이면 현재 기본 domain(textdomain())을 씁니다. app-core에는 ""를 그대로 넘기고, app-core도 프로세스의 기본 domain을 씁니다.
+```mermaid
+flowchart LR
+    call(["GetText()<br/>GetPluralText()"]) --> appLang{"language가 빈 문자열<br/>또는 애플리케이션 language?"}
+    appLang -->|예| gettext["dgettext() / dngettext()<br/>시스템 locale 기준 번역"]
+    appLang -->|아니오| os{"OS"}
+    os -->|"Ubuntu 계열, Windows"| mo[".mo 파일 조회"]
+    os -->|Tizen| api{"app-core에<br/>조회 API가 있음?"}
+    api -->|없음| gettext
+    api -->|있음| appcore["app-core 조회"]
+    mo -->|번역 있음| translated["번역문"]
+    mo -->|그 밖| msgid["원문 (msgid)"]
+    appcore -->|번역 있음| translated
+    appcore -->|그 밖| msgid
+```
 
-dgettext() / dngettext()로 번역하는 경우 (시스템 locale 기준)
-- language가 ""이거나 애플리케이션 language와 같을 때. 지금 앱이 gettext로 번역하는 것과 결과가 같으므로 따로 찾지 않습니다. GetLocaleName()은 codeset('.' 뒤)을 뺀 이름이라 '.' 앞까지만 비교합니다. 애플리케이션 language가 ko_KR이면 "ko_KR.UTF-8"도 같은 language입니다.
-- Ubuntu 계열과 Windows에서, 프로세스 main thread가 아닌 thread(예: UI-thread 모드의 UI thread)에서 불렀을 때
-- 요청한 language를 찾아볼 수 없을 때. 이 API가 없을 때 보이던 텍스트로 돌아가는 것입니다.
-  - Tizen: 조회 API가 없는 app-core로 빌드한 경우
-  - .mo: 파일 이름이 될 수 없는 domain, 있지만 열 수 없는 catalog(권한 등), 잘못되었거나 32MiB보다 크거나 UTF-8이 아닌 catalog, 0으로 나누는 Plural-Forms 식, 메모리 부족
+- **애플리케이션 language**(`LocaleContext::GetLocaleName()`, 시스템 locale)나 `""`를 요청하면 `dgettext()`로 번역합니다. `.` 앞까지만 비교하므로 `ko_KR`과 `"ko_KR.UTF-8"`은 같은 language입니다.
+- **다른 language**는 Tizen은 app-core로, 그 밖의 OS는 .mo 파일에서 찾습니다. 번역이 없으면 원문을 돌려주는데, `GetPluralText()`는 `quantity`가 1이면 `resourceId`, 아니면 `pluralResourceId`입니다. app-core가 오류를 돌려줘도 원문입니다.
+- **예외:** 조회 API가 없는 app-core로 빌드한 Tizen은 다른 language도 `dgettext()`로 번역합니다. Android와 macOS는 gettext가 없어서 언제나 원문입니다(이번 범위 밖).
+- **인자:** gettext·app-core처럼 C 문자열로 다루므로 첫 NUL에서 끝납니다. ID가 비어 있으면 빈 문자열을, `domain`이 `""`이면 기본 domain을 씁니다.
+- **thread:** event thread에서 부릅니다. thread에 따라 번역 방법을 바꾸지 않습니다. UI-thread 모드는 Tizen에만 있고, app-core 조회는 어느 thread에서나 됩니다.
 
-app-core API로 번역하는 경우 (Tizen)
-- language가 ""도 애플리케이션 language도 아니고, app-core에 app_core_locale_manager_get_text() / get_plural_text()가 있을 때. domain과 language를 받은 그대로 넘기고, 돌려받은 텍스트를 그대로 돌려줍니다.
-- 어느 thread에서나 부릅니다. UI-thread 모드에서는 event thread가 프로세스 main thread가 아니어서, main thread로 제한하면 이 모드에서는 다른 language를 쓸 수 없기 때문입니다. app-core의 이 API는 어느 thread에서나 부를 수 있습니다.
-- API가 있는지는 빌드할 때 app_core_base.h의 선언으로 확인합니다(APP_CORE_LOCALE_TEXT_AVAILABLE). 버전 대신 선언을 보는 것은 backport된 app-core도 찾기 위해서입니다.
-- 참고: LANGUAGE와 다른, 설치된 language를 처음 조회하면 app-core가 프로세스의 LANGUAGE를 비웁니다. 그 뒤 프로세스의 gettext는 LC_MESSAGES를 따릅니다. adaptor가 아니라 app-core가 하는 동작입니다.
+#### .mo 파일을 읽는 방법 (Ubuntu 계열, Windows)
+- **검색 순서:** gettext와 같은 파일을 같은 순서로 찾습니다. 위치는 `bindtextdomain(domain, nullptr)` directory 아래의 `<이름>/LC_MESSAGES/<domain>.mo`입니다.
+  - `ko_KR`이면 `ko_KR.UTF-8` → `ko_KR.utf8` → `ko_KR` → `ko.UTF-8` → `ko.utf8` → `ko` 순서입니다.
+  - `sr_RS@latin`이면 app-core처럼 `sr_RS.UTF-8@latin`으로 바꿔 이름 12개를 찾습니다.
+- **쓸 수 없는 catalog:** 형식이 잘못되었거나, 지금 열 수 없거나, charset을 알 수 없는 catalog는 건너뛰고 다음 catalog에서 찾습니다. 열지 못한 catalog는 다음 조회 때 다시 열어 봅니다.
+- **charset:** UTF-8이 아닌 catalog는 iconv로 변환합니다(Windows는 GNU libiconv). 변환할 수 없는 번역은 쓰지 않습니다.
+  - glibc가 UTF-8로 보는 이름(`UTF-8`, `UTF8`, `ISO-IR-193`, `//TRANSLIT` 접미사 등)과 뜻이 분명한 표기(`UTF_8`, `us_ascii`)는 iconv 없이 판단하므로 Windows에서도 결과가 같습니다.
+- **`Plural-Forms`:** 재귀 없이 미리 만든 계산 순서로 계산하므로 깊이 한도가 없습니다. `?:`, `&&`, `||`는 필요한 쪽만 계산합니다.
+- **번역하지 않는 language:** `C`·`POSIX`와 directory 이름이 될 수 없는 language(`/`, `.`, `..`; Windows는 `\`도)는 번역하지 않습니다.
+- **크기와 cache:** catalog 크기 제한은 없고, 읽은 catalog는 경로별로 cache합니다. 메모리가 모자라면 원문을 돌려줍니다.
 
-.mo 파일을 읽어 번역하는 경우 (Ubuntu, LIBUV_X11, GLIB_X11, Windows)
-- language가 ""도 애플리케이션 language도 아니고, 프로세스 main thread에서 불렀을 때
-- gettext와 같은 파일을 같은 순서로 찾습니다. 파일은 bindtextdomain(domain, nullptr)이 돌려주는 directory 아래의 "이름/LC_MESSAGES/domain.mo"이고, 이름은 ko_KR이면 ko_KR.UTF-8, ko_KR.utf8, ko_KR, ko.UTF-8, ko.utf8, ko 순서입니다. 앞 catalog에 메시지가 없으면 다음 catalog에서 찾습니다.
-- 읽은 catalog는 경로별로 cache합니다. domain을 다른 directory에 다시 bind하면 경로가 바뀌므로 바로 새 catalog를 씁니다.
+#### Tizen과 결과가 다른 경우
+Tizen 칸은 app-core 1.29.0 코드와, app-core와 같은 순서로 glibc 2.42를 부른 시험으로 확인한 결과입니다.
 
-원문(msgid)을 그대로 돌려주는 경우
-- Tizen: app-core가 원문을 돌려줄 때. 번역이 없을 때이며, 설치되지 않은 language나 locale 이름이 아닌 값(예: "ko-KR")도 여기에 해당합니다. 이 두 경우에는 app-core가 에러 로그를 남깁니다.
-- Tizen: app-core가 오류를 돌려줄 때(예: app-core 애플리케이션 밖에서 부른 경우). 애플리케이션 language가 아닌 language를 요청했으므로 번역이 없을 때와 같이 처리합니다. 이때 adaptor의 에러 로그는 language나 오류 코드가 바뀔 때만 남깁니다.
-- .mo: 어느 catalog에도 번역이 없거나 그 language의 catalog가 없을 때. language가 locale 이름 형식인지는 검사하지 않으므로 "ko-KR"도 그 이름의 directory를 찾고, 보통은 없어서 원문이 됩니다.
-- .mo: language가 "C"나 "POSIX"일 때. gettext도 번역하지 않습니다.
-- .mo: language가 directory 이름이 될 수 없을 때('/', '\', NUL이 있거나 "."나 ".."). language로 파일 경로를 만들기 때문에, "../" 같은 값으로 bind된 directory 밖의 파일을 읽지 못하게 하려는 것입니다.
-- Android, macOS: 언제나. gettext가 없고, 이번 범위 밖입니다.
-- 원문은 GetText()면 resourceId입니다. GetPluralText()면 quantity가 1일 때 resourceId, 아니면 pluralResourceId입니다(app-core와 같은 규칙).
-- resourceId(GetPluralText()는 pluralResourceId도)가 비어 있으면 원문 대신 빈 문자열을 돌려줍니다.
+| 상황 | Tizen | .mo | 구분 |
+|---|---|---|---|
+| 열 수 없던 catalog가 나중에 읽을 수 있게 됨 | 다시 열지 않음 | 다시 열어 번역 | glibc 결함·한계 |
+| glibc가 모르는 UTF-8·ASCII 표기 (`UTF_8`, `U.T.F.8`, `us_ascii`) | 건너뜀 | 번역 | glibc 결함·한계 |
+| UTF-16·UCS-2·UTF-32 catalog, shift 상태로 끝나는 ISO-2022-KR 번역문 | 끝의 NUL까지 변환하다 실패해 버림 | 번역 | glibc 결함·한계 |
+| 48바이트보다 작은 catalog, hash table이 없는 minor revision catalog | 건너뜀 | 번역 | glibc 결함·한계 |
+| hash table을 0으로 채운 catalog, hash table 없이 정렬되지 않은 표 | 메시지를 (일부) 찾지 못함 | 모두 찾음 | glibc 결함·한계 |
+| 위치가 파일 밖인 항목 (잘린 파일 등) | 잘린 번역문을 그대로 돌려주거나 SIGSEGV | 그 항목만 빼고 번역 ¹ | glibc 결함·한계 |
+| glibc parser 한도를 넘는 `Plural-Forms` 식 (괄호 9996단계, `?:` 약 2500단계 이상) | 기본 규칙 `n != 1` | 식을 계산 | glibc 결함·한계 |
+| 항이 아주 많은 `Plural-Forms` 식 (예: 100만 개) | SIGSEGV | 식을 계산 | glibc 결함·한계 |
+| `ko_KR.utf8`처럼 codeset을 정규화한 directory에만 있는 catalog | 프로세스의 첫 조회에서만 찾음 | 언제나 찾음 | glibc 결함·한계 |
+| system locale로 만들 수 없는 language (설치되지 않음, `ko-KR`) | 원문 | catalog가 있으면 번역 | app-core 한계 |
+| `/`가 들어간 domain (`x/t`, `../t`; Windows는 `x\t`도) | 그 경로의 파일을 읽음 | 원문 | 보안: bind된 directory 밖을 읽지 않음 |
+| 실제로 0으로 나누게 되는 `Plural-Forms` 식 | SIGFPE | 그 catalog의 복수형을 쓰지 않음 | 안전 |
+| system-dependent 영역에만 있는 메시지 (msgfmt 0.22 미만, `--no-redundancy`, 64-bit glibc의 FAST16·FAST32 매크로) | 번역 | 찾지 못함 | .mo 한계 (필요하면 따로 지원) |
+
+¹ header나 descriptor 표가 파일 밖이면, 또는 header를 찾지 못했는데 원문이 파일 밖인 항목이 있으면 올바른 번역을 보장할 수 없으므로 catalog 전체를 쓰지 않습니다.
+
+> [!NOTE]
+> Tizen에서 `LANGUAGE`와 다른, 설치된 language를 처음 조회하면 app-core가 프로세스의 `LANGUAGE`를 비웁니다. 그 뒤 프로세스의 gettext는 `LC_MESSAGES`를 따릅니다. adaptor가 아니라 app-core가 하는 동작입니다.
 
 ### Changes
-- integration-api/localization/translation.h/.cpp: 새 integration API와 위 동작 문서. 헤더는 integration-api/localization/에 설치합니다.
-- internal/localization/: 새 모듈. module-list.cmake에 등록하고, 7개 profile이 localization/file.list의 profile별 목록을 씁니다. 구성은 clipboard 모듈과 같습니다.
-  - common/translation-impl.*: 위 판단 순서와, 조회 결과에 따라 번역문, 원문, dgettext() 번역 중 하나를 고르는 SelectText
-  - common/translation-backend.h: OS별 구현이 정의하는 함수와 조회 결과(TRANSLATED, NOT_FOUND, FAILED)
-  - common/translation-gettext.cpp: dgettext() / dngettext() 번역 (Tizen, Ubuntu 계열, Windows)
-  - tizen/translation-impl-tizen.cpp: app-core 조회
-  - common/mo-catalog.*, common/translation-mo.cpp: .mo parser와 이를 쓰는 조회 (Ubuntu 계열, Windows). 양쪽 byte order와 revision을 처리하고 Plural-Forms 식을 계산합니다.
-  - generic/translation-impl-generic.cpp: Android, macOS용. 언제나 원문을 돌려줍니다.
-- deps-check.cmake: app-core 조회 API 선언 검사. windows-profile.cmake: libintl 링크. dali-adaptor.spec: integration-api/localization/* 패키징
-- utc-Dali-Translation.cpp: UTC 30개. .mo parser, 복수형 식, catalog 검색 순서, 처리 순서(호출할 때마다 현재 애플리케이션 language와 비교하는지 포함), 실패와 번역 없음의 구분, 경로로 쓸 수 없는 language와 형식이 다른 language, cache, 읽을 수 없는 catalog를 검사합니다.
-- 확인 범위: Ubuntu에서는 이전 버전을 빌드하고 UTC 29개를 실행해 통과했고, 그 뒤의 변경(UTC 1개 추가, app-core 1.29.0 대응)은 문법 검사만 했습니다. Tizen 구현(app-core 1.29.0 헤더)과 generic 구현도 문법 검사만 했고, Tizen, Windows, Android, macOS 빌드는 확인하지 못했습니다.
+
+| 파일 | 변경 |
+|---|---|
+| `dali/integration-api/localization/translation.h`, `translation.cpp` | 새 integration API와 동작 문서 |
+| `dali/internal/localization/common/translation-impl.*`, `translation-backend.h` | 인자를 첫 NUL에서 끊고 번역 방법과 결과(`SelectText`)를 고름. OS별 backend 함수 선언 |
+| `dali/internal/localization/common/translation-gettext.cpp` | `dgettext()` / `dngettext()` 번역 |
+| `dali/internal/localization/tizen/translation-impl-tizen.cpp` | app-core 조회 |
+| `dali/internal/localization/common/mo-catalog.*`, `translation-mo.cpp` | .mo parser(byte order·revision, `Plural-Forms`, iconv 변환, 깨진 항목 처리)와 catalog 검색·cache |
+| `dali/internal/localization/generic/translation-impl-generic.cpp` | Android, macOS: 언제나 원문 |
+| `dali/internal/localization/file.list`, `dali/integration-api/file.list`, `build/tizen/*`, `packaging/dali-adaptor.spec` | 모듈 등록(7개 profile), app-core 조회 API 선언 검사(backport도 찾도록 버전 대신 선언을 봄), Windows의 libintl·libiconv 링크, 헤더 설치·패키징 |
+| `automated-tests/src/dali-adaptor-internal/utc-Dali-Translation.cpp`, `CMakeLists.txt` | UTC 43개: .mo 형식과 깨진 catalog, charset, `Plural-Forms`, catalog 검색 순서, 처리 순서, 위 표의 차이 |
+
+**확인 범위**: Ubuntu(Debug)로 빌드하고 `utc-Dali-Translation.cpp`의 UTC 43개를 모두 실행해 통과했습니다. Tizen(조회 API 있음/없음)과 generic 구현, 그리고 Windows 분기(`-D_WIN32`)는 문법 검사만 했습니다. Tizen, Windows, Android, macOS 빌드는 확인하지 못했습니다.
 
 ### Examples
-    #include <dali/integration-api/localization/translation.h>
+```cpp
+#include <dali/integration-api/localization/translation.h>
 
-    // Text of a subtree whose language is "ko_KR".
-    std::string title = Dali::Integration::Translation::GetText("IDS_TITLE", "myapp", "ko_KR");
+// Text of a subtree whose language is "ko_KR".
+std::string title = Dali::Integration::Translation::GetText("IDS_TITLE", "myapp", "ko_KR");
 
-    // Plural form selected by the catalog's Plural-Forms rule.
-    std::string files = Dali::Integration::Translation::GetPluralText("IDS_FILE", "IDS_FILES", count, "myapp", "ru_RU");
+// Plural form selected by the catalog's Plural-Forms rule.
+std::string files = Dali::Integration::Translation::GetPluralText("IDS_FILE", "IDS_FILES", count, "myapp", "ru_RU");
+```
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
