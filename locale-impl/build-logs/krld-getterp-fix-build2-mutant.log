@@ -1,0 +1,25 @@
+BUILDING ONLY dali
+Building dali
+Got all files
+Detected C++ compiler: , C compiler: 
+Using ccache C++ wrapper: /usr/lib/ccache/g++ , C wrapper: /usr/lib/ccache/gcc 
+CMake Deprecation Warning at CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Building: /home/jae/dali/lang-build/krld-src/automated-tests/src/dali
+-- BINDIR: /home/jae/dali/lang-build/krld-src/automated-tests/build/src/dali
+-- Configuring done (0.2s)
+-- Generating done (0.3s)
+-- Build files have been written to: /home/jae/dali/lang-build/krld-src/automated-tests/build
+[  1%] Built target SampleAddOn
+[  1%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/tct-dali-core.cpp.o
+[  1%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SystemLayoutDirection.cpp.o
+[  2%] Linking CXX executable tct-dali-core
+[100%] Built target tct-dali-core
+Build succeeded

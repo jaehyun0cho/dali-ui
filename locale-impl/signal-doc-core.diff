@@ -1,0 +1,44 @@
+diff --git a/dali/public-api/actors/actor.h b/dali/public-api/actors/actor.h
+index 4d09e1ad2..339643f62 100644
+--- a/dali/public-api/actors/actor.h
++++ b/dali/public-api/actors/actor.h
+@@ -3172,34 +3172,15 @@ public: // Signals
+    * actor: The actor whose effective language has changed.
+    * language: The new effective language of the actor.
+    *
+-   * The effective language is compared with the value last notified to the actor, and the signal is emitted
+-   * with the current effective language if they differ, when SetLanguage() changes the explicit language of the
+-   * actor or of an ancestor, when the actor or an ancestor is added to a parent (Add(), InsertAbove(),
+-   * InsertBelow()), and when the default language changes. For an ancestor, the actor is compared only if
+-   * neither the actor nor any actor between them has an explicit language. It is not emitted when the actor or an
+-   * ancestor is removed from its parent (Remove(), Unparent(), RemoveAll(), destruction of the parent); the actor
+-   * is compared at the next of these events that applies to it instead. An actor that has an explicit language on
+-   * itself or an ancestor keeps its effective language when the default language changes, so it is notified
+-   * then only if a callback changed the default language before a call in progress notified it. The order in
+-   * which actors are notified of a default language change is unspecified. The first non-empty default language
+-   * is not notified.
++   * The signal is emitted when SetLanguage() changes the explicit language of this actor or an ancestor, when
++   * this actor or an ancestor is added to a parent, and when the default language changes, if the effective
++   * language then differs from the value last notified to this actor.
++   * It is not emitted when this actor or an ancestor is removed from its parent or the parent is destroyed.
++   * The first non-empty default language is not notified.
+    *
+    * @SINCE_3_0.4
+    * @return The signal to connect to
+    * @pre The Actor has been initialized.
+-   * @note The value last notified starts as the effective language at the first call of this method, so connect
+-   *       before calling SetLanguage(); earlier changes are not notified.
+-   * @note The signal is emitted after the subtree has been traversed, and each emission passes the effective
+-   *       language at the moment it starts, so a change made by a callback to the tree or a language is reflected
+-   *       in the emissions that follow. All callbacks of one emission receive the same value: if a callback changes
+-   *       the effective language of this actor, the callbacks after it still receive the value of that emission,
+-   *       and the actor is notified again with the newest value after the callbacks return. So a callback that
+-   *       changes it on every call keeps the emission going, and the call that started the emission (e.g.
+-   *       SetLanguage()) never returns.
+-   * @note When DALi is not running on the calling thread, e.g. in a destructor that runs at program exit after
+-   *       DALi has shut down, this returns a signal that is never emitted. Connecting to it and
+-   *       disconnecting from it remain safe on the event thread; this signal is shared by all actors and is not
+-   *       thread-safe.
+    */
+   LanguageChangedSignalType& LanguageChangedSignal();
+ 

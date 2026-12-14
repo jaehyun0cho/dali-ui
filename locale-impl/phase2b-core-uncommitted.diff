@@ -1,0 +1,841 @@
+diff --git a/automated-tests/src/dali/utc-Dali-DefaultLayoutDirection.cpp b/automated-tests/src/dali/utc-Dali-DefaultLayoutDirection.cpp
+index 4924e6958..a8e6b90cd 100644
+--- a/automated-tests/src/dali/utc-Dali-DefaultLayoutDirection.cpp
++++ b/automated-tests/src/dali/utc-Dali-DefaultLayoutDirection.cpp
+@@ -66,6 +66,35 @@ struct DirectionRecorder
+   std::vector<DirectionRecord>& mRecords;
+ };
+ 
++struct PropertySetRecord
++{
++  Handle          object;         ///< The object whose PropertySetSignal was emitted
++  Property::Index index;          ///< The property index passed to the callback
++  Property::Value value;          ///< The value passed to the callback
++  size_t          directionCount; ///< The number of DirectionRecords that existed when the callback was called
++};
++
++/**
++ * Functor that records the emissions of PropertySetSignal, with the number of
++ * LayoutDirectionChangedSignal emissions that were recorded before each of them.
++ */
++struct PropertySetRecorder
++{
++  PropertySetRecorder(std::vector<PropertySetRecord>& records, const std::vector<DirectionRecord>& directionRecords)
++  : mRecords(records),
++    mDirectionRecords(directionRecords)
++  {
++  }
++
++  void operator()(Handle& object, Property::Index index, Property::Value value)
++  {
++    mRecords.push_back({object, index, value, mDirectionRecords.size()});
++  }
++
++  std::vector<PropertySetRecord>&     mRecords;
++  const std::vector<DirectionRecord>& mDirectionRecords;
++};
++
+ /**
+  * Creates a scene on a new surface. The test deletes the surface at its end.
+  * Call ProcessNewScenes() afterwards, except from a signal callback.
+@@ -112,15 +141,15 @@ int UtcDaliCoreSetDefaultLayoutDirectionP(void)
+   explicitChild.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+   secondRoot.Add(secondChild);
+ 
+-  // The default layout direction is LEFT_TO_RIGHT before the first call, and the root layers inherit
+-  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  // The default layout direction is LEFT_TO_RIGHT before the first call. A root layer returns the direction it uses
++  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(firstRoot.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(secondRoot.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+ 
+-  // The root layer of every scene uses it, and so do the actors that inherit from the root layers
++  // The root layer of every scene takes it, and so do the actors that inherit from the root layers
+   DALI_TEST_EQUALS(firstRoot.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(secondRoot.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+@@ -130,16 +159,21 @@ int UtcDaliCoreSetDefaultLayoutDirectionP(void)
+   DALI_TEST_EQUALS(explicitChild.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(grandChild.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+-  // The root layers still inherit, so the layout direction set on them is INHERIT
+-  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(firstRoot.GetProperty<int>(Actor::Property::LAYOUT_DIRECTION), static_cast<int>(LayoutDirection::INHERIT), TEST_LOCATION);
++  // The root layers return the new direction, never INHERIT, and they still follow the default layout direction
++  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(firstRoot.GetProperty<int>(Actor::Property::LAYOUT_DIRECTION), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
++  DALI_TEST_EQUALS(firstRoot.GetCurrentProperty<int>(Actor::Property::LAYOUT_DIRECTION), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
+   DALI_TEST_EQUALS(firstRoot.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
+   DALI_TEST_EQUALS(firstRoot.GetProperty<int>(DevelActor::Property::LAYOUT_DIRECTION_LEGACY), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
+ 
++  // An actor that inherits from a root layer still returns INHERIT
++  DALI_TEST_EQUALS(child.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+ 
+-  DALI_TEST_EQUALS(firstRoot.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(secondRoot.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(secondChild.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+@@ -161,9 +195,12 @@ int UtcDaliCoreSetDefaultLayoutDirectionExplicitRootLayerP(void)
+   Actor child      = Actor::New();
+   firstRoot.Add(child);
+ 
+-  // Setting the direction that the root layer already uses is enough: the root layer no longer inherits
++  // Setting the direction that the root layer already returns is enough: from then on the direction is set
++  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(firstRoot.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
+   firstRoot.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+   DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(firstRoot.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), false, TEST_LOCATION);
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+ 
+@@ -172,9 +209,10 @@ int UtcDaliCoreSetDefaultLayoutDirectionExplicitRootLayerP(void)
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(secondRoot.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+ 
+-  // A root layer set through the property is not changed either
++  // A root layer set through the property, again to the direction it already returns, is not changed either
+   secondRoot.SetProperty(Actor::Property::LAYOUT_DIRECTION, LayoutDirection::RIGHT_TO_LEFT);
+   DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(secondRoot.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), false, TEST_LOCATION);
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+ 
+@@ -192,18 +230,26 @@ int UtcDaliCoreSetDefaultLayoutDirectionLegacyPropertiesP(void)
+ 
+   Layer rootLayer = application.GetScene().GetRootLayer();
+ 
+-  // The legacy direction property sets the direction, so the root layer no longer inherits
++  // A root layer follows the default layout direction until a direction is set on it
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
++
++  // The legacy direction property sets the direction, so the root layer no longer follows
+   rootLayer.SetProperty(DevelActor::Property::LAYOUT_DIRECTION_LEGACY, LayoutDirection::LEFT_TO_RIGHT);
+   DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), false, TEST_LOCATION);
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+   DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+-  // The legacy inherit flag makes the root layer use the default layout direction again
++  // The legacy inherit flag makes the root layer follow again. It keeps its direction until the default is next set
+   rootLayer.SetProperty(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY, true);
+-  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++
++  // The same value is applied to it
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(rootLayer.GetProperty<int>(DevelActor::Property::LAYOUT_DIRECTION_LEGACY), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
+ 
+   // Clearing the flag keeps the current direction as the direction set on the root layer
+   rootLayer.SetProperty(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY, false);
+@@ -232,7 +278,7 @@ int UtcDaliCoreSetDefaultLayoutDirectionRootLayerLanguageP(void)
+   explicitRoot.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+ 
+   // The language of a root layer does not set its layout direction
+-  DALI_TEST_EQUALS(inheritingRoot.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(inheritingRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(inheritingRoot.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+@@ -277,7 +323,7 @@ int UtcDaliCoreSetDefaultLayoutDirectionSignalP(void)
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+ 
+-  // The root layer that inherits is notified, then the actor that inherits from it.
++  // The root layer that follows is notified, then the actor that inherits from it.
+   // The root layer whose layout direction has been set is not notified, nor is its child.
+   DALI_TEST_EQUALS(records.size(), 2u, TEST_LOCATION);
+   DALI_TEST_CHECK(records[0].actor == inheritingRoot);
+@@ -285,7 +331,7 @@ int UtcDaliCoreSetDefaultLayoutDirectionSignalP(void)
+   DALI_TEST_CHECK(records[1].actor == inheritingChild);
+   DALI_TEST_EQUALS(records[1].direction, LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+ 
+-  // The same value is not notified again
++  // The same value changes no layout direction, so this signal is not emitted again
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+   DALI_TEST_EQUALS(records.size(), 2u, TEST_LOCATION);
+ 
+@@ -301,6 +347,64 @@ int UtcDaliCoreSetDefaultLayoutDirectionSignalP(void)
+   END_TEST;
+ }
+ 
++int UtcDaliCoreSetDefaultLayoutDirectionPropertySetSignalP(void)
++{
++  TestApplication application;
++  tet_infoline("Testing Dali::Handle::PropertySetSignal of the root layers when the default layout direction is set");
++
++  TestRenderSurface*       surface = nullptr;
++  Dali::Integration::Scene scene   = CreateSceneWithSurface(surface);
++  ProcessNewScenes(application);
++
++  Layer followingRoot = application.GetScene().GetRootLayer();
++  Layer explicitRoot  = scene.GetRootLayer();
++  Actor child         = Actor::New();
++  followingRoot.Add(child);
++  explicitRoot.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
++
++  std::vector<DirectionRecord>   directionRecords;
++  std::vector<PropertySetRecord> propertySetRecords;
++  followingRoot.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(directionRecords));
++  child.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(directionRecords));
++  followingRoot.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
++  explicitRoot.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
++  child.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
++
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++
++  // Only the root layer that follows is notified, as when Actor::Property::LAYOUT_DIRECTION is set on it:
++  // after the layout directions have changed, and with the value that the root layer now returns
++  DALI_TEST_EQUALS(propertySetRecords.size(), 1u, TEST_LOCATION);
++  DALI_TEST_CHECK(propertySetRecords[0].object == followingRoot);
++  DALI_TEST_EQUALS(propertySetRecords[0].index, static_cast<Property::Index>(Actor::Property::LAYOUT_DIRECTION), TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].value.GetType(), Property::INTEGER, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].value.Get<int>(), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].value.Get<int>(), followingRoot.GetProperty<int>(Actor::Property::LAYOUT_DIRECTION), TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].directionCount, 2u, TEST_LOCATION);
++
++  // The notification does not set the layout direction: the root layer still follows the default layout direction
++  DALI_TEST_EQUALS(followingRoot.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
++
++  // The same value is notified again, although no layout direction changes
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++  DALI_TEST_EQUALS(directionRecords.size(), 2u, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords.size(), 2u, TEST_LOCATION);
++  DALI_TEST_CHECK(propertySetRecords[1].object == followingRoot);
++  DALI_TEST_EQUALS(propertySetRecords[1].value.Get<int>(), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
++
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
++  DALI_TEST_EQUALS(propertySetRecords.size(), 3u, TEST_LOCATION);
++  DALI_TEST_CHECK(propertySetRecords[2].object == followingRoot);
++  DALI_TEST_EQUALS(propertySetRecords[2].value.Get<int>(), static_cast<int>(LayoutDirection::LEFT_TO_RIGHT), TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[2].directionCount, 4u, TEST_LOCATION);
++  DALI_TEST_EQUALS(followingRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++
++  directionRecords.clear();
++  propertySetRecords.clear();
++  delete surface;
++  END_TEST;
++}
++
+ int UtcDaliCoreSetDefaultLayoutDirectionInheritN(void)
+ {
+   TestApplication application;
+@@ -309,12 +413,16 @@ int UtcDaliCoreSetDefaultLayoutDirectionInheritN(void)
+   Layer rootLayer = application.GetScene().GetRootLayer();
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+ 
+-  std::vector<DirectionRecord> records;
+-  rootLayer.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(records));
++  std::vector<DirectionRecord>   directionRecords;
++  std::vector<PropertySetRecord> propertySetRecords;
++  rootLayer.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(directionRecords));
++  rootLayer.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
+ 
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::INHERIT);
+ 
+-  DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
++  // Nothing is applied and nothing is notified
++  DALI_TEST_EQUALS(directionRecords.size(), 0u, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords.size(), 0u, TEST_LOCATION);
+   DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+ 
+   // The default layout direction is unchanged: the root layer of a new scene starts with it
+@@ -323,7 +431,8 @@ int UtcDaliCoreSetDefaultLayoutDirectionInheritN(void)
+   ProcessNewScenes(application);
+   DALI_TEST_EQUALS(scene.GetRootLayer().GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+ 
+-  records.clear();
++  directionRecords.clear();
++  propertySetRecords.clear();
+   delete surface;
+   END_TEST;
+ }
+@@ -340,8 +449,10 @@ int UtcDaliCoreSetDefaultLayoutDirectionNewSceneP(void)
+   Layer                    rootLayer = scene.GetRootLayer();
+   ProcessNewScenes(application);
+ 
+-  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  // The new root layer returns the default layout direction and follows it
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
+ 
+   // The default camera, which the scene adds to the root layer, inherits it
+   CameraActor camera = scene.GetRenderTaskList().GetTask(0u).GetCameraActor();
+@@ -353,7 +464,7 @@ int UtcDaliCoreSetDefaultLayoutDirectionNewSceneP(void)
+ 
+   // The new root layer follows the next change
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+-  DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(camera.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+@@ -379,7 +490,7 @@ int UtcDaliCoreSetDefaultLayoutDirectionBeforeSceneP(void)
+   application.InitializeCore();
+ 
+   Layer rootLayer = application.GetScene().GetRootLayer();
+-  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+ 
+   END_TEST;
+@@ -429,7 +540,7 @@ int UtcDaliCoreSetDefaultLayoutDirectionCallbackP(void)
+ 
+   // The scene created in the callback starts with the new default layout direction
+   DALI_TEST_CHECK(newScene);
+-  DALI_TEST_EQUALS(newScene.GetRootLayer().GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(newScene.GetRootLayer().GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(newScene.GetRootLayer().GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+ 
+   // Release the discarded scene, and let Core process it and the scene created in the callback
+@@ -442,51 +553,186 @@ int UtcDaliCoreSetDefaultLayoutDirectionCallbackP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorSetLayoutDirectionInheritRootLayerP(void)
++int UtcDaliCoreSetDefaultLayoutDirectionSetInCallbackP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that a root layer set back to LayoutDirection::INHERIT uses the default layout direction");
++  tet_infoline("Testing a root layer whose layout direction is set by a callback while the default layout direction is applied to it");
+ 
+   Layer rootLayer = application.GetScene().GetRootLayer();
+   Actor child     = Actor::New();
+   rootLayer.Add(child);
+ 
+-  // The default layout direction is LEFT_TO_RIGHT before the first SetDefaultLayoutDirection()
+-  rootLayer.SetLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++  std::vector<DirectionRecord>   directionRecords;
++  std::vector<PropertySetRecord> propertySetRecords;
++  rootLayer.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
++
++  // The application sets the direction that is being applied: from then on the direction is set on the root layer
++  auto callback = [&](Actor, LayoutDirection::Type direction)
++  { rootLayer.SetLayoutDirection(direction); };
++  child.LayoutDirectionChangedSignal().Connect(&application, callback);
++
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++
++  // Only the set made by the callback is notified
++  DALI_TEST_EQUALS(propertySetRecords.size(), 1u, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].value.Get<int>(), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), false, TEST_LOCATION);
++
++  // and the root layer keeps that direction
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords.size(), 1u, TEST_LOCATION);
+ 
+-  rootLayer.SetLayoutDirection(LayoutDirection::INHERIT);
+-  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  propertySetRecords.clear();
++  END_TEST;
++}
++
++int UtcDaliCoreSetDefaultLayoutDirectionNestedCallP(void)
++{
++  TestApplication application;
++  tet_infoline("Testing Dali::Integration::Core::SetDefaultLayoutDirection called from a callback of Dali::Handle::PropertySetSignal");
++
++  TestRenderSurface*       surface = nullptr;
++  Dali::Integration::Scene scene   = CreateSceneWithSurface(surface);
++  ProcessNewScenes(application);
++
++  Layer firstRoot  = application.GetScene().GetRootLayer();
++  Layer secondRoot = scene.GetRootLayer();
++
++  std::vector<DirectionRecord>   directionRecords;
++  std::vector<PropertySetRecord> propertySetRecords;
++  secondRoot.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
++
++  bool called   = false;
++  auto callback = [&](Handle&, Property::Index, Property::Value)
++  {
++    if(called)
++    {
++      return;
++    }
++    called = true;
++
++    // Another value is set while the first one is being applied
++    application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
++  };
++  firstRoot.PropertySetSignal().Connect(&application, callback);
+ 
+-  // While its layout direction is set, the root layer does not follow the default layout direction
+-  rootLayer.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
+-  DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+-  std::vector<DirectionRecord> records;
+-  rootLayer.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(records));
+-  child.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(records));
++  // Every root layer ends with the value set last, also the root layer that is reached after the nested call
++  DALI_TEST_CHECK(called);
++  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++
++  // The second root layer is notified by the nested call and by the outer call, both times with the value set last
++  DALI_TEST_EQUALS(propertySetRecords.size(), 2u, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].value.Get<int>(), static_cast<int>(LayoutDirection::LEFT_TO_RIGHT), TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[1].value.Get<int>(), static_cast<int>(LayoutDirection::LEFT_TO_RIGHT), TEST_LOCATION);
++
++  // Both root layers still follow the default layout direction
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++  DALI_TEST_EQUALS(firstRoot.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(secondRoot.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++
++  propertySetRecords.clear();
++  delete surface;
++  END_TEST;
++}
++
++int UtcDaliActorGetLayoutDirectionRootLayerP(void)
++{
++  TestApplication application;
++  tet_infoline("Testing that the layout direction of a root layer is never LayoutDirection::INHERIT");
++
++  Layer rootLayer = application.GetScene().GetRootLayer();
++
++  // A new root layer returns the direction it uses, and follows the default layout direction
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<int>(Actor::Property::LAYOUT_DIRECTION), static_cast<int>(LayoutDirection::LEFT_TO_RIGHT), TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetCurrentProperty<int>(Actor::Property::LAYOUT_DIRECTION), static_cast<int>(LayoutDirection::LEFT_TO_RIGHT), TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
++
++  // INHERIT set on a root layer that already follows changes nothing
++  rootLayer.SetLayoutDirection(LayoutDirection::INHERIT);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
++
++  // A direction set on the root layer is returned as it is
++  rootLayer.SetProperty(Actor::Property::LAYOUT_DIRECTION, "RIGHT_TO_LEFT");
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), false, TEST_LOCATION);
+ 
+-  // Set back to INHERIT, the root layer takes the current default layout direction
+-  rootLayer.SetProperty(Actor::Property::LAYOUT_DIRECTION, LayoutDirection::INHERIT);
+-  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  // Set back to INHERIT, the root layer follows again and still returns the direction it uses
++  rootLayer.SetProperty(Actor::Property::LAYOUT_DIRECTION, "INHERIT");
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<int>(Actor::Property::LAYOUT_DIRECTION), static_cast<int>(LayoutDirection::RIGHT_TO_LEFT), TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
++
++  // Only a root layer: a layer and an actor that inherit from the root layer return INHERIT
++  Layer layer = Layer::New();
++  Actor actor = Actor::New();
++  rootLayer.Add(layer);
++  rootLayer.Add(actor);
++  DALI_TEST_EQUALS(layer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(actor.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(layer.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(actor.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++
++  END_TEST;
++}
++
++int UtcDaliActorSetLayoutDirectionInheritRootLayerP(void)
++{
++  TestApplication application;
++  tet_infoline("Testing that a root layer set back to LayoutDirection::INHERIT keeps its direction until the default layout direction is next set");
++
++  Layer rootLayer = application.GetScene().GetRootLayer();
++  Actor child     = Actor::New();
++  rootLayer.Add(child);
++
++  rootLayer.SetLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++  DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), false, TEST_LOCATION);
++
++  std::vector<DirectionRecord>   directionRecords;
++  std::vector<PropertySetRecord> propertySetRecords;
++  rootLayer.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(directionRecords));
++  child.LayoutDirectionChangedSignal().Connect(&application, DirectionRecorder(directionRecords));
++  rootLayer.PropertySetSignal().Connect(&application, PropertySetRecorder(propertySetRecords, directionRecords));
++
++  // Set back to INHERIT, the root layer keeps the direction it has: no layout direction changes at once
++  rootLayer.SetLayoutDirection(LayoutDirection::INHERIT);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(records.size(), 2u, TEST_LOCATION);
+-  DALI_TEST_CHECK(records[0].actor == rootLayer);
+-  DALI_TEST_EQUALS(records[0].direction, LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
+-  DALI_TEST_CHECK(records[1].actor == child);
+-  DALI_TEST_EQUALS(records[1].direction, LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetProperty<bool>(DevelActor::Property::INHERIT_LAYOUT_DIRECTION_LEGACY), true, TEST_LOCATION);
++  DALI_TEST_EQUALS(directionRecords.size(), 0u, TEST_LOCATION);
+ 
+-  // and follows the next change
++  // The set itself is notified with the value that was set
++  DALI_TEST_EQUALS(propertySetRecords.size(), 1u, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[0].value.Get<int>(), static_cast<int>(LayoutDirection::INHERIT), TEST_LOCATION);
++
++  // The root layer takes the default layout direction the next time it is set, even to the value it already has
+   application.GetCore().SetDefaultLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+-  DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+-  DALI_TEST_EQUALS(records.size(), 4u, TEST_LOCATION);
++  DALI_TEST_EQUALS(directionRecords.size(), 2u, TEST_LOCATION);
++  DALI_TEST_CHECK(directionRecords[0].actor == rootLayer);
++  DALI_TEST_EQUALS(directionRecords[0].direction, LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_CHECK(directionRecords[1].actor == child);
++  DALI_TEST_EQUALS(directionRecords[1].direction, LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords.size(), 2u, TEST_LOCATION);
++  DALI_TEST_EQUALS(propertySetRecords[1].value.Get<int>(), static_cast<int>(LayoutDirection::LEFT_TO_RIGHT), TEST_LOCATION);
+ 
+-  records.clear();
++  // and follows the next change
++  application.GetCore().SetDefaultLayoutDirection(LayoutDirection::RIGHT_TO_LEFT);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(child.GetEffectiveLayoutDirection(), LayoutDirection::RIGHT_TO_LEFT, TEST_LOCATION);
++  DALI_TEST_EQUALS(directionRecords.size(), 4u, TEST_LOCATION);
++
++  directionRecords.clear();
++  propertySetRecords.clear();
+   END_TEST;
+ }
+ 
+@@ -503,12 +749,13 @@ int UtcDaliActorSetLayoutDirectionInheritWithoutParentP(void)
+   DALI_TEST_EQUALS(actor.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(layer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+-  // Set back to INHERIT without a parent, they keep the direction they had
++  // Set back to INHERIT without a parent, they keep the direction they had and return INHERIT
+   actor.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+   layer.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+   actor.SetLayoutDirection(LayoutDirection::INHERIT);
+   layer.SetLayoutDirection(LayoutDirection::INHERIT);
+   DALI_TEST_EQUALS(actor.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(layer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
+   DALI_TEST_EQUALS(actor.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(layer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+@@ -540,9 +787,9 @@ int UtcDaliActorSetLayoutDirectionInheritRootLayerAfterCoreDestroyedP(void)
+     rootLayer.SetLayoutDirection(LayoutDirection::LEFT_TO_RIGHT);
+   }
+ 
+-  // Without Core there is no default layout direction: the root layer keeps the direction it had
++  // Without Core nothing applies a default layout direction: the root layer keeps the direction it had, and returns it
+   rootLayer.SetLayoutDirection(LayoutDirection::INHERIT);
+-  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
++  DALI_TEST_EQUALS(rootLayer.GetLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+   DALI_TEST_EQUALS(rootLayer.GetEffectiveLayoutDirection(), LayoutDirection::LEFT_TO_RIGHT, TEST_LOCATION);
+ 
+   rootLayer.Reset();
+diff --git a/dali/integration-api/core.h b/dali/integration-api/core.h
+index ceaae17b2..b8e2339a0 100644
+--- a/dali/integration-api/core.h
++++ b/dali/integration-api/core.h
+@@ -317,11 +317,14 @@ public:
+   /**
+    * @brief Sets the default layout direction.
+    *
+-   * The root layer of each scene uses it while the layout direction of the root layer is LayoutDirection::INHERIT,
+-   * and so do the actors that inherit their layout direction from that root layer. A root layer whose layout
+-   * direction has been set to LayoutDirection::LEFT_TO_RIGHT or LayoutDirection::RIGHT_TO_LEFT keeps it.
+-   * When the default layout direction changes, Actor::LayoutDirectionChangedSignal() is emitted on each actor
+-   * whose effective layout direction changes. Core does not derive it from the default language.
++   * The root layer of each scene follows it until LayoutDirection::LEFT_TO_RIGHT or LayoutDirection::RIGHT_TO_LEFT
++   * is set on that root layer, and again once LayoutDirection::INHERIT is set on it. A new root layer starts with it.
++   * Each call, also one with an unchanged value, applies it to the root layers that follow it and to the actors
++   * that inherit their layout direction from them: Actor::LayoutDirectionChangedSignal() is emitted on each actor
++   * whose layout direction changes, and then Handle::PropertySetSignal() is emitted on the root layer for
++   * Actor::Property::LAYOUT_DIRECTION, as when that property is set. The root layer keeps following it.
++   * A root layer on which a direction has been set keeps that direction and is not notified.
++   * Core does not derive it from the default language.
+    * It is LayoutDirection::LEFT_TO_RIGHT until this method is called.
+    * Multi-threading note: this method should be called from the main thread.
+    * @param[in] direction LayoutDirection::LEFT_TO_RIGHT or LayoutDirection::RIGHT_TO_LEFT; any other value is ignored
+diff --git a/dali/internal/common/core-impl.cpp b/dali/internal/common/core-impl.cpp
+index 9575596e7..1133006a7 100644
+--- a/dali/internal/common/core-impl.cpp
++++ b/dali/internal/common/core-impl.cpp
+@@ -382,21 +382,20 @@ void Core::SetDefaultLayoutDirection(LayoutDirection::Type direction)
+     DALI_LOG_ERROR("The default layout direction must be LEFT_TO_RIGHT or RIGHT_TO_LEFT\n");
+     return;
+   }
+-  if(direction == mActorLanguageTable->GetDefaultLayoutDirection())
+-  {
+-    return;
+-  }
+ 
++  // An unchanged value is applied as well: a root layer set back to LayoutDirection::INHERIT takes the value at the
++  // next call, and the root layers that follow the value are notified of every call, as when the property is set.
+   mActorLanguageTable->SetDefaultLayoutDirection(direction);
+ 
+-  // A LayoutDirectionChangedSignal callback may add or discard a scene.
++  // A LayoutDirectionChangedSignal or PropertySetSignal callback may add or discard a scene.
+   // Copy the Scene container locally to avoid possibly invalid iterator; the copy also keeps the scenes alive.
+   SceneContainer scenes = mScenes;
+ 
+   for(const auto& scene : scenes)
+   {
++    // The stored value is read for each root layer: a callback may have called this method again.
+     // A root layer whose layout direction has been set is skipped, and so are the actors below it.
+-    scene->GetDefaultRootActor().InheritDefaultLayoutDirection();
++    scene->GetDefaultRootActor().ApplyDefaultLayoutDirection(mActorLanguageTable->GetDefaultLayoutDirection());
+   }
+ }
+ 
+diff --git a/dali/internal/event/actors/actor-impl.cpp b/dali/internal/event/actors/actor-impl.cpp
+index 8278f7bc7..615ab91f1 100644
+--- a/dali/internal/event/actors/actor-impl.cpp
++++ b/dali/internal/event/actors/actor-impl.cpp
+@@ -2066,17 +2066,9 @@ void Actor::SetInheritLayoutDirectionEnabled(bool inherit)
+   {
+     mInheritLayoutDirection = inherit;
+ 
+-    if(inherit)
++    if(inherit && mParent)
+     {
+-      if(mParent)
+-      {
+-        mParentImpl.InheritLayoutDirectionRecursively(GetParent()->mLayoutDirection);
+-      }
+-      else if(mIsRoot)
+-      {
+-        // A root layer has no parent: it inherits the default layout direction.
+-        InheritDefaultLayoutDirection();
+-      }
++      mParentImpl.InheritLayoutDirectionRecursively(GetParent()->mLayoutDirection);
+     }
+   }
+ }
+@@ -2086,15 +2078,32 @@ bool Actor::IsInheritLayoutDirectionEnabled() const
+   return mInheritLayoutDirection;
+ }
+ 
+-void Actor::InheritDefaultLayoutDirection()
++void Actor::ApplyDefaultLayoutDirection(LayoutDirection::Type direction)
+ {
+-  const ActorLanguageTable* table = ActorLanguageTable::Get();
+-  if(!table)
++  if(!mInheritLayoutDirection)
+   {
+-    return; // No Core on this thread, e.g. after Core destruction
++    return; // A layout direction has been set on this root layer: it is kept, and nothing is notified
+   }
+ 
+-  mParentImpl.InheritLayoutDirectionRecursively(table->GetDefaultLayoutDirection());
++  if(mLayoutDirection != direction)
++  {
++    mParentImpl.InheritLayoutDirectionRecursively(direction);
++  }
++
++  // A LayoutDirectionChangedSignal callback may have set the layout direction of this root layer during the walk.
++  // That set has been notified, and the root layer no longer follows the default layout direction.
++  if(mInheritLayoutDirection)
++  {
++    // Notify as Object::SetProperty() does for Actor::Property::LAYOUT_DIRECTION. SetProperty() itself is not
++    // used: it would mark the layout direction as set, and the root layer would stop following.
++    const Property::Value value(direction);
++    OnPropertySet(Dali::Actor::Property::LAYOUT_DIRECTION, value);
++    if(!PropertySetSignal().Empty())
++    {
++      Dali::Handle handle(this);
++      PropertySetSignal().Emit(handle, Dali::Actor::Property::LAYOUT_DIRECTION, value);
++    }
++  }
+ }
+ 
+ void Actor::SetLanguage(ConstString language)
+diff --git a/dali/internal/event/actors/actor-impl.h b/dali/internal/event/actors/actor-impl.h
+index f15085b60..8a62ce33f 100644
+--- a/dali/internal/event/actors/actor-impl.h
++++ b/dali/internal/event/actors/actor-impl.h
+@@ -2266,18 +2266,21 @@ public:
+   }
+ 
+   /**
+-   * @brief Sets the layout direction. LayoutDirection::INHERIT enables inheritance from the parent,
+-   * or from the default layout direction if the actor is a root layer.
++   * @brief Sets the layout direction. LayoutDirection::INHERIT enables inheritance from the parent.
++   * A root layer set to LayoutDirection::INHERIT keeps its layout direction and follows the default layout
++   * direction from the next ApplyDefaultLayoutDirection().
+    * @param[in] direction The layout direction to set.
+    */
+   void SetLayoutDirection(LayoutDirection::Type direction);
+ 
+   /**
+    * @brief Gets the layout direction set on this actor (may be LayoutDirection::INHERIT).
++   * A root layer returns the layout direction it uses, never LayoutDirection::INHERIT: it has no parent, and
++   * IsInheritLayoutDirectionEnabled() tells whether it follows the default layout direction.
+    */
+   LayoutDirection::Type GetLayoutDirection() const
+   {
+-    return mInheritLayoutDirection ? LayoutDirection::INHERIT : mLayoutDirection;
++    return (mInheritLayoutDirection && !mIsRoot) ? LayoutDirection::INHERIT : mLayoutDirection;
+   }
+ 
+   /**
+@@ -2290,26 +2293,32 @@ public:
+ 
+   /**
+    * Set whether a child actor inherits it's parent's layout direction with enabled semantics.
+-   * A root layer, which has no parent, inherits the default layout direction.
++   * A root layer, which has no parent, follows the default layout direction while this is enabled: it keeps its
++   * layout direction until the next ApplyDefaultLayoutDirection().
+    * @param[in] enabled - true if the actor should inherit layout direction, false otherwise.
+    */
+   void SetInheritLayoutDirectionEnabled(bool enabled);
+ 
+   /**
+    * Query whether a child actor inherits it's parent's layout direction.
++   * For a root layer: whether it follows the default layout direction.
+    * @return true if the actor inherits layout direction, false otherwise.
+    */
+   bool IsInheritLayoutDirectionEnabled() const;
+ 
+   /**
+-   * @brief Makes a root layer, and the actors that inherit their layout direction from it, use the default
+-   * layout direction.
++   * @brief Applies the default layout direction to a root layer that follows it.
+    *
+-   * Does nothing if the layout direction of the root layer has been set (it does not inherit), or if no Core is
+-   * running on this thread. LayoutDirectionChangedSignal is emitted on each actor whose layout direction changes.
++   * Does nothing if LayoutDirection::LEFT_TO_RIGHT or LayoutDirection::RIGHT_TO_LEFT has been set on the root
++   * layer (it does not inherit). Otherwise the root layer and the actors that inherit their layout direction from
++   * it take the direction, LayoutDirectionChangedSignal is emitted on each actor whose layout direction changes,
++   * and then the root layer is notified as when Actor::Property::LAYOUT_DIRECTION is set (OnPropertySet() and
++   * PropertySetSignal), also when its layout direction is unchanged. The layout direction is not marked as set,
++   * so the root layer keeps following the default layout direction.
++   * @param[in] direction The default layout direction, LayoutDirection::LEFT_TO_RIGHT or LayoutDirection::RIGHT_TO_LEFT
+    * @pre The actor is a root layer.
+    */
+-  void InheritDefaultLayoutDirection();
++  void ApplyDefaultLayoutDirection(LayoutDirection::Type direction);
+ 
+   /**
+    * @brief Sets the explicit language of the actor.
+@@ -2675,7 +2684,7 @@ protected:
+   bool mInheritScale : 1;              ///< Cached: Whether the parent's scale should be inherited.
+   bool mPositionUsesPivot : 1;         ///< Cached: Whether the position uses the pivot or not.
+   bool mVisible : 1;                   ///< Cached: Whether the actor is visible or not.
+-  bool mInheritLayoutDirection : 1;    ///< Whether the actor inherits the layout direction from parent.
++  bool mInheritLayoutDirection : 1;    ///< Whether the actor inherits the layout direction from parent. A root layer follows the default layout direction while this is set.
+   bool mCaptureAllTouchAfterStart : 1; ///< Whether the actor should capture all touch after touch starts even if the motion moves outside of the actor area.
+ 
+   bool mIsBlendEquationSet : 1;          ///< Flag to identify whether the Blend equation is set
+diff --git a/dali/internal/event/actors/actor-language-table.h b/dali/internal/event/actors/actor-language-table.h
+index 16389c171..7b461fc1d 100644
+--- a/dali/internal/event/actors/actor-language-table.h
++++ b/dali/internal/event/actors/actor-language-table.h
+@@ -39,8 +39,8 @@ namespace Internal
+  * and Actor::HasLanguageSignal(), so Actor does not grow. Languages are uniqued ConstStrings; an empty language
+  * is always the empty ConstString, so comparing two languages compares the strings.
+  *
+- * The default layout direction is the layout direction of the root layers that inherit their layout direction.
+- * The table only stores it: Core applies it to the root layers, and no language determines it.
++ * The default layout direction is the layout direction that Core applies to the root layers on which no layout
++ * direction has been set. The table only stores it, and no language determines it.
+  */
+ class ActorLanguageTable
+ {
+diff --git a/dali/internal/event/actors/actor-property-handler.cpp b/dali/internal/event/actors/actor-property-handler.cpp
+index e546351c7..a4251bd03 100644
+--- a/dali/internal/event/actors/actor-property-handler.cpp
++++ b/dali/internal/event/actors/actor-property-handler.cpp
+@@ -562,7 +562,9 @@ void Actor::PropertyHandler::SetDefaultProperty(Internal::Actor& actor, Property
+ 
+     case Dali::Actor::Property::LAYOUT_DIRECTION:
+     {
+-      LayoutDirection::Type direction = actor.GetLayoutDirection();
++      // Compare with the layout direction set on the actor, not with Actor::GetLayoutDirection(): a root layer
++      // returns the direction it uses there, and setting that direction must still mark it as set.
++      LayoutDirection::Type direction = actor.mInheritLayoutDirection ? LayoutDirection::INHERIT : actor.mLayoutDirection;
+       if(Scripting::GetEnumerationProperty<LayoutDirection::Type>(property, LAYOUT_DIRECTION_TABLE, LAYOUT_DIRECTION_TABLE_COUNT, direction))
+       {
+         actor.SetLayoutDirection(direction);
+diff --git a/dali/public-api/actors/actor-enumerations.h b/dali/public-api/actors/actor-enumerations.h
+index 28b2e2a1a..25b9902c0 100644
+--- a/dali/public-api/actors/actor-enumerations.h
++++ b/dali/public-api/actors/actor-enumerations.h
+@@ -102,7 +102,7 @@ enum Type
+ {
+   LEFT_TO_RIGHT, ///< Layout direction is from Left to Right direction. @SINCE_1_2.60
+   RIGHT_TO_LEFT, ///< Layout direction is from Right to Left direction. @SINCE_1_2.60
+-  INHERIT        ///< Layout direction is inherited from the parent. A root layer, which has no parent, uses the default layout direction. @SINCE_2_5.32
++  INHERIT        ///< Layout direction is inherited from the parent. A root layer, which has no parent, follows the default layout direction. @SINCE_2_5.32
+ };
+ 
+ } // namespace LayoutDirection
+diff --git a/dali/public-api/actors/actor.h b/dali/public-api/actors/actor.h
+index 50d6c0cb8..38ba35bde 100644
+--- a/dali/public-api/actors/actor.h
++++ b/dali/public-api/actors/actor.h
+@@ -792,10 +792,12 @@ public:
+        * @note Set to LayoutDirection::INHERIT to inherit the direction from the parent. Getting this property returns
+        *       the direction set on the actor and may be LayoutDirection::INHERIT; use GetEffectiveLayoutDirection()
+        *       to get the resolved direction actually used for layout.
+-       * @note A root layer has no parent. While it is LayoutDirection::INHERIT, which it is until another value is
+-       *       set, it uses the default layout direction. The default layout direction is set by the platform; it is
+-       *       LayoutDirection::LEFT_TO_RIGHT until it is set. A root layer set to LayoutDirection::LEFT_TO_RIGHT or
+-       *       LayoutDirection::RIGHT_TO_LEFT keeps that direction when the default layout direction changes.
++       * @note A root layer has no parent. It follows the default layout direction, which the platform sets, until
++       *       LayoutDirection::LEFT_TO_RIGHT or LayoutDirection::RIGHT_TO_LEFT is set on it; it then keeps that
++       *       direction. Set to LayoutDirection::INHERIT, it keeps its direction and follows the default layout
++       *       direction again from the next time the platform sets it. Getting this property of a root layer never
++       *       returns LayoutDirection::INHERIT; it returns the direction the root layer uses. The default layout
++       *       direction is LayoutDirection::LEFT_TO_RIGHT until the platform sets it.
+        */
+       LAYOUT_DIRECTION,
+ 
+@@ -2261,7 +2263,7 @@ public:
+    * @brief Sets the layout direction.
+    * @param[in] layoutDirection The layout direction. Set to LayoutDirection::INHERIT to inherit from the parent.
+    * @pre The actor has been initialized.
+-   * @note A root layer set to LayoutDirection::INHERIT uses the default layout direction.
++   * @note A root layer set to LayoutDirection::INHERIT follows the default layout direction.
+    *       See Actor::Property::LAYOUT_DIRECTION.
+    * @see GetEffectiveLayoutDirection()
+    * @see Actor::Property::LAYOUT_DIRECTION
+@@ -2271,8 +2273,8 @@ public:
+ 
+   /**
+    * @brief Gets the layout direction set on this actor.
+-   * @return The layout direction. May be LayoutDirection::INHERIT if the actor inherits from its parent or,
+-   *         for a root layer, uses the default layout direction.
++   * @return The layout direction. May be LayoutDirection::INHERIT if the actor inherits from its parent.
++   *         A root layer never returns LayoutDirection::INHERIT; it returns the direction it uses.
+    * @note To get the resolved direction actually used for layout (always LEFT_TO_RIGHT or RIGHT_TO_LEFT),
+    *       use GetEffectiveLayoutDirection().
+    * @pre The actor has been initialized.
+@@ -2284,7 +2286,6 @@ public:
+   /**
+    * @brief Gets the effective layout direction resolved through the inheritance chain.
+    * @return The resolved layout direction, always LEFT_TO_RIGHT or RIGHT_TO_LEFT (never INHERIT).
+-   * @note A root layer that is LayoutDirection::INHERIT resolves to the default layout direction.
+    * @pre The actor has been initialized.
+    * @see GetLayoutDirection()
+    * @SINCE_2_5.32
+@@ -3164,9 +3165,6 @@ public: // Signals
+    * actor: The actor, or child of the actor, whose layout direction has changed.
+    * type: Whether the actor's layout direction property has changed or a parent's.
+    *
+-   * It is also emitted when the default layout direction changes, on a root layer that is
+-   * LayoutDirection::INHERIT and on the actors that inherit their layout direction from it.
+-   *
+    * @SINCE_1_2.60
+    * @return The signal to connect to
+    * @pre The Actor has been initialized.

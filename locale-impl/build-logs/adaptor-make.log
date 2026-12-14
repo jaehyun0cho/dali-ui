@@ -1,0 +1,236 @@
+[  0%] Generating DALi invoke-method wrappers for exported adaptor public API
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/generic/tts-player-factory-generic.cpp.o
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/common/tts-player-impl.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/generic/tts-player-impl-generic.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/common/tts-player-factory.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/lifecycle-controller-impl.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/adaptor-impl.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/adaptor.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/adaptor-builder-impl.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/application-impl.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/application-controller-impl.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/combined-update-render-controller.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/framework.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/ui-context-impl.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/app-entity/common/focused-actor-provider.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/app-entity/common/entity-data-host.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/app-entity/common/entity-data-builder.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/app-entity/common/entity-data-service.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/generic/adaptor-impl-generic.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/glib/framework-glib.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/ubuntu/framework-factory-ubuntu.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/ubuntu/framework-ubuntu.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/canvas-renderer-impl.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/drawable-group-impl.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/drawable-impl.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/gradient-impl.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/linear-gradient-impl.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/picture-impl.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/radial-gradient-impl.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/common/shape-impl.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/generic/canvas-renderer-factory-generic.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/canvas-renderer/generic/canvas-renderer-impl-generic.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/clipboard/common/clipboard-impl.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/clipboard/ubuntu-x11/clipboard-impl-x.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/drag-and-drop/ubuntu-x11/drag-and-drop-impl-x11.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor-framework/generic/file-loader-impl-generic.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor-framework/generic/file-stream-impl-generic.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/web-engine/web-engine.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/widget-engine/widget-engine.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/widget-engine/widget-engine-instance.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/widget-engine/common/widget-engine-impl.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/async-task-manager.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/graphics-backend.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/tts-player.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/accessibility-devel.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/actor-accessible.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/animated-image-loading.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/application.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/application-devel.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/accessibility-service.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/bitmap-saver.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/capture-devel.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/environment-variable.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/event-feeder.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/feedback-player.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/file-loader.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/file-stream.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/gl-window.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/graphics-capabilities.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/image-loading-devel.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/native-image-devel.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/native-image-queue.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/native-image-source-queue.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/performance-logger.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/physical-keyboard.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/key-devel.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/pixel-buffer-operations-devel.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/sound-player.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/style-monitor.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/texture-upload-manager.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/tilt-sensor.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/lifecycle-controller.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/vector-animation-renderer.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/vector-image-renderer.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/video-player.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/virtual-keyboard.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/thread-settings.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/window-devel.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/offscreen-application.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/offscreen-window.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/camera-player.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/window-system-devel.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/window-blur-info.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/screen-information.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/common/graphics-backend-impl.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/common/dynamic-graphics-factory.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/common/dynamic-surface-factory.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/common/graphics-library.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/unix/graphics-library-open-mode-unix.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/haptics/common/feedback-player-impl.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/haptics/common/feedback-plugin-proxy.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/pixel-buffer-operations-impl.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/alpha-mask.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/encoded-image-buffer-impl.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/gaussian-blur.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/http-utils.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/image-loader.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/image-loader-plugin-proxy.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/image-operations.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-astc.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-bmp.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-gif.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-heic.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-ico.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-jpeg-turbo.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-ktx.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-pkm.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-png.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-wbmp.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/loader-webp.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/native-image-impl.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/pixel-manipulation.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/gif-loading.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/webp-loading.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/file-download.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/native-image-factory-dynamic.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/common/heif-decoder-stub.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/common/input-method-context-impl.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/common/key-grab.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/common/key-impl.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/common/keyboard.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/common/physical-keyboard-impl.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/ubuntu-x11/input-method-context-factory-x.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/ubuntu-x11/input-method-context-impl-x.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/ubuntu-x11/key-mapping-x.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/input/generic/virtual-keyboard-impl-generic.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/media-view-backend.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/application-controller.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/locale-context.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/clipboard-integ.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/scene-holder.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/scene-holder-impl.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/native-image-surface.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/input-method-context-integ.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/input-method-options.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/shader-precompiler.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/system/system-settings.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/file-download/file-download-plugin-proxy.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/integration-api/adaptor-framework/file-download/remote-file-download-manager.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/extension-api/adaptor-framework/adaptor-extension.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/extension-api/adaptor-framework/event-thread-callback.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/extension-api/adaptor-framework/key-extension.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/extension-api/adaptor-framework/window-extension.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/legacy/common/tizen-platform-abstraction.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/network/common/network-service-impl.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/network/common/socket-factory.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/network/common/socket-impl.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/offscreen/common/offscreen-application-impl.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/offscreen/common/offscreen-window-impl.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-drawable.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-picture.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-drawable-group.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-shape.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-gradient.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-linear-gradient.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-radial-gradient.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/capture.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/clipboard-data.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/clipboard.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/drag-data.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/drag-and-drop.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/drag-event.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/encoded-image-buffer.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/image-loading.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/input-method-context.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/key.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/window.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/timer.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/native-image.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/pixel-buffer-operations.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/text-abstraction/text-abstraction.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/ui-context.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/mouse-in-out-event.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/window-data.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/window-definitions.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/window-system.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/adaptor-framework/video-source-descriptor.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/public-api/dali-adaptor-version.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/widget.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/widget-application.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/widget-impl.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/sensor/common/tilt-sensor-factory.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/sensor/common/tilt-sensor-impl.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/sensor/ubuntu/tilt-sensor-factory-ubuntu.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/sensor/ubuntu/tilt-sensor-impl-ubuntu.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/styling/common/style-monitor-impl.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/abort-handler.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/capture-impl.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/command-line-options.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/environment-options.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/fps-tracker.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/frame-time-stamp.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/frame-time-stats.cpp.o
+In file included from /home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:19:
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:76:3: error: ‘uint32_t’ does not name a type
+   76 |   uint32_t GetMaxTextureSize();
+      |   ^~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:27:1: note: ‘uint32_t’ is defined in header ‘<cstdint>’; this is probably fixable by adding ‘#include <cstdint>’
+   26 | #include <dali/public-api/dali-adaptor-common.h>
+  +++ |+#include <cstdint>
+   27 | 
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:82:3: error: ‘uint32_t’ does not name a type
+   82 |   uint32_t GetMaxCombinedTextureUnits();
+      |   ^~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:82:3: note: ‘uint32_t’ is defined in header ‘<cstdint>’; this is probably fixable by adding ‘#include <cstdint>’
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:88:3: error: ‘uint32_t’ does not name a type
+   88 |   uint32_t GetShadingLanguageVersion();
+      |   ^~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:88:3: note: ‘uint32_t’ is defined in header ‘<cstdint>’; this is probably fixable by adding ‘#include <cstdint>’
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:239:10: error: no declaration matches ‘uint32_t Dali::Internal::Adaptor::ConfigurationManager::GetMaxTextureSize()’
+  239 | uint32_t ConfigurationManager::GetMaxTextureSize()
+      |          ^~~~~~~~~~~~~~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:239:10: note: no functions named ‘uint32_t Dali::Internal::Adaptor::ConfigurationManager::GetMaxTextureSize()’
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:48:24: note: ‘class Dali::Internal::Adaptor::ConfigurationManager’ defined here
+   48 | class DALI_ADAPTOR_API ConfigurationManager
+      |                        ^~~~~~~~~~~~~~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:268:10: error: no declaration matches ‘uint32_t Dali::Internal::Adaptor::ConfigurationManager::GetMaxCombinedTextureUnits()’
+  268 | uint32_t ConfigurationManager::GetMaxCombinedTextureUnits()
+      |          ^~~~~~~~~~~~~~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:268:10: note: no functions named ‘uint32_t Dali::Internal::Adaptor::ConfigurationManager::GetMaxCombinedTextureUnits()’
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:48:24: note: ‘class Dali::Internal::Adaptor::ConfigurationManager’ defined here
+   48 | class DALI_ADAPTOR_API ConfigurationManager
+      |                        ^~~~~~~~~~~~~~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:297:10: error: no declaration matches ‘uint32_t Dali::Internal::Adaptor::ConfigurationManager::GetShadingLanguageVersion()’
+  297 | uint32_t ConfigurationManager::GetShadingLanguageVersion()
+      |          ^~~~~~~~~~~~~~~~~~~~
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp:297:10: note: no functions named ‘uint32_t Dali::Internal::Adaptor::ConfigurationManager::GetShadingLanguageVersion()’
+/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.h:48:24: note: ‘class Dali::Internal::Adaptor::ConfigurationManager’ defined here
+   48 | class DALI_ADAPTOR_API ConfigurationManager
+      |                        ^~~~~~~~~~~~~~~~~~~~
+make[2]: *** [CMakeFiles/dali3-adaptor.dir/build.make:4272: CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp.o] Error 1
+make[2]: *** Waiting for unfinished jobs....
+make[1]: *** [CMakeFiles/Makefile2:118: CMakeFiles/dali3-adaptor.dir/all] Error 2
+make: *** [Makefile:136: all] Error 2

@@ -1,0 +1,11 @@
+--- a/automated-tests/src/dali/utc-Dali-SystemLayoutDirection.cpp
++++ b/automated-tests/src/dali/utc-Dali-SystemLayoutDirection.cpp
+@@ -421,7 +421,7 @@
+   Layer layer    = Layer::New();
+   Actor actor    = Actor::New();
+   Actor offScene = Actor::New();
+-  rootLayer.Add(layer);
++  scene.Add(layer); // Actor::Add() asserts if the child is a Layer
+   rootLayer.Add(actor);
+   DALI_TEST_EQUALS(layer.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);
+   DALI_TEST_EQUALS(actor.GetLayoutDirection(), LayoutDirection::INHERIT, TEST_LOCATION);

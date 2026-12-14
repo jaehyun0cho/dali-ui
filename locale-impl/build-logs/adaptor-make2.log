@@ -1,0 +1,438 @@
+[  0%] Generating DALi invoke-method wrappers for exported adaptor public API
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/adaptor/common/adaptor-impl.cpp.o
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/web-engine/web-engine.cpp.o
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/adaptor-framework/graphics-capabilities.cpp.o
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/configuration-manager.cpp.o
+[  0%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/kernel-trace.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/locale-context.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/locale-utils.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/object-profiler.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/performance-interface-factory.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/performance-logger-impl.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/performance-marker.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/performance-server.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/sound-player-impl.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/stat-context.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/stat-context-manager.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/system-settings-impl.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/system-trace.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/thread-controller.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/timer-type-registration.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/update-status-logger.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/widget-application-impl.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/async-task-manager-impl.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/remote-file-download-manager-impl.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/texture-upload-manager-impl.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/shared-file.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/time-service.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/trigger-event.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/trigger-event-factory.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/unified-trigger-event-manager.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/common/unified-trigger-event-manager-impl.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/generic/shared-file-operations-generic.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/generic/system-error-print-generic.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/glib/callback-manager-glib.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/glib/file-descriptor-monitor-glib.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/glib/timer-impl-glib.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/linux/ecore/callback-manager-ecore.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/linux/ecore/event-loop-ecore.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/linux/ecore/file-descriptor-monitor-ecore.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/linux/ecore/system-factory-ecore.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/linux/ecore/timer-impl-ecore.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/ubuntu-x11/logging-x.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/ubuntu-x11/system-settings-impl-x.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/ubuntu-x11/widget-application-impl-x.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/system/ubuntu-x11/widget-controller-x.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/bidirectional-support-impl.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/font-client-impl.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/font-file-manager-impl.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/segmentation-impl.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/shaping-impl.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/text-renderer-impl.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/hyphenation-impl.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/icu-impl.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/bitmap-font-cache-item.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/embedded-item.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/font-client-utils.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/font-client-plugin-cache-handler.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/font-client-plugin-impl.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/font-face-cache-item.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/font-face-manager.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/font-face-glyph-cache-manager.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-common.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-cpal.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-composite.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-gradient.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-bounds.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-outline.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-paint-graph.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-colr-rasterizer.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/color-glyph/color-glyph-cpal-parser.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/text/text-abstraction/plugin/harfbuzz-proxy-font.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/resampler/resampler.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/vector-animation/common/vector-animation-renderer-impl.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/vector-animation/common/vector-animation-renderer-plugin-proxy.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/vector-image/common/vector-image-renderer-impl.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/video/common/video-player-impl.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/camera/common/camera-player-impl.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/web-engine/common/web-engine-impl.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/web-engine/common/web-engine-direct-rendering-connection-impl.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/display-connection.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/event-handler.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/native-render-surface-factory.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/window-base.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/window-impl.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/window-render-surface.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/window-system-impl.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/native-image-surface-factory-dynamic.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/common/render-surface-factory-dynamic.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/display-connection-factory-x.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/display-connection-impl-x.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/window-interface-ecore-x.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/window-base-ecore-x.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/window-factory-ecore-x.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/window-system-ecore-x.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/native-image-surface-factory-x.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/native-image-surface-impl-x.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/display-connection-native-types-dynamic.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/trace/common/trace-manager-impl.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/trace/common/trace-factory.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/thread/common/thread-settings-impl.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/thread/linux/thread-settings-impl-linux.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/bidirectional-support.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/bitmap-font.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/font-client.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/font-file-manager.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/font-list.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/font-metrics.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/glyph-buffer-data.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/glyph-info.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/script.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/segmentation.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/shaping.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/text-renderer.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/text-renderer-layout-helper.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/hyphenation.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/icu.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/emoji-character-properties.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/devel-api/text-abstraction/emoji-helper.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/addons/common/addon-manager.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/addons/linux/addon-manager-impl-linux.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/addons/linux/addon-manager-factory-linux.cpp.o
+[ 29%] Building C object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/libunibreak/linebreak.c.o
+[ 29%] Building C object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/libunibreak/linebreakdata.c.o
+[ 30%] Building C object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/libunibreak/linebreakdef.c.o
+[ 30%] Building C object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/libunibreak/wordbreak.c.o
+[ 30%] Building C object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/libunibreak/unibreakbase.c.o
+[ 30%] Building C object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/libunibreak/unibreakdef.c.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/glyphy/glyphy-arcs.cc.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/glyphy/glyphy-blob-impl.cc.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/glyphy/glyphy-extents.cc.o
+[ 31%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/glyphy/glyphy-outline.cc.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/glyphy/glyphy-sdf.cc.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/glyphy/vector-font-cache.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/nanosvg/nanosvg.cc.o
+[ 32%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/third-party/nanosvg/nanosvgrast.cc.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/accessible.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-accessible.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-action.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-application.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-base.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-collection.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-component.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-editable-text.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-hyperlink.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-hypertext.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-impl.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-object.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-selection.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-socket.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-text.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/bridge-value.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/collection-impl.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/accessibility/bridge/dbus/dbus-tizen.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/generated/invoke-method/public-api-invoke-methods.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-adaptor.dir/generated/cache-path/system-cache-path.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/egl-debug.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/egl-implementation.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/gl-extensions.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/gl-extensions-support.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/gl-implementation.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/gl-proxy-implementation.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/egl-graphics-factory.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/egl-graphics.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles/egl-surface-factory.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/common/shader-parser.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/egl-graphics-controller.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/egl-graphics-controller-debug.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/egl-sync-object.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-buffer.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-command-buffer.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-debug.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-framebuffer.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles2-graphics-memory.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles3-graphics-memory.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-pipeline.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-program.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-reflection.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-render-pass.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-render-target.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-sampler.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-shader.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-texture.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-graphics-pipeline-cache.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-context.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-sync-pool.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-sync-object.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-framebuffer-state-cache.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/gles-impl/gles-texture-dependency-checker.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/linux/egl-image-extensions-linux.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/linux/egl-image-extensions-linux-dma-buf.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/linux/egl-sync-implementation-linux.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/ubuntu-x11/native-image-factory-x-egl.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/ubuntu-x11/native-image-impl-x.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/imaging/ubuntu-x11/native-image-queue-impl-x.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/display-connection-native-types-egl.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/pixmap-render-surface-ecore-x.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/render-surface-factory-ecore-x-egl.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/graphics/common/graphics-library-functions.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/ubuntu-x11/graphics-library-functions-ubuntu-x11.cpp.o
+[ 49%] Building CXX object CMakeFiles/dali3-adaptor.dir/home/jae/dali/dali-adaptor-language/dali/internal/offscreen/egl/offscreen-render-surface-egl.cpp.o
+[ 49%] Building CXX object CMakeFiles/dali3-adaptor.dir/generated/cache-path/shader-cache-path.cpp.o
+[ 49%] Linking CXX shared library libdali3-adaptor.so
+[ 97%] Built target dali3-adaptor
+[ 97%] Building CXX object CMakeFiles/linker-test.dir/linker-test.cpp.o
+[ 98%] Building CXX object CMakeFiles/dali3-adaptor-gl-window-addon.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/gl-window/gl-window-impl.cpp.o
+[ 98%] Building CXX object plugins/CMakeFiles/dali3-file-download-plugin-curl.dir/home/jae/dali/dali-adaptor-language/plugins/file-download/file-download-curl.cpp.o
+[ 98%] Building CXX object CMakeFiles/dali3-adaptor-gl-window-addon.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/gl-window/gl-window-addon.cpp.o
+[ 98%] Building CXX object CMakeFiles/dali3-adaptor-gl-window-addon.dir/home/jae/dali/dali-adaptor-language/dali/internal/window-system/gl-window/gl-window-render-thread.cpp.o
+[ 98%] Linking CXX executable linker-test
+[ 98%] Built target linker-test
+[ 99%] Linking CXX shared library libdali3-file-download-plugin-curl.so
+[ 99%] Built target dali3-file-download-plugin-curl
+[ 99%] Building CXX object plugins/CMakeFiles/linker-test-curl.dir/linker-test-file-download-plugin.cpp.o
+[100%] Linking CXX executable linker-test-curl
+[100%] Built target linker-test-curl
+[100%] Linking CXX shared library libdali3-adaptor-gl-window-addon.so
+[100%] Built target dali3-adaptor-gl-window-addon
+Install the project...
+-- Install configuration: ""
+-- Installing: /home/jae/dali/lang-env/opt/lib/libdali3-adaptor.so.3.0.0
+-- Installing: /home/jae/dali/lang-env/opt/lib/libdali3-adaptor.so.3
+-- Installing: /home/jae/dali/lang-env/opt/lib/libdali3-adaptor.so
+-- Installing: /home/jae/dali/lang-env/opt/lib/pkgconfig/dali3-adaptor.pc
+-- Installing: /home/jae/dali/lang-env/opt/lib/pkgconfig/dali3-adaptor-integration.pc
+-- Installing: /home/jae/dali/lang-env/opt/lib/libdali3-adaptor-gl-window-addon.so
+-- Set non-toolchain portion of runtime path of "/home/jae/dali/lang-env/opt/lib/libdali3-adaptor-gl-window-addon.so" to ""
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/dali-adaptor-version.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/dali-adaptor-common.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/extension-api/adaptor-framework/adaptor-extension.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/extension-api/adaptor-framework/event-thread-callback.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/extension-api/adaptor-framework/key-extension.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/extension-api/adaptor-framework/key-lookup-entry.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/extension-api/adaptor-framework/window-extension.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/media-view-backend.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/media-frame-source-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/adaptor.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/accessibility/accessibility-integ.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/accessibility/accessibility-bitset.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/accessibility/accessibility-bridge.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/application-controller.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/accessibility/accessibility-service.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/clipboard-integ.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/color-depth.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/egl-interface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/focused-actor-provider.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/input-method-context-integ.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/input-method-options.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/locale-context.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/log-factory-interface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/native-render-surface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/native-render-surface-factory.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/render-surface-interface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/round-robin-container-view.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/scene-holder.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/scene-holder-impl.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/thread-synchronization-interface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/trace-factory-interface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/web-engine-native-handle-provider.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/trigger-event-interface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/trigger-event-factory.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/native-image-surface.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/shader-precompiler.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/system/system-settings.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/file-download/file-download-plugin-proxy.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/adaptor-framework/file-download/remote-file-download-manager.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/capture.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/clipboard-data.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/clipboard.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/drag-data.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/drag-and-drop.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/drag-event.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/device-status.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/encoded-image-buffer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/image-loading.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/image-options.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/input-method-context.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/input-method.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/key.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/key-grab.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/keyboard.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/style-change.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/timer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/native-image.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/pixel-buffer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/pixel-buffer-operations.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/ui-context.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/mouse-in-out-event.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/video-source-descriptor.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/window.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/window-data.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/window-definitions.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/window-system.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/widget.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/widget-application.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/widget-impl.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-drawable.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-shape.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-drawable-group.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-gradient.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-linear-gradient.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-radial-gradient.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/adaptor-framework/canvas-renderer/canvas-renderer-picture.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/text-abstraction/text-abstraction.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/accessibility-actions.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/accessibility-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/accessibility-events.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/accessibility-geometry.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/accessibility-text.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/accessibility-types.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/actor-accessible.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/async-task-manager.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/animated-image-loading.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/application.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/application-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/event-thread-callback.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/graphics-backend.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/bitmap-saver.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/capture-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/environment-variable.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/event-feeder.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/feedback-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/feedback-player.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/file-loader.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/file-download-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/tts-player.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/file-stream.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/graphics-capabilities.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/image-loader-input.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/image-loader-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/image-loading-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/lifecycle-controller.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/mouse-relative-event.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/native-image-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/native-image-queue.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/native-image-source-queue.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/performance-logger.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/pixel-buffer-operations-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/pointer-constraints-event.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/proxy-accessible.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/sound-player.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/style-monitor.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/texture-upload-manager.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/tilt-sensor.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/vector-animation-renderer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/vector-animation-renderer-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/vector-image-renderer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/video-player.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/video-player-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/key-extension-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/virtual-keyboard.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/physical-keyboard.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/key-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/thread-settings.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/window-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/component-application.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/video-sync-mode.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/offscreen-application.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/offscreen-window.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/camera-player.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/camera-player-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/window-system-devel.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/window-blur-info.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/screen-information.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/gl-window.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-async-request.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-profile.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-direct-rendering-session.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-direct-rendering-connection.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-back-forward-list.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-back-forward-list-item.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-certificate.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-console-message.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-context.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-context-menu.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-context-menu-item.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-cookie-manager.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-form-repost-decision.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-frame.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-http-auth-handler.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-load-error.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-hit-test.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-policy-decision.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-request-interceptor.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-security-origin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-settings.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-user-media-permission-request.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-device-list-get.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/web-engine/web-engine-file-chooser-request.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/widget-engine/widget-engine.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/widget-engine/widget-engine-instance.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/adaptor-framework/widget-engine/widget-engine-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/accessible.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/accessibility-feature.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/action.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/application.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/collection.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/component.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/editable-text.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/hyperlink.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/hypertext.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/selection.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/socket.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/text.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/atspi-interfaces/value.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/bidirectional-support.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/bitmap-font.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/font-client.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/font-file-manager.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/font-list.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/font-metrics.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/glyph-buffer-data.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/glyph-info.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/script.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/segmentation.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/shaping.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/text-abstraction.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/text-abstraction-definitions.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/text-renderer.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/text-renderer-layout-helper.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/hyphenation.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/icu.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/icu-plugin.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/emoji-character-properties.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/emoji-helper.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/text-abstraction/defined-characters.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/doc/dali-adaptor-doc.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/dali.h
+-- Installing: /home/jae/dali/lang-env/opt/share/dali3/core/shaderbin
+-- Up-to-date: /home/jae/.cache/dali3_common_caches/
+-- Up-to-date: /home/jae/.cache/dali3_common_caches/shader/
+-- Up-to-date: /home/jae/.cache/dali3_common_caches/shader/internal/
+-- Up-to-date: /home/jae/.cache/dali3_common_caches/shader/custom/
+-- Installing: /home/jae/dali/lang-env/opt/bin/dali3-reslog.sh
+-- Installing: /home/jae/dali/lang-env/opt/lib/libdali3-file-download-plugin-curl.so
+-- Set non-toolchain portion of runtime path of "/home/jae/dali/lang-env/opt/lib/libdali3-file-download-plugin-curl.so" to ""

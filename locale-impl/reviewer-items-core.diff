@@ -1,0 +1,1078 @@
+diff --git a/automated-tests/src/dali-internal/utc-Dali-Internal-ActorLanguageTable.cpp b/automated-tests/src/dali-internal/utc-Dali-Internal-ActorLanguageTable.cpp
+index c42c47a68..42f8a2d59 100644
+--- a/automated-tests/src/dali-internal/utc-Dali-Internal-ActorLanguageTable.cpp
++++ b/automated-tests/src/dali-internal/utc-Dali-Internal-ActorLanguageTable.cpp
+@@ -75,9 +75,9 @@ int UtcDaliInternalActorLanguageTableExplicitCountP(void)
+ int UtcDaliInternalActorLanguageTableSignalCountP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing the signal count and the count of values last notified that differ from the application language");
++  tet_infoline("Testing the signal count and the count of values last notified that differ from the default language");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   Internal::ActorLanguageTable* table = Internal::ActorLanguageTable::Get();
+   DALI_TEST_CHECK(table != nullptr);
+@@ -93,12 +93,12 @@ int UtcDaliInternalActorLanguageTableSignalCountP(void)
+   DALI_TEST_EQUALS(table->GetLanguageSignalCount(), 1u, TEST_LOCATION);
+   DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 1u, TEST_LOCATION);
+ 
+-  // The emission of the application language makes the value last notified equal to it
++  // The emission of the default language makes the value last notified equal to it
+   parent.SetLanguage(Dali::Actor::INHERIT_LANGUAGE);
+   DALI_TEST_EQUALS(table->GetLanguageSignalCount(), 1u, TEST_LOCATION);
+   DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 0u, TEST_LOCATION);
+ 
+-  // Destroying an entry that differs from the application language decrements the count
++  // Destroying an entry that differs from the default language decrements the count
+   Dali::Actor other = Dali::Actor::New();
+   other.SetLanguage("ja_JP");
+   other.LanguageChangedSignal();
+@@ -122,7 +122,7 @@ int UtcDaliInternalActorLanguageTableTraversalRequiredP(void)
+   TestApplication application;
+   tet_infoline("Testing when a traversal is required");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   Internal::ActorLanguageTable* table = Internal::ActorLanguageTable::Get();
+   DALI_TEST_CHECK(table != nullptr);
+@@ -132,7 +132,7 @@ int UtcDaliInternalActorLanguageTableTraversalRequiredP(void)
+   explicitActor.SetLanguage("ar_EG");
+   DALI_TEST_CHECK(!table->IsTraversalRequired());
+ 
+-  // A signal without any explicit language, and every value last notified equals the application language
++  // A signal without any explicit language, and every value last notified equals the default language
+   explicitActor.SetLanguage(Dali::Actor::INHERIT_LANGUAGE);
+   Dali::Actor signalActor = Dali::Actor::New();
+   signalActor.LanguageChangedSignal();
+@@ -143,7 +143,7 @@ int UtcDaliInternalActorLanguageTableTraversalRequiredP(void)
+   parent.SetLanguage("ar_EG");
+   DALI_TEST_CHECK(table->IsTraversalRequired());
+ 
+-  // No explicit language is left, but a value last notified differs from the application language
++  // No explicit language is left, but a value last notified differs from the default language
+   Dali::Actor child = Dali::Actor::New();
+   parent.Add(child);
+   child.LanguageChangedSignal();
+@@ -157,12 +157,12 @@ int UtcDaliInternalActorLanguageTableTraversalRequiredP(void)
+ 
+ int UtcDaliInternalActorLanguageTableRecountP(void)
+ {
+-  tet_infoline("Testing that the application language change counts the values last notified again");
++  tet_infoline("Testing that the default language change counts the values last notified again");
+ 
+-  // A later application language
++  // A later default language
+   {
+     TestApplication application;
+-    application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++    application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+     Internal::ActorLanguageTable* table = Internal::ActorLanguageTable::Get();
+     DALI_TEST_CHECK(table != nullptr);
+@@ -178,7 +178,7 @@ int UtcDaliInternalActorLanguageTableRecountP(void)
+     onScene.LanguageChangedSignal();
+     DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 1u, TEST_LOCATION);
+ 
+-    application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++    application.GetCore().SetDefaultLanguage("fr_FR");
+     DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 1u, TEST_LOCATION);
+ 
+     explicitParent.Reset();
+@@ -186,7 +186,7 @@ int UtcDaliInternalActorLanguageTableRecountP(void)
+     DALI_TEST_CHECK(table->IsTraversalRequired());
+   }
+ 
+-  // The first application language
++  // The first default language
+   {
+     TestApplication application;
+ 
+@@ -203,7 +203,7 @@ int UtcDaliInternalActorLanguageTableRecountP(void)
+     child.LanguageChangedSignal();
+     DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 1u, TEST_LOCATION);
+ 
+-    // Last notified "ko_KR": it differs from the empty application language, but not from the first one below
++    // Last notified "ko_KR": it differs from the empty default language, but not from the first one below
+     Dali::Actor sameParent = Dali::Actor::New();
+     Dali::Actor sameChild  = Dali::Actor::New();
+     sameParent.SetLanguage("ko_KR");
+@@ -211,10 +211,10 @@ int UtcDaliInternalActorLanguageTableRecountP(void)
+     sameChild.LanguageChangedSignal();
+     DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 2u, TEST_LOCATION);
+ 
+-    // sameChild no longer differs; without counting again on the first application language, the count would stay 2
+-    application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++    // sameChild no longer differs; without counting again on the first default language, the count would stay 2
++    application.GetCore().SetDefaultLanguage("ko_KR");
+     DALI_TEST_EQUALS(table->GetDifferentLastNotifiedCount(), 1u, TEST_LOCATION);
+-    DALI_TEST_CHECK(table->GetApplicationLanguage() == "ko_KR");
++    DALI_TEST_CHECK(table->GetDefaultLanguage() == "ko_KR");
+ 
+     // No explicit language is left, but the child was last notified "ar_EG"
+     sameParent.Reset();
+diff --git a/automated-tests/src/dali/utc-Dali-ActorLanguage.cpp b/automated-tests/src/dali/utc-Dali-ActorLanguage.cpp
+index e7bb466e1..a7589b8d2 100644
+--- a/automated-tests/src/dali/utc-Dali-ActorLanguage.cpp
++++ b/automated-tests/src/dali/utc-Dali-ActorLanguage.cpp
+@@ -86,6 +86,24 @@ struct LanguageReceiver : public ConnectionTracker
+   std::vector<LanguageRecord>& mRecords;
+ };
+ 
++/**
++ * Functor for a connection by name, which calls a void() functor without the signal arguments.
++ */
++struct LanguageChangedVoidFunctor
++{
++  explicit LanguageChangedVoidFunctor(bool& signalCalled)
++  : mSignalCalled(signalCalled)
++  {
++  }
++
++  void operator()()
++  {
++    mSignalCalled = true;
++  }
++
++  bool& mSignalCalled;
++};
++
+ /**
+  * Gets the languages recorded for an actor, in emission order.
+  */
+@@ -123,10 +141,10 @@ int UtcDaliActorInheritLanguageConstantP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorGetEffectiveLanguageWithoutApplicationLanguageP(void)
++int UtcDaliActorGetEffectiveLanguageWithoutDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that the effective language is empty before the application language is set");
++  tet_infoline("Testing that the effective language is empty before the default language is set");
+ 
+   Actor detached = Actor::New();
+   Actor onScene  = Actor::New();
+@@ -139,12 +157,12 @@ int UtcDaliActorGetEffectiveLanguageWithoutApplicationLanguageP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorGetEffectiveLanguageApplicationLanguageP(void)
++int UtcDaliActorGetEffectiveLanguageDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that actors without an explicit language use the application language");
++  tet_infoline("Testing that actors without an explicit language use the default language");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   Actor detached = Actor::New();
+   Actor onScene  = Actor::New();
+@@ -166,7 +184,7 @@ int UtcDaliActorSetLanguageP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::SetLanguage, GetLanguage and GetEffectiveLanguage");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   Actor parent        = Actor::New();
+   Actor child         = Actor::New();
+@@ -246,7 +264,7 @@ int UtcDaliActorSetLanguageLayerP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::SetLanguage on a root layer and on a layer");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -281,12 +299,12 @@ int UtcDaliActorSetLanguageLayerP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorSetLanguageApplicationLanguageValueP(void)
++int UtcDaliActorSetLanguageDefaultLanguageValueP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that setting the application language value makes the language explicit");
++  tet_infoline("Testing that setting the default language value makes the language explicit");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -299,12 +317,12 @@ int UtcDaliActorSetLanguageApplicationLanguageValueP(void)
+   parent.SetLanguage("fr_FR");
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+ 
+-  // The actor no longer follows the application language
+-  application.GetCore().NotifyApplicationLanguageChanged("de_DE");
++  // The actor no longer follows the default language
++  application.GetCore().SetDefaultLanguage("de_DE");
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+   DALI_TEST_EQUALS(child.GetEffectiveLanguage(), "fr_FR", TEST_LOCATION);
+ 
+-  // Follow the application language again
++  // Follow the default language again
+   parent.SetLanguage(Actor::INHERIT_LANGUAGE);
+   DALI_TEST_EQUALS(records.size(), 1u, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[0].actor, child, TEST_LOCATION);
+@@ -319,7 +337,7 @@ int UtcDaliActorSetLanguageKeepsLayoutDirectionP(void)
+   TestApplication application;
+   tet_infoline("Testing that Dali::Actor::SetLanguage does not change the layout direction");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   Actor parent = Actor::New();
+   Actor child  = Actor::New();
+@@ -348,7 +366,7 @@ int UtcDaliActorLanguageChangedSignalSetLanguageP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted by SetLanguage on an ancestor");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -417,7 +435,7 @@ int UtcDaliActorLanguageChangedSignalSelfP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted by SetLanguage on the actor itself");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -443,7 +461,7 @@ int UtcDaliActorLanguageChangedSignalExplicitSubtreeSkippedP(void)
+   TestApplication application;
+   tet_infoline("Testing that a descendant with an explicit language and its subtree are not notified");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("en_US");
++  application.GetCore().SetDefaultLanguage("en_US");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -475,7 +493,7 @@ int UtcDaliActorLanguageChangedSignalEffectiveUnchangedP(void)
+   TestApplication application;
+   tet_infoline("Testing that SetLanguage that keeps the effective language emits nothing when every actor is up to date");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -502,7 +520,7 @@ int UtcDaliActorLanguageChangedSignalEffectiveUnchangedAfterRemoveP(void)
+   TestApplication application;
+   tet_infoline("Testing that SetLanguage that keeps the effective language notifies a descendant whose removal was not notified");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -516,7 +534,7 @@ int UtcDaliActorLanguageChangedSignalEffectiveUnchangedAfterRemoveP(void)
+   middle.Add(leaf);
+   leaf.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+-  // Removal is not notified: the leaf uses the application language now, but was last notified "ar_EG"
++  // Removal is not notified: the leaf uses the default language now, but was last notified "ar_EG"
+   explicitParent.Remove(removed);
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+   DALI_TEST_EQUALS(leaf.GetEffectiveLanguage(), "ko_KR", TEST_LOCATION);
+@@ -542,7 +560,7 @@ int UtcDaliActorLanguageChangedSignalInitialValueP(void)
+   TestApplication application;
+   tet_infoline("Testing that the value last notified starts as the effective language at the first retrieval");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -555,7 +573,7 @@ int UtcDaliActorLanguageChangedSignalInitialValueP(void)
+   child.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+ 
+-  // The value last notified is "ar_EG", not the application language or an empty value, so moving to another
++  // The value last notified is "ar_EG", not the default language or an empty value, so moving to another
+   // "ar_EG" parent notifies nothing
+   Actor otherParent = Actor::New();
+   otherParent.SetLanguage("ar_EG");
+@@ -576,7 +594,7 @@ int UtcDaliActorLanguageChangedSignalWithoutSlotP(void)
+   TestApplication application;
+   tet_infoline("Testing that a change is recorded as notified when the signal has no slot");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -612,7 +630,7 @@ int UtcDaliActorLanguageChangedSignalAddP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted when the actor is added to a parent");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -648,7 +666,7 @@ int UtcDaliActorLanguageChangedSignalAddSubtreeP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted for the descendants of an added actor");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -680,7 +698,7 @@ int UtcDaliActorLanguageChangedSignalInsertAboveBelowP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted by InsertAbove and InsertBelow");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -718,7 +736,7 @@ int UtcDaliActorLanguageChangedSignalSwitchParentP(void)
+   TestApplication application;
+   tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted by DevelActor::SwitchParent");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -748,7 +766,7 @@ int UtcDaliActorLanguageChangedSignalNotEmittedOnDetachP(void)
+   TestApplication application;
+   tet_infoline("Testing that Dali::Actor::LanguageChangedSignal is not emitted when the actor is removed");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -804,7 +822,7 @@ int UtcDaliActorLanguageChangedSignalSceneDiscardP(void)
+   TestApplication application;
+   tet_infoline("Testing that Dali::Actor::LanguageChangedSignal is not emitted when a scene is discarded");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -854,12 +872,12 @@ int UtcDaliActorLanguageChangedSignalSceneDiscardP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorLanguageChangedSignalApplicationLanguageP(void)
++int UtcDaliActorLanguageChangedSignalDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted when the application language changes");
++  tet_infoline("Testing Dali::Actor::LanguageChangedSignal emitted when the default language changes");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -878,7 +896,7 @@ int UtcDaliActorLanguageChangedSignalApplicationLanguageP(void)
+   underExplicit.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+   detached.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+   DALI_TEST_EQUALS(records.size(), 2u, TEST_LOCATION);
+ 
+   // The order of the actors is not specified
+@@ -893,16 +911,16 @@ int UtcDaliActorLanguageChangedSignalApplicationLanguageP(void)
+ 
+   // The same language again
+   records.clear();
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+ 
+   END_TEST;
+ }
+ 
+-int UtcDaliActorLanguageChangedSignalFirstApplicationLanguageP(void)
++int UtcDaliActorLanguageChangedSignalFirstDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that the first application language is not notified");
++  tet_infoline("Testing that the first default language is not notified");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -910,7 +928,7 @@ int UtcDaliActorLanguageChangedSignalFirstApplicationLanguageP(void)
+   actor.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+   DALI_TEST_CHECK(actor.GetEffectiveLanguage().Empty());
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+   DALI_TEST_EQUALS(actor.GetEffectiveLanguage(), "ko_KR", TEST_LOCATION);
+ 
+@@ -921,7 +939,7 @@ int UtcDaliActorLanguageChangedSignalFirstApplicationLanguageP(void)
+   application.GetScene().Add(actor);
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+   DALI_TEST_EQUALS(records.size(), 1u, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[0].actor, actor, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[0].language, "fr_FR", TEST_LOCATION);
+@@ -930,10 +948,10 @@ int UtcDaliActorLanguageChangedSignalFirstApplicationLanguageP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorLanguageChangedSignalBeforeApplicationLanguageP(void)
++int UtcDaliActorLanguageChangedSignalBeforeDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing Dali::Actor::LanguageChangedSignal before the application language is set");
++  tet_infoline("Testing Dali::Actor::LanguageChangedSignal before the default language is set");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -958,9 +976,9 @@ int UtcDaliActorLanguageChangedSignalBeforeApplicationLanguageP(void)
+ int UtcDaliActorLanguageChangedSignalRecountP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that a value last notified that differs from a new application language is caught up on attach");
++  tet_infoline("Testing that a value last notified that differs from a new default language is caught up on attach");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -974,7 +992,7 @@ int UtcDaliActorLanguageChangedSignalRecountP(void)
+   application.GetScene().Add(onScene);
+   onScene.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+   DALI_TEST_EQUALS(records.size(), 1u, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[0].actor, onScene, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[0].language, "fr_FR", TEST_LOCATION);
+@@ -993,10 +1011,10 @@ int UtcDaliActorLanguageChangedSignalRecountP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliActorLanguageChangedSignalRecountFirstApplicationLanguageP(void)
++int UtcDaliActorLanguageChangedSignalRecountFirstDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing that the first application language also counts the values last notified again");
++  tet_infoline("Testing that the first default language also counts the values last notified again");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1009,14 +1027,14 @@ int UtcDaliActorLanguageChangedSignalRecountFirstApplicationLanguageP(void)
+   explicitParent.Add(child);
+   child.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+-  // Last notified "ko_KR": it differs from the empty application language, but not from the first one below
++  // Last notified "ko_KR": it differs from the empty default language, but not from the first one below
+   Actor sameParent = Actor::New();
+   Actor sameChild  = Actor::New();
+   sameParent.SetLanguage("ko_KR");
+   sameParent.Add(sameChild);
+   sameChild.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+   DALI_TEST_EQUALS(follower.GetEffectiveLanguage(), "ko_KR", TEST_LOCATION);
+ 
+@@ -1042,7 +1060,7 @@ int UtcDaliActorLanguageChangedSignalCallbackSetLanguageP(void)
+   TestApplication application;
+   tet_infoline("Testing a callback that changes the language of an ancestor during the emission");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1084,7 +1102,7 @@ int UtcDaliActorLanguageChangedSignalCallbackSetOwnLanguageP(void)
+   TestApplication application;
+   tet_infoline("Testing a callback that changes the language of its own actor during the emission");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1118,7 +1136,7 @@ int UtcDaliActorLanguageChangedSignalCallbackMoveP(void)
+   TestApplication application;
+   tet_infoline("Testing a callback that moves and removes collected actors during the emission");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1156,7 +1174,7 @@ int UtcDaliActorLanguageChangedSignalCallbackMoveP(void)
+   DALI_TEST_EQUALS(movedLanguages[0], "ja_JP", TEST_LOCATION);
+   DALI_TEST_EQUALS(moved.GetParent(), newParent, TEST_LOCATION);
+ 
+-  // The removed actor uses the application language again, which is the value last notified
++  // The removed actor uses the default language again, which is the value last notified
+   DALI_TEST_EQUALS(GetRecordedLanguages(records, removed).size(), 0u, TEST_LOCATION);
+   DALI_TEST_CHECK(!removed.GetParent());
+   DALI_TEST_EQUALS(removed.GetEffectiveLanguage(), "ko_KR", TEST_LOCATION);
+@@ -1170,7 +1188,7 @@ int UtcDaliActorLanguageChangedSignalCallbackDestroyP(void)
+   TestApplication application;
+   tet_infoline("Testing a callback that drops the last handle of a collected actor during the emission");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1203,7 +1221,7 @@ int UtcDaliActorLanguageChangedSignalCallbackDestroyP(void)
+     DALI_TEST_CHECK(!weakDropped.GetHandle());
+   }
+ 
+-  // During an application language change
++  // During a default language change
+   {
+     Actor first     = Actor::New();
+     Actor collected = Actor::New();
+@@ -1228,7 +1246,7 @@ int UtcDaliActorLanguageChangedSignalCallbackDestroyP(void)
+     });
+     collected.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+-    application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++    application.GetCore().SetDefaultLanguage("fr_FR");
+ 
+     // The collected actor receives its current language once, whichever actor is notified first
+     DALI_TEST_EQUALS(records.size(), 1u, TEST_LOCATION);
+@@ -1252,7 +1270,7 @@ int UtcDaliActorLanguageChangedSignalAfterAttachP(void)
+   TestApplication application;
+   tet_infoline("Testing that Dali::Actor::LanguageChangedSignal on attach is emitted after the attach is complete");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   Actor parent = Actor::New();
+   application.GetScene().Add(parent);
+@@ -1289,12 +1307,48 @@ int UtcDaliActorLanguageChangedSignalAfterAttachP(void)
+   END_TEST;
+ }
+ 
++int UtcDaliActorLanguageChangedSignalByNameP(void)
++{
++  TestApplication application;
++  tet_infoline("Testing that Dali::Actor::LanguageChangedSignal can be connected by name");
++
++  application.GetCore().SetDefaultLanguage("ko_KR");
++
++  Actor actor        = Actor::New();
++  bool  signalCalled = false;
++  DALI_TEST_CHECK(actor.ConnectSignal(&application, "languageChanged", LanguageChangedVoidFunctor(signalCalled)));
++  DALI_TEST_EQUALS(actor.LanguageChangedSignal().GetConnectionCount(), 1u, TEST_LOCATION);
++  DALI_TEST_CHECK(!signalCalled);
++
++  actor.SetLanguage("ar_EG");
++  DALI_TEST_CHECK(signalCalled);
++  DALI_TEST_EQUALS(actor.GetEffectiveLanguage(), "ar_EG", TEST_LOCATION);
++
++  // The same language again
++  signalCalled = false;
++  actor.SetLanguage("ar_EG");
++  DALI_TEST_CHECK(!signalCalled);
++
++  // Follow the default language again
++  actor.SetLanguage(Actor::INHERIT_LANGUAGE);
++  DALI_TEST_CHECK(signalCalled);
++  DALI_TEST_EQUALS(actor.GetEffectiveLanguage(), "ko_KR", TEST_LOCATION);
++
++  // A default language change
++  signalCalled = false;
++  application.GetCore().SetDefaultLanguage("fr_FR");
++  DALI_TEST_CHECK(signalCalled);
++  DALI_TEST_EQUALS(actor.GetEffectiveLanguage(), "fr_FR", TEST_LOCATION);
++
++  END_TEST;
++}
++
+ int UtcDaliActorLanguageDestroyP(void)
+ {
+   TestApplication application;
+   tet_infoline("Testing the destruction of an actor that has a language and a language changed signal");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1353,7 +1407,7 @@ int UtcDaliActorLanguageAfterCoreDestroyedP(void)
+   Actor                       onScene;
+   {
+     TestApplication application;
+-    application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++    application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+     detached = Actor::New();
+     onScene  = Actor::New();
+@@ -1441,12 +1495,12 @@ int UtcDaliActorLanguageChangedSignalWithoutCoreP(void)
+   END_TEST;
+ }
+ 
+-int UtcDaliCoreNotifyApplicationLanguageChangedP(void)
++int UtcDaliCoreSetDefaultLanguageP(void)
+ {
+   TestApplication application;
+-  tet_infoline("Testing Dali::Integration::Core::NotifyApplicationLanguageChanged");
++  tet_infoline("Testing Dali::Integration::Core::SetDefaultLanguage");
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+ 
+   std::vector<LanguageRecord> records;
+ 
+@@ -1461,17 +1515,17 @@ int UtcDaliCoreNotifyApplicationLanguageChangedP(void)
+   child.LanguageChangedSignal().Connect(&application, LanguageRecorder(records));
+ 
+   // The same value is not notified
+-  application.GetCore().NotifyApplicationLanguageChanged("ko_KR");
++  application.GetCore().SetDefaultLanguage("ko_KR");
+   DALI_TEST_EQUALS(records.size(), 0u, TEST_LOCATION);
+ 
+   // An empty value after the first value is notified
+-  application.GetCore().NotifyApplicationLanguageChanged("");
++  application.GetCore().SetDefaultLanguage("");
+   DALI_TEST_EQUALS(records.size(), 1u, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[0].actor, follower, TEST_LOCATION);
+   DALI_TEST_CHECK(records[0].language.empty());
+   DALI_TEST_CHECK(follower.GetEffectiveLanguage().Empty());
+ 
+-  application.GetCore().NotifyApplicationLanguageChanged("fr_FR");
++  application.GetCore().SetDefaultLanguage("fr_FR");
+   DALI_TEST_EQUALS(records.size(), 2u, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[1].actor, follower, TEST_LOCATION);
+   DALI_TEST_EQUALS(records[1].language, "fr_FR", TEST_LOCATION);
+diff --git a/dali/integration-api/core.cpp b/dali/integration-api/core.cpp
+index db903d547..e5a77592a 100644
+--- a/dali/integration-api/core.cpp
++++ b/dali/integration-api/core.cpp
+@@ -79,9 +79,9 @@ void Core::SceneDestroyed()
+   mImpl->SceneDestroyed();
+ }
+ 
+-void Core::NotifyApplicationLanguageChanged(StringView language)
++void Core::SetDefaultLanguage(StringView language)
+ {
+-  mImpl->NotifyApplicationLanguageChanged(language);
++  mImpl->SetDefaultLanguage(language);
+ }
+ 
+ void Core::QueueEvent(const Event& event)
+diff --git a/dali/integration-api/core.h b/dali/integration-api/core.h
+index 6701e4025..9369f0556 100644
+--- a/dali/integration-api/core.h
++++ b/dali/integration-api/core.h
+@@ -300,16 +300,16 @@ public:
+   // Language
+ 
+   /**
+-   * @brief Notifies Core of the application language.
++   * @brief Sets the default language of the actors.
+    *
+    * Core stores the language as given and does not interpret it. Actors that have no explicit language on
+    * themselves or their ancestors use it as their effective language (see Actor::GetEffectiveLanguage()).
+    * When the language changes, Actor::LanguageChangedSignal() is emitted on each actor whose effective language
+    * differs from the value last notified to it. The first non-empty language received is stored without emission.
+    * Multi-threading note: this method should be called from the main thread.
+-   * @param[in] language The application language, e.g. "ko_KR"
++   * @param[in] language The default language, e.g. "ko_KR"
+    */
+-  void NotifyApplicationLanguageChanged(StringView language);
++  void SetDefaultLanguage(StringView language);
+ 
+   /**
+    * Queue an event with Core.
+diff --git a/dali/internal/common/core-impl.cpp b/dali/internal/common/core-impl.cpp
+index 3833b69c8..41800f92d 100644
+--- a/dali/internal/common/core-impl.cpp
++++ b/dali/internal/common/core-impl.cpp
+@@ -368,11 +368,11 @@ void Core::SceneDestroyed()
+   mRelayoutController->SetEnabled(false);
+ }
+ 
+-void Core::NotifyApplicationLanguageChanged(Dali::StringView language)
++void Core::SetDefaultLanguage(Dali::StringView language)
+ {
+   ConstString value;
+   value.SetString(language); // An empty language becomes the empty ConstString
+-  mActorLanguageTable->NotifyApplicationLanguageChanged(value);
++  mActorLanguageTable->SetDefaultLanguage(value);
+ }
+ 
+ void Core::QueueEvent(const Integration::Event& event)
+diff --git a/dali/internal/common/core-impl.h b/dali/internal/common/core-impl.h
+index 2e83f79d5..c8f2b5948 100644
+--- a/dali/internal/common/core-impl.h
++++ b/dali/internal/common/core-impl.h
+@@ -156,9 +156,9 @@ public:
+   void SceneDestroyed();
+ 
+   /**
+-   * @copydoc Dali::Integration::Core::NotifyApplicationLanguageChanged()
++   * @copydoc Dali::Integration::Core::SetDefaultLanguage()
+    */
+-  void NotifyApplicationLanguageChanged(Dali::StringView language);
++  void SetDefaultLanguage(Dali::StringView language);
+ 
+   /**
+    * @copydoc Dali::Integration::Core::QueueEvent(const Integration::Event&)
+@@ -435,7 +435,7 @@ private:
+   // The object registry
+   ObjectRegistryPtr mObjectRegistry;
+ 
+-  OwnerPointer<ActorLanguageTable> mActorLanguageTable; ///< Explicit languages, language signals and the application language of the actors
++  OwnerPointer<ActorLanguageTable> mActorLanguageTable; ///< Explicit languages, language signals and the default language of the actors
+ 
+   Integration::RenderingBehavior mRenderingBehavior{Integration::RenderingBehavior::IF_REQUIRED}; ///< The current rendering behavior
+ 
+diff --git a/dali/internal/event/actors/actor-impl.cpp b/dali/internal/event/actors/actor-impl.cpp
+index 947770347..142a96900 100644
+--- a/dali/internal/event/actors/actor-impl.cpp
++++ b/dali/internal/event/actors/actor-impl.cpp
+@@ -178,6 +178,7 @@ static constexpr std::string_view SIGNAL_VISIBILITY_CHANGED           = "visibil
+ static constexpr std::string_view SIGNAL_EFFECTIVE_VISIBILITY_CHANGED = "effectiveVisibilityChanged";
+ static constexpr std::string_view SIGNAL_ON_SCENE_VISIBILITY_CHANGED  = "onSceneVisibilityChanged";
+ static constexpr std::string_view SIGNAL_LAYOUT_DIRECTION_CHANGED     = "layoutDirectionChanged";
++static constexpr std::string_view SIGNAL_LANGUAGE_CHANGED             = "languageChanged";
+ static constexpr std::string_view SIGNAL_CHILD_ADDED                  = "childAdded";
+ static constexpr std::string_view SIGNAL_CHILD_REMOVED                = "childRemoved";
+ 
+@@ -258,6 +259,10 @@ static bool DoConnectSignal(BaseObject*                 object,
+   {
+     actor->LayoutDirectionChangedSignal().Connect(tracker, functor);
+   }
++  else if(name == SIGNAL_LANGUAGE_CHANGED)
++  {
++    actor->LanguageChangedSignal().Connect(tracker, functor);
++  }
+   else if(name == SIGNAL_CHILD_ADDED)
+   {
+     actor->ChildAddedSignal().Connect(tracker, functor);
+@@ -323,6 +328,7 @@ SignalConnectorType signalConnector12(mType, SIGNAL_EFFECTIVE_VISIBILITY_CHANGED
+ SignalConnectorType signalConnector13(mType, SIGNAL_LAYOUT_DIRECTION_CHANGED.data(), &DoConnectSignal);
+ SignalConnectorType signalConnector14(mType, SIGNAL_ON_RELAYOUT.data(), &DoConnectSignal);
+ SignalConnectorType signalConnector15(mType, SIGNAL_ON_SCENE_VISIBILITY_CHANGED.data(), &DoConnectSignal);
++SignalConnectorType signalConnector16(mType, SIGNAL_LANGUAGE_CHANGED.data(), &DoConnectSignal);
+ 
+ TypeAction a1(mType, ACTION_SHOW.data(), &DoAction);
+ TypeAction a2(mType, ACTION_HIDE.data(), &DoAction);
+@@ -1447,7 +1453,7 @@ Dali::Actor::LanguageChangedSignalType& Actor::LanguageChangedSignal()
+     return *inertSignal;
+   }
+   mHasLanguageSignal = true;
+-  return table->GetLanguageChangedSignal(*this);
++  return table->LanguageChangedSignal(*this);
+ }
+ 
+ void Actor::GetOffScreenRenderTasks(Dali::Vector<Dali::RenderTask>& tasks, bool isForward)
+@@ -1658,7 +1664,7 @@ Actor::~Actor()
+   if(DALI_LIKELY(EventThreadServices::IsCoreRunning()))
+   {
+     // Remove the language entries first: UnregisterObject() below emits ObjectDestroyedSignal.
+-    // Descendants are not notified; they are compared at the next SetLanguage(), attach or application language
++    // Descendants are not notified; they are compared at the next SetLanguage(), attach or default language
+     // change that reaches them.
+     if(mHasExplicitLanguage || mHasLanguageSignal)
+     {
+diff --git a/dali/internal/event/actors/actor-language-table.cpp b/dali/internal/event/actors/actor-language-table.cpp
+index 3f429e508..e87e05161 100644
+--- a/dali/internal/event/actors/actor-language-table.cpp
++++ b/dali/internal/event/actors/actor-language-table.cpp
+@@ -75,7 +75,7 @@ ConstString ActorLanguageTable::GetExplicitLanguage(const Actor& actor) const
+ 
+ ConstString ActorLanguageTable::GetEffectiveLanguage(const Actor& actor) const
+ {
+-  // Without any explicit language, every actor uses the application language.
++  // Without any explicit language, every actor uses the default language.
+   if(!mExplicitLanguages.empty())
+   {
+     for(const Actor* current = &actor; current != nullptr; current = current->GetParent())
+@@ -86,16 +86,16 @@ ConstString ActorLanguageTable::GetEffectiveLanguage(const Actor& actor) const
+       }
+     }
+   }
+-  return mApplicationLanguage;
++  return mDefaultLanguage;
+ }
+ 
+-Dali::Actor::LanguageChangedSignalType& ActorLanguageTable::GetLanguageChangedSignal(Actor& actor)
++Dali::Actor::LanguageChangedSignalType& ActorLanguageTable::LanguageChangedSignal(Actor& actor)
+ {
+   auto [iter, inserted] = mSignalEntries.try_emplace(&actor);
+   if(inserted)
+   {
+     iter->second.lastNotifiedLanguage = GetEffectiveLanguage(actor);
+-    if(iter->second.lastNotifiedLanguage != mApplicationLanguage)
++    if(iter->second.lastNotifiedLanguage != mDefaultLanguage)
+     {
+       ++mDifferentLastNotifiedCount;
+     }
+@@ -122,24 +122,24 @@ void ActorLanguageTable::Emit(const ActorContainer& actors)
+   }
+ }
+ 
+-void ActorLanguageTable::NotifyApplicationLanguageChanged(ConstString language)
++void ActorLanguageTable::SetDefaultLanguage(ConstString language)
+ {
+   if(language.IsEmpty())
+   {
+     language.Clear();
+   }
+-  if(language == mApplicationLanguage)
++  if(language == mDefaultLanguage)
+   {
+     return;
+   }
+ 
+-  // The first application language is stored without notification.
+-  const bool notify            = mApplicationLanguageReceived;
+-  mApplicationLanguage         = language;
+-  mApplicationLanguageReceived = true;
++  // The first default language is stored without notification.
++  const bool notify        = mDefaultLanguageReceived;
++  mDefaultLanguage         = language;
++  mDefaultLanguageReceived = true;
+ 
+   // Collect first and emit afterwards: callbacks may add or remove entries.
+-  // The count depends on the application language, so count it again against the new one.
++  // The count depends on the default language, so count it again against the new one.
+   ActorContainer changedActors;
+   mDifferentLastNotifiedCount = 0u;
+   for(auto& [actor, entry] : mSignalEntries)
+@@ -156,7 +156,7 @@ void ActorLanguageTable::NotifyApplicationLanguageChanged(ConstString language)
+         changedActors.push_back(ActorPtr(actor));
+       }
+     }
+-    if(entry.lastNotifiedLanguage != mApplicationLanguage)
++    if(entry.lastNotifiedLanguage != mDefaultLanguage)
+     {
+       ++mDifferentLastNotifiedCount;
+     }
+@@ -172,7 +172,7 @@ void ActorLanguageTable::RemoveActor(Actor& actor)
+   const auto iter = mSignalEntries.find(&actor);
+   if(iter != mSignalEntries.end())
+   {
+-    if(iter->second.lastNotifiedLanguage != mApplicationLanguage)
++    if(iter->second.lastNotifiedLanguage != mDefaultLanguage)
+     {
+       --mDifferentLastNotifiedCount;
+     }
+@@ -182,11 +182,11 @@ void ActorLanguageTable::RemoveActor(Actor& actor)
+ 
+ void ActorLanguageTable::SetLastNotifiedLanguage(SignalEntry& entry, ConstString language)
+ {
+-  if(entry.lastNotifiedLanguage != mApplicationLanguage)
++  if(entry.lastNotifiedLanguage != mDefaultLanguage)
+   {
+     --mDifferentLastNotifiedCount;
+   }
+-  if(language != mApplicationLanguage)
++  if(language != mDefaultLanguage)
+   {
+     ++mDifferentLastNotifiedCount;
+   }
+diff --git a/dali/internal/event/actors/actor-language-table.h b/dali/internal/event/actors/actor-language-table.h
+index af78559cf..1bb3aeb30 100644
+--- a/dali/internal/event/actors/actor-language-table.h
++++ b/dali/internal/event/actors/actor-language-table.h
+@@ -42,7 +42,7 @@ inline Dali::StringView ToStringView(ConstString value)
+ }
+ 
+ /**
+- * @brief Stores the explicit languages and the language changed signals of the actors, and the application language.
++ * @brief Stores the explicit languages and the language changed signals of the actors, and the default language.
+  *
+  * Owned by Core and used on the event thread only. An actor marks its entries with Actor::HasExplicitLanguage()
+  * and Actor::HasLanguageSignal(), so Actor does not grow. Languages are uniqued ConstStrings; an empty language
+@@ -89,19 +89,19 @@ public:
+ 
+   /**
+    * @brief Gets the effective language of an actor: the first explicit language from the actor up through
+-   * its ancestors, or the application language.
++   * its ancestors, or the default language.
+    * @param[in] actor The actor
+    * @return The effective language
+    */
+   ConstString GetEffectiveLanguage(const Actor& actor) const;
+ 
+   /**
+-   * @brief Gets the application language.
+-   * @return The application language, or an empty string before the first NotifyApplicationLanguageChanged()
++   * @brief Gets the default language.
++   * @return The default language, or an empty string before the first SetDefaultLanguage()
+    */
+-  ConstString GetApplicationLanguage() const
++  ConstString GetDefaultLanguage() const
+   {
+-    return mApplicationLanguage;
++    return mDefaultLanguage;
+   }
+ 
+   /**
+@@ -110,7 +110,7 @@ public:
+    * @param[in] actor The actor
+    * @return The signal, which stays at the same address until the actor is destroyed
+    */
+-  Dali::Actor::LanguageChangedSignalType& GetLanguageChangedSignal(Actor& actor);
++  Dali::Actor::LanguageChangedSignalType& LanguageChangedSignal(Actor& actor);
+ 
+   /**
+    * @brief Gets the language last notified to an actor.
+@@ -122,21 +122,21 @@ public:
+   /**
+    * @brief Queries whether a traversal can find a language to notify.
+    * @return False if no actor has a signal, or if no actor has an explicit language and every language last
+-   *         notified equals the application language
++   *         notified equals the default language
+    */
+   bool IsTraversalRequired() const;
+ 
+   /**
+    * @brief Emits the language changed signal of the actors, in order, whose effective language differs from
+    * the language last notified to them. The effective language is computed right before each emission.
+-   * @param[in] actors The actors collected by a traversal or by NotifyApplicationLanguageChanged()
++   * @param[in] actors The actors collected by a traversal or by SetDefaultLanguage()
+    */
+   void Emit(const ActorContainer& actors);
+ 
+   /**
+-   * @copydoc Dali::Integration::Core::NotifyApplicationLanguageChanged()
++   * @copydoc Dali::Integration::Core::SetDefaultLanguage()
+    */
+-  void NotifyApplicationLanguageChanged(ConstString language);
++  void SetDefaultLanguage(ConstString language);
+ 
+   /**
+    * @brief Removes the entries of an actor being destroyed.
+@@ -163,7 +163,7 @@ public:
+   }
+ 
+   /**
+-   * @brief Gets the number of signals whose language last notified differs from the application language.
++   * @brief Gets the number of signals whose language last notified differs from the default language.
+    * @return The number of signals
+    */
+   uint32_t GetDifferentLastNotifiedCount() const
+@@ -196,11 +196,11 @@ private:
+   ActorLanguageTable& operator=(const ActorLanguageTable&) = delete;
+ 
+ private:
+-  std::unordered_map<const Actor*, ConstString> mExplicitLanguages;                  ///< Explicit language of each actor, never empty
+-  std::unordered_map<Actor*, SignalEntry>       mSignalEntries;                      ///< Signal and language last notified of each actor
+-  ConstString                                   mApplicationLanguage;                ///< The application language
+-  uint32_t                                      mDifferentLastNotifiedCount{0u};     ///< Signals whose language last notified differs from mApplicationLanguage
+-  bool                                          mApplicationLanguageReceived{false}; ///< Whether a non-empty application language has been received
++  std::unordered_map<const Actor*, ConstString> mExplicitLanguages;              ///< Explicit language of each actor, never empty
++  std::unordered_map<Actor*, SignalEntry>       mSignalEntries;                  ///< Signal and language last notified of each actor
++  ConstString                                   mDefaultLanguage;                ///< The default language
++  uint32_t                                      mDifferentLastNotifiedCount{0u}; ///< Signals whose language last notified differs from mDefaultLanguage
++  bool                                          mDefaultLanguageReceived{false}; ///< Whether a non-empty default language has been received
+ };
+ 
+ } // namespace Internal
+diff --git a/dali/public-api/actors/actor.h b/dali/public-api/actors/actor.h
+index 35a9cf9c0..4d09e1ad2 100644
+--- a/dali/public-api/actors/actor.h
++++ b/dali/public-api/actors/actor.h
+@@ -269,6 +269,7 @@ struct Vector4;
+  * | effectiveVisibilityChanged | @ref EffectiveVisibilityChangedSignal()     |
+  * | onSceneVisibilityChanged   | @ref OnSceneVisibilityChangedSignal()       |
+  * | layoutDirectionChanged     | @ref LayoutDirectionChangedSignal()         |
++ * | languageChanged            | @ref LanguageChangedSignal()                |
+  * | interceptTouchEvent        | @ref InterceptTouchEventSignal()            |
+  * | interceptWheelEvent        | @ref InterceptWheelEventSignal()            |
+  *
+@@ -2288,25 +2289,18 @@ public:
+    * The actor and its descendants use this language, except descendants that have their own explicit
+    * language and their subtrees. See GetEffectiveLanguage().
+    *
+-   * The language is an installed locale name such as "ko_KR" or "ko_KR.UTF-8". When the encoding is
+-   * omitted, a user of the value looks for the name with ".UTF-8" first and then for the name as given.
+-   * No region is inferred ("ko" is not "ko_KR"), and hyphenated tags such as "ar-EG" are not in this format.
+-   * The actor stores the string as given without checking it. Languages are compared as strings, so
+-   * "ko_KR" and "ko_KR.UTF-8" are different values; pass the language without the encoding (e.g. "ar_EG")
+-   * to match the form of the application language.
++   * The actor stores the language as given, without checking or interpreting it (e.g. "ko_KR"). Languages are
++   * compared as strings, so "ko_KR" and "ko_KR.UTF-8" are different values; use the form of the default language
++   * (see GetEffectiveLanguage()) so that the same language compares equal.
+    *
+    * @SINCE_3_0.4
+    * @param[in] language The language, or INHERIT_LANGUAGE to follow the parent again
+    * @pre The actor has been initialized.
+-   * @note Setting the language does not change the layout direction, nor the number and date formats.
++   * @note Setting the language does not change the layout direction.
+    *       Set the layout direction with SetLayoutDirection() when needed, and restore LayoutDirection::INHERIT
+    *       together with INHERIT_LANGUAGE.
+-   * @note A root layer has no parent, so LayoutDirection::INHERIT does not restore its direction. After clearing
+-   *       the language of a root layer, set its direction explicitly: the direction of the application language
+-   *       is applied to root layers without an explicit language only at startup, when a window is added and
+-   *       when the application language changes.
+-   * @note Setting the current application language (e.g. "fr_FR") keeps the effective language but makes it
+-   *       explicit, so the actor no longer follows later changes of the application language. Use
++   * @note Setting the current default language (e.g. "fr_FR") keeps the effective language but makes it
++   *       explicit, so the actor no longer follows later changes of the default language. Use
+    *       INHERIT_LANGUAGE to keep following it.
+    * @see GetLanguage()
+    * @see GetEffectiveLanguage()
+@@ -2328,10 +2322,9 @@ public:
+   /**
+    * @brief Gets the language used by this actor.
+    *
+-   * This is the first explicit language found from this actor up through its ancestors, or the application
++   * This is the first explicit language found from this actor up through its ancestors, or the default
+    * language if there is none. Root layers and actors that are not on a scene follow the same rule.
+-   * The application language is the locale name of the application without its encoding (e.g. "ko_KR");
+-   * it is an empty string until the application has started.
++   * The default language (e.g. "ko_KR") is set by the platform; it is an empty string until it is set.
+    *
+    * @SINCE_3_0.4
+    * @return The effective language
+@@ -3182,14 +3175,14 @@ public: // Signals
+    * The effective language is compared with the value last notified to the actor, and the signal is emitted
+    * with the current effective language if they differ, when SetLanguage() changes the explicit language of the
+    * actor or of an ancestor, when the actor or an ancestor is added to a parent (Add(), InsertAbove(),
+-   * InsertBelow()), and when the application language changes. For an ancestor, the actor is compared only if
++   * InsertBelow()), and when the default language changes. For an ancestor, the actor is compared only if
+    * neither the actor nor any actor between them has an explicit language. It is not emitted when the actor or an
+    * ancestor is removed from its parent (Remove(), Unparent(), RemoveAll(), destruction of the parent); the actor
+    * is compared at the next of these events that applies to it instead. An actor that has an explicit language on
+-   * itself or an ancestor keeps its effective language when the application language changes, so it is notified
+-   * then only if a callback changed the application language before a call in progress notified it. The order in
+-   * which actors are notified of an application language change is unspecified. The first application language
+-   * received at startup is not notified.
++   * itself or an ancestor keeps its effective language when the default language changes, so it is notified
++   * then only if a callback changed the default language before a call in progress notified it. The order in
++   * which actors are notified of a default language change is unspecified. The first non-empty default language
++   * is not notified.
+    *
+    * @SINCE_3_0.4
+    * @return The signal to connect to
+@@ -3203,8 +3196,8 @@ public: // Signals
+    *       and the actor is notified again with the newest value after the callbacks return. So a callback that
+    *       changes it on every call keeps the emission going, and the call that started the emission (e.g.
+    *       SetLanguage()) never returns.
+-   * @note When DALi is not running on the calling thread, e.g. in a destructor that runs at program exit after the
+-   *       application has been destroyed, this returns a signal that is never emitted. Connecting to it and
++   * @note When DALi is not running on the calling thread, e.g. in a destructor that runs at program exit after
++   *       DALi has shut down, this returns a signal that is never emitted. Connecting to it and
+    *       disconnecting from it remain safe on the event thread; this signal is shared by all actors and is not
+    *       thread-safe.
+    */

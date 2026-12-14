@@ -1,0 +1,8 @@
+DALi Core:      3.0.3 (Dec  8 2026 18:40:02)
+build/src/dali/tct-dali-core: invalid option -- 'r'
+Usage: 
+   build/src/dali/tct-dali-core <testcase name>		 Execute a test case
+   build/src/dali/tct-dali-core 		 Execute all test cases in parallel
+   build/src/dali/tct-dali-core -r		 Execute all test cases in parallel, rerunning failed test cases
+   build/src/dali/tct-dali-core -s		 Execute all test cases serially
+   build/src/dali/tct-dali-core -q		 Run without output

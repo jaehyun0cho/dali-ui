@@ -1,0 +1,52 @@
+CMake Deprecation Warning at CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMAKE_BUILD_TYPE: Debug
+-- Performing Test HAVE_NO_CLASS_MEMACCESS
+-- Performing Test HAVE_NO_CLASS_MEMACCESS - Success
+-- Performing Test HAVE_NO_CAST_FUNCTION_TYPE
+-- Performing Test HAVE_NO_CAST_FUNCTION_TYPE - Success
+-- Performing Test HAVE_NO_UNUSED_RESULT
+-- Performing Test HAVE_NO_UNUSED_RESULT - Success
+-- Found Python3: /usr/bin/python3 (found version "3.13.7") found components: Interpreter
+-- Configuration:
+
+-- Prefix:                /home/jae/dali/lang-build/krld-env/opt
+-- Lib Dir:               /home/jae/dali/lang-build/krld-env/opt/lib
+-- Bin Dir:               /home/jae/dali/lang-build/krld-env/opt/bin
+-- Include Dir:           /home/jae/dali/lang-build/krld-env/opt/include/dali3
+-- Debug build:           ON
+-- Export all symbols:    ON
+-- Backtrace:             OFF
+-- Scoped Lock backtrace: OFF
+-- Coverage:              OFF
+-- Trace:                 OFF
+-- Tizen namespace:       OFF
+-- Legacy (dali2) aliases:OFF
+-- Use pkg configure:     ON
+-- Enable link test:      ON
+-- Memory Management:     OFF
+-- GPU memory profiling:  OFF
+-- CXXFLAGS:              -g -O0
+-- LDFLAGS:                 
+-- Configuring done (10.2s)
+-- Generating done (0.9s)
+-- Build files have been written to: /home/jae/dali/lang-build/krld-core

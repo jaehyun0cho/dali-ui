@@ -1,0 +1,473 @@
+[  0%] Generating DALi invoke-method wrappers for exported core public API
+[  1%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/common/const-string.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-impl.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/common/core-impl.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-language-table.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-coords.cpp.o
+[  1%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-property-handler.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-renderer-container.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-relayouter.cpp.o
+[  2%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-parent-impl.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/actor-sizer.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/custom-actor-internal.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/drawable-actor-impl.cpp.o
+[  3%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/layer-impl.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/layer-list.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/actors/camera-actor-impl.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/animation/animation-impl.cpp.o
+[  4%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/animation/constraint-base.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/animation/linear-constrainer-impl.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/animation/path-impl.cpp.o
+[  5%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/animation/path-constrainer-impl.cpp.o
+[  6%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/event-thread-services.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/object-impl.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/object-registry-impl.cpp.o
+[  7%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/property-notification-impl.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/property-helper.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/scene-impl.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/thread-local-storage.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/common/type-registry-impl.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/effects/shader-factory.cpp.o
+[  8%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/actor-gesture-data.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/actor-observer.cpp.o
+[  9%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/event-processor.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/key-event-processor.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/gesture-detector-impl.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/gesture-event.cpp.o
+[ 10%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/gesture-event-processor.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/gesture-input-source.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/gesture-processor.cpp.o
+[ 11%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/geometry-hover-event-processor.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/geometry-touch-event-processor.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/geometry-touch-stream-router.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/hit-test-algorithm-impl.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/hover-event-impl.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/wheel-event-processor.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/multi-point-event-util.cpp.o
+[ 12%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/parent-hover-event-processor.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/parent-touch-event-processor.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/touch-event-impl.cpp.o
+[ 13%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/touch-recipient-dispatcher.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/long-press-gesture/long-press-gesture-detector-impl.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/long-press-gesture/long-press-gesture-event.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/long-press-gesture/long-press-gesture-processor.cpp.o
+[ 14%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/long-press-gesture/long-press-gesture-recognizer.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pan-gesture/pan-gesture-detector-impl.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pan-gesture/pan-gesture-event.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pan-gesture/pan-gesture-processor.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pan-gesture/pan-gesture-recognizer.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pinch-gesture/pinch-gesture-detector-impl.cpp.o
+[ 15%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pinch-gesture/pinch-gesture-event.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pinch-gesture/pinch-gesture-processor.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/pinch-gesture/pinch-gesture-recognizer.cpp.o
+[ 16%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/ray-test.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/rotation-gesture/rotation-gesture-detector-impl.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/rotation-gesture/rotation-gesture-processor.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/rotation-gesture/rotation-gesture-recognizer.cpp.o
+[ 17%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/tap-gesture/tap-gesture-detector-impl.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/tap-gesture/tap-gesture-event.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/tap-gesture/tap-gesture-processor.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/events/tap-gesture/tap-gesture-recognizer.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/render-tasks/render-task-impl.cpp.o
+[ 18%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/render-tasks/render-task-list-impl.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/decorated-visual-renderer-impl.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/frame-buffer-impl.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/geometry-impl.cpp.o
+[ 19%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/texture-impl.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/texture-set-impl.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/renderer-impl.cpp.o
+[ 20%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/visual-renderer-impl.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/sampler-impl.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/shader-impl.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/uniform-block-impl.cpp.o
+[ 21%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/rendering/vertex-buffer-impl.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/size-negotiation/memory-pool-relayout-container.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/event/size-negotiation/relayout-controller-impl.cpp.o
+[ 22%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/common/render-algorithms.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/common/render-debug.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/common/render-instruction.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/common/render-instruction-container.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/common/render-item.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/common/render-manager.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/renderers/pipeline-cache.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/renderers/render-frame-buffer.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/renderers/render-renderer.cpp.o
+[ 23%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/renderers/render-texture.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/render/renderers/uniform-buffer-manager.cpp.o
+[ 24%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/common/scene-graph-memory-pool-collection.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/common/scene-graph-scene.cpp.o
+[ 25%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/controllers/render-manager-dispatcher.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/gestures/scene-graph-pan-gesture.cpp.o
+[ 26%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/frame-callback-processor.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/global-scene-graph-traveler.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/render-instruction-processor.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/render-task-processor.cpp.o
+[ 27%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/scene-graph-frame-callback.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/scene-graph-traveler.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/update-algorithms.cpp.o
+[ 28%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/update-manager.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/update-manager-debug.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/manager/update-proxy-impl.cpp.o
+[ 29%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/render-tasks/scene-graph-camera.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/nodes/node.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/nodes/node-messages.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/nodes/scene-graph-layer.cpp.o
+[ 30%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/render-tasks/scene-graph-render-task.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/render-tasks/scene-graph-render-task-list.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/rendering/scene-graph-texture-set.cpp.o
+[ 31%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/rendering/scene-graph-renderer.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/internal/update/rendering/scene-graph-visual-renderer.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/constraint-integ.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/core.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/input-options.cpp.o
+[ 32%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/profiling.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/render-task-list-integ.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/scene.cpp.o
+[ 33%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/events/hover-event-integ.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/events/multi-point-event-integ.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/events/point.cpp.o
+[ 34%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/events/touch-event-combiner.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/events/touch-event-integ.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/events/touch-integ.cpp.o
+[ 35%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/rendering/decorated-visual-renderer.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/integration-api/rendering/visual-renderer.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/actors/actor.cpp.o
+[ 36%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/actors/camera-actor.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/actors/custom-actor.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/actors/custom-actor-impl.cpp.o
+[ 37%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/actors/layer.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/animation/animation.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/animation/constraint.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/common/capabilities.cpp.o
+[ 38%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/gesture.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/gesture-detector.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/gesture-thresholds.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/hover-event.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/long-press-gesture.cpp.o
+[ 39%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/long-press-gesture-detector.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/pan-gesture.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/pan-gesture-detector.cpp.o
+[ 40%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/pinch-gesture.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/pinch-gesture-detector.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/rotation-gesture.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/rotation-gesture-detector.cpp.o
+[ 41%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/tap-gesture.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/tap-gesture-detector.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/events/touch-event.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/object/base-object.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/object/handle.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/render-tasks/render-task.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/render-tasks/render-task-list.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/rendering/renderer.cpp.o
+[ 42%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/object/weak-handle.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/update/frame-callback-interface.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/public-api/update/update-proxy.cpp.o
+[ 43%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/actors/actor-devel.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/actors/camera-actor-devel.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/actors/custom-actor-devel.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/actors/drawable-actor.cpp.o
+[ 44%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/actors/layer-devel.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/actors/size-negotiated-actor.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/animation/animation-data.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/animation/animation-devel.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/common/singleton-service.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/common/stage.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/hit-test-algorithm.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/long-press-gesture-devel.cpp.o
+[ 45%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/long-press-gesture-detector-devel.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/pan-gesture-devel.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/pinch-gesture-devel.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/rotation-gesture-devel.cpp.o
+[ 46%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/tap-gesture-devel.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/events/touch-point.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/rendering/renderer-devel.cpp.o
+[ 47%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/scripting/scripting.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-core.dir/home/jae/dali/dali-core-language/dali/devel-api/signals/signal-delegate.cpp.o
+[ 48%] Building CXX object CMakeFiles/dali3-core.dir/generated/invoke-method/public-api-invoke-methods.cpp.o
+[ 49%] Linking CXX shared library libdali3-core.so
+[ 94%] Built target dali3-core
+[ 94%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-buffer.cpp.o
+[ 94%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-gl-abstraction.cpp.o
+[ 95%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-command-buffer.cpp.o
+[ 95%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-application.cpp.o
+[ 95%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-controller.cpp.o
+[ 95%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-framebuffer.cpp.o
+[ 95%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-pipeline.cpp.o
+[ 96%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-program.cpp.o
+[ 96%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-reflection.cpp.o
+[ 96%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-sampler.cpp.o
+[ 97%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-shader.cpp.o
+[ 97%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-graphics-texture.cpp.o
+[ 97%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-platform-abstraction.cpp.o
+[ 97%] Building CXX object CMakeFiles/linker-test.dir/home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/test-trace-call-stack.cpp.o
+[ 97%] Building CXX object CMakeFiles/linker-test.dir/linker-test.cpp.o
+[ 98%] Linking CXX executable linker-test
+[100%] Built target linker-test
+Install the project...
+-- Install configuration: "Debug"
+-- Installing: /home/jae/dali/lang-env/opt/lib/libdali3-core.so.3.0.0
+-- Up-to-date: /home/jae/dali/lang-env/opt/lib/libdali3-core.so.3
+-- Up-to-date: /home/jae/dali/lang-env/opt/lib/libdali3-core.so
+-- Up-to-date: /home/jae/dali/lang-env/opt/lib/pkgconfig/dali3-core.pc
+-- Up-to-date: /home/jae/dali/lang-env/opt/bin/dali3-invoke-method-generator
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/dali-core.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/dali-core-version.h
+-- Installing: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/actors/actor.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/actors/actor-enumerations.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/actors/camera-actor.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/actors/custom-actor.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/actors/custom-actor-impl.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/actors/layer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/alpha-function.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/animation.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/constraint.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/constraints.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/constraint-source.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/constraint-tag-ranges.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/key-frames.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/linear-constrainer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/path.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/spring-data.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/animation/time-period.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/capabilities.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/constants.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-common.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-pair.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-string.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-string-view.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-utility.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/platform-defines.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-vector-base.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-vector-complex-types.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-vector-trivial-types.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-vector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/insets.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/intrusive-ptr.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/shared-ptr.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/type-traits.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/unique-ptr.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/common/dali-namespace.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/device.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/gesture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/gesture-detector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/gesture-device-selector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/gesture-thresholds.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/gesture-enumerations.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/hover-event.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/key-event.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/long-press-gesture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/long-press-gesture-detector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/wheel-event.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/pan-gesture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/pan-gesture-detector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/pinch-gesture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/pinch-gesture-detector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/point-state.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/rotation-gesture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/rotation-gesture-detector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/tap-gesture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/tap-gesture-detector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/touch-event.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/events/mouse-button.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/images/pixel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/images/pixel-buffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/images/pixel-data.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/images/native-image-interface.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/angle-axis.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/compile-time-math.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/degree.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/int-pair.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/scalar-math.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/math-utils.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/matrix.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/matrix3.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/quaternion.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/radian.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/random.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/rect.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/vector2.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/vector3.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/math/vector4.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/any.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/base-handle.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/base-object.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/handle.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/indirect-value.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/invoke-method.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-array.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-conditions.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-index-ranges.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-input.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-key.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-map.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-notification-declarations.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-notification.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-types.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property-value.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/property.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/query-interface-types.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/query-interface.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/ref-object.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/type-info-id.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/object/weak-handle.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/render-tasks/render-task.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/render-tasks/render-task-list.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/frame-buffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/geometry.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/renderer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/sampler.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/sampling.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/shader.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/texture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/texture-set.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/uniform-block.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/rendering/vertex-buffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/base-signal.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/callback.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/connection-tracker-interface.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/connection-tracker.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/dali-signal.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/functor-delegate.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/signal-slot-connections.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/signal-slot-observers.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/signals/slot-delegate.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/update/frame-callback-interface.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/public-api/update/update-proxy.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/actor-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/actor-enumerations-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/camera-actor-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/custom-actor-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/size-negotiated-actor.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/drawable-actor.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/actors/layer-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/addons/addon-base.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/addons/addon-dispatch-table.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/size-negotiation/relayout-container.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/animation/animation-data.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/animation/path-constrainer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/animation/animation-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/animation/key-frames-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/addon-binder.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/bitwise-enum.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/circular-queue.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/extents.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/free-list.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/hash.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/list-wrapper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/map-wrapper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/owner-container.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/ref-counted-dali-vector.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/set-wrapper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/singleton-service.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/stage.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/common/vector-wrapper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/hit-test-algorithm.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/key-event-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/long-press-gesture-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/long-press-gesture-detector-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/pan-gesture-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/pinch-gesture-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/rotation-gesture-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/tap-gesture-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/events/touch-point.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/images/distance-field.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/images/pixel-buffer-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/base-object-observer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/csharp-type-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/csharp-type-registry.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/handle-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/object-registry.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/property-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/property-helper-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/property-map-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/property-array-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/property-value-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/type-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/type-registry.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/object/type-registry-helper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/rendering/frame-buffer-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/rendering/renderer-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/rendering/texture-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/rendering/vertex-buffer-devel.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/signals/render-callback.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/signals/signal-delegate.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/signals/vertex-buffer-update-callback.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/scripting/enum-helper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/scripting/scripting.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/threading/conditional-wait.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/threading/mutex.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/threading/semaphore.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/threading/thread.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/devel-api/threading/thread-pool.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-buffer-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-buffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-command-buffer-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-command-buffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-controller.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-debug.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-framebuffer-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-framebuffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-memory.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-pipeline-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-pipeline.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-program-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-program.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-reflection.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-render-pass-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-render-pass.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-render-target-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-render-target.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-sampler-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-sampler.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-shader-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-shader.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-sync-object-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-sync-object.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-texture-create-info.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-texture-upload-helper.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-texture.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/graphics-api/graphics-types.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/addon-manager.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/constraint-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/core.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/core-enumerations.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/dali-string-impl.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/debug.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/gl-abstraction.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/gl-defines.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/graphics-config.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/graphics-sync-abstraction.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/input-options.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/locale-numeric-guard.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/lockless-buffer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/open-hash-map-managed.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/open-hash-map.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/ordered-set.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/pixel-buffer-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/pixel-data-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/platform-abstraction.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/profiling.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/processor-interface.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/render-controller.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/render-task-list-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/scene.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/scene-pre-render-status.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/shader-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/stream-operators.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/string-utils.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/testing.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/texture-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/trace.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/event.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/hover-event-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/key-event-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/multi-point-event-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/point.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/touch-event-combiner.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/touch-event-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/touch-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/events/wheel-event-integ.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/rendering/decorated-visual-renderer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/rendering/visual-renderer.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/integration-api/queue/queue-benchmark-instrumentation.h
+-- Up-to-date: /home/jae/dali/lang-env/opt/include/dali3/dali/doc/dali-core-doc.h

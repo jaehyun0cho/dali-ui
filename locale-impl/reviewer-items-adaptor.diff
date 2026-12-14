@@ -1,0 +1,37 @@
+diff --git a/dali/internal/adaptor/common/adaptor-impl.cpp b/dali/internal/adaptor/common/adaptor-impl.cpp
+index 778550cfa..d8bfca99b 100644
+--- a/dali/internal/adaptor/common/adaptor-impl.cpp
++++ b/dali/internal/adaptor/common/adaptor-impl.cpp
+@@ -350,8 +350,8 @@ void Adaptor::Start()
+   SetupSystemInformation();
+   Locale::EnsureLocale();
+ 
+-  // Pass the first application language to Core; it is stored without notifying actors.
+-  mCore->NotifyApplicationLanguageChanged(Dali::Integration::ToDaliStringView(Locale::GetLocaleName()));
++  // Set the first application language as the default language of Core; it is stored without notifying actors.
++  mCore->SetDefaultLanguage(Dali::Integration::ToDaliStringView(Locale::GetLocaleName()));
+ 
+   TextAbstraction::Internal::UpdateShapingLanguage();
+ 
+@@ -1593,7 +1593,7 @@ void Adaptor::UpdateLocale(const std::string& locale)
+ 
+   // After the bindings have been refreshed by LocaleChangedSignal, so that the text set by
+   // the LanguageChangedSignal callbacks of actors is the final text.
+-  mCore->NotifyApplicationLanguageChanged(Dali::Integration::ToDaliStringView(Locale::GetLocaleName()));
++  mCore->SetDefaultLanguage(Dali::Integration::ToDaliStringView(Locale::GetLocaleName()));
+ }
+ 
+ Adaptor::Adaptor(Dali::Integration::SceneHolder window, Dali::Adaptor& adaptor, Dali::Integration::RenderSurfaceInterface* surface, EnvironmentOptions* environmentOptions, ThreadMode threadMode)
+diff --git a/dali/internal/adaptor/common/adaptor-impl.h b/dali/internal/adaptor/common/adaptor-impl.h
+index 504917d8b..05ff59320 100644
+--- a/dali/internal/adaptor/common/adaptor-impl.h
++++ b/dali/internal/adaptor/common/adaptor-impl.h
+@@ -325,7 +325,7 @@ public: // AdaptorInternalServices implementation
+    * Initializes the FontClient cache.
+    * Changes the root layout direction.
+    * Emits the LocaleChangedSignal.
+-   * Notifies Core of the application language.
++   * Sets the application language as the default language of Core.
+    */
+   void UpdateLocale(const std::string& locale);
+ 

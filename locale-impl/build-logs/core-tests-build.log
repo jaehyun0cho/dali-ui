@@ -1,0 +1,317 @@
+BUILDING dali
+Building dali
+Got all files
+Detected C++ compiler: , C compiler: 
+Using ccache C++ wrapper: /usr/lib/ccache/g++ , C wrapper: /usr/lib/ccache/gcc 
+CMake Deprecation Warning at CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/lib/ccache/gcc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/lib/ccache/g++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- Performing Test HAVE_NO_UNUSED_RESULT
+-- Performing Test HAVE_NO_UNUSED_RESULT - Success
+-- Performing Test HAVE_NO_UNUSED_COMMAND_LINE_ARGUMENT
+-- Performing Test HAVE_NO_UNUSED_COMMAND_LINE_ARGUMENT - Success
+-- Building: /home/jae/dali/dali-core-language/automated-tests/src/dali
+-- Checking for module 'dali3-core'
+--   Found dali3-core, version 3.0.0
+-- Performing Test HAVE_NO_SELF_ASSIGN_OVERLOADED
+-- Performing Test HAVE_NO_SELF_ASSIGN_OVERLOADED - Success
+-- Performing Test HAVE_NO_SOMETIMES_UNINITIALIZED
+-- Performing Test HAVE_NO_SOMETIMES_UNINITIALIZED - Success
+-- Performing Test HAVE_NO_PESSIMIZING_MOVE
+-- Performing Test HAVE_NO_PESSIMIZING_MOVE - Success
+-- Performing Test HAVE_NO_SELF_MOVE
+-- Performing Test HAVE_NO_SELF_MOVE - Success
+-- BINDIR: /home/jae/dali/dali-core-language/automated-tests/build/src/dali
+-- Configuring done (11.5s)
+-- Generating done (0.4s)
+-- Build files have been written to: /home/jae/dali/dali-core-language/automated-tests/build
+[  0%] Building CXX object src/dali/CMakeFiles/SampleAddOn.dir/test-sample-addon.cpp.o
+[  1%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ActorLanguage.cpp.o
+[  1%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-AddOn.cpp.o
+[  2%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Actor.cpp.o
+[  2%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/tct-dali-core.cpp.o
+[  3%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-AngleAxis.cpp.o
+[  4%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-AlphaFunction.cpp.o
+[  4%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Animation.cpp.o
+[  5%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Any.cpp.o
+[  5%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-BaseHandle.cpp.o
+[  6%] Linking CXX shared library libSampleAddOn.so
+[  6%] Built target SampleAddOn
+[  7%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-BaseObjectObserver.cpp.o
+[  8%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Callback.cpp.o
+[  8%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-CameraActor.cpp.o
+[  9%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-CircularQueue.cpp.o
+[ 10%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Constexpr.cpp.o
+[ 10%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Common.cpp.o
+[ 11%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ConditionalWait.cpp.o
+[ 12%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ConnectionTracker.cpp.o
+[ 12%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Constrainer.cpp.o
+[ 13%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Constraint.cpp.o
+[ 13%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ConstraintFunction.cpp.o
+[ 14%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Constraints.cpp.o
+[ 15%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ConstraintSource.cpp.o
+[ 15%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Core.cpp.o
+[ 16%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-CustomActor.cpp.o
+[ 17%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-DecoratedVisualRenderer.cpp.o
+[ 17%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Degree.cpp.o
+[ 18%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-DistanceField.cpp.o
+[ 18%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-DrawableActor.cpp.o
+[ 19%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Extents.cpp.o
+[ 20%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-FrameBuffer.cpp.o
+[ 20%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-FrameCallbackInterface.cpp.o
+[ 21%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-FreeList.cpp.o
+[ 22%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Geometry.cpp.o
+[ 22%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GeoHitTestAlgorithm.cpp.o
+[ 23%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GeoHoverProcessing.cpp.o
+[ 24%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GeoTouchProcessing.cpp.o
+[ 24%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GeoTouchStream.cpp.o
+[ 25%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GestureDetector.cpp.o
+[ 25%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GestureDeviceSelector.cpp.o
+[ 26%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-GestureThresholds.cpp.o
+[ 27%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Handle.cpp.o
+[ 27%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Hash.cpp.o
+[ 28%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-HitTestAlgorithm.cpp.o
+[ 29%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-HoverEvent.cpp.o
+[ 29%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-HoverProcessing.cpp.o
+[ 30%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Insets.cpp.o
+[ 31%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-IntPair.cpp.o
+[ 31%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-IntrusivePtr.cpp.o
+[ 32%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-KeyEvent.cpp.o
+[ 33%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Layer.cpp.o
+[ 33%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-LocaleNumericGuard.cpp.o
+[ 34%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-LocklessBuffer.cpp.o
+[ 34%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-LongPressGestureDetector.cpp.o
+[ 35%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-LongPressGestureRecognizer.cpp.o
+[ 36%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ManagedOpenHashMap.cpp.o
+[ 36%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-MathUtils.cpp.o
+[ 37%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Matrix.cpp.o
+[ 37%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Matrix3.cpp.o
+[ 38%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-MeshMaterial.cpp.o
+[ 39%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Mutex.cpp.o
+[ 39%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Semaphore.cpp.o
+[ 40%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ObjectRegistry.cpp.o
+[ 41%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-OpenHashMap.cpp.o
+[ 41%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PanGesture.cpp.o
+[ 42%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PanGestureDetector.cpp.o
+[ 43%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PanGestureRecognizer.cpp.o
+[ 43%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Path.cpp.o
+[ 44%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Pair.cpp.o
+[ 44%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PinchGestureDetector.cpp.o
+[ 45%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PinchGestureRecognizer.cpp.o
+[ 46%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Pixel.cpp.o
+[ 46%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PixelBuffer.cpp.o
+[ 47%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PixelData.cpp.o
+[ 48%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Processors.cpp.o
+[ 48%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PropertyArray.cpp.o
+[ 49%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PropertyMap.cpp.o
+[ 50%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PropertyNotification.cpp.o
+[ 50%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PropertyTypes.cpp.o
+[ 51%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-PropertyValue.cpp.o
+[ 51%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Quaternion.cpp.o
+[ 52%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-QueryInterfaceApi.cpp.o
+[ 53%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Radian.cpp.o
+[ 53%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Random.cpp.o
+[ 54%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Rect.cpp.o
+[ 55%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Renderer.cpp.o
+[ 55%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Renderer-DynamicBlend.cpp.o
+[ 56%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-RenderTask.cpp.o
+[ 56%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-RenderTaskList.cpp.o
+[ 57%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-RotationGestureDetector.cpp.o
+[ 58%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-RotationGestureRecognizer.cpp.o
+[ 58%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Sampler.cpp.o
+[ 59%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Scene.cpp.o
+[ 60%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Scripting.cpp.o
+[ 60%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Shader.cpp.o
+[ 61%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SharedPtr.cpp.o
+[ 62%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SignalDelegate.cpp.o
+[ 62%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SignalTemplatesFunctors.cpp.o
+[ 63%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SignalTemplates.cpp.o
+[ 63%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SingletonService.cpp.o
+[ 64%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-SpringData.cpp.o
+[ 65%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Stage.cpp.o
+[ 65%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-String.cpp.o
+[ 66%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-String-Comprehensive.cpp.o
+[ 67%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TapGestureDetector.cpp.o
+[ 67%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TapGestureRecognizer.cpp.o
+[ 68%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Texture.cpp.o
+[ 68%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TextureGpuMemoryProfile.cpp.o
+[ 69%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TextureSet.cpp.o
+[ 70%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Thread.cpp.o
+[ 70%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-ThreadPool.cpp.o
+[ 71%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TouchEvent.cpp.o
+[ 72%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TouchEventCombiner.cpp.o
+[ 72%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TouchProcessing.cpp.o
+[ 73%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-TypeRegistry.cpp.o
+[ 74%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-CSharp-TypeRegistry.cpp.o
+[ 74%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-UniformBlock.cpp.o
+[ 75%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-UpdateStatusObjectDiscarded.cpp.o
+[ 75%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Utility.cpp.o
+[ 76%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-UniquePtr.cpp.o
+[ 77%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Vector.cpp.o
+[ 77%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Vector2.cpp.o
+[ 78%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Vector3.cpp.o
+[ 79%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-Vector4.cpp.o
+[ 79%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-VectorComplexTypes.cpp.o
+[ 80%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-VertexBuffer.cpp.o
+[ 81%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-VisualRenderer.cpp.o
+[ 81%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-WeakHandle.cpp.o
+In file included from /usr/include/c++/15/bits/stl_algobase.h:64,
+                 from /usr/include/c++/15/string:53,
+                 from /usr/include/c++/15/bits/locale_classes.h:42,
+                 from /usr/include/c++/15/bits/ios_base.h:43,
+                 from /usr/include/c++/15/ios:46,
+                 from /usr/include/c++/15/bits/ostream.h:43,
+                 from /usr/include/c++/15/ostream:42,
+                 from /usr/include/c++/15/iostream:43,
+                 from /home/jae/dali/dali-core-language/automated-tests/src/dali/dali-test-suite-utils/dali-test-suite-utils.h:30,
+                 from /home/jae/dali/dali-core-language/automated-tests/src/dali/utc-Dali-Vector.cpp:20:
+/usr/include/c++/15/bits/stl_pair.h: In instantiation of ‘constexpr std::pair<typename std::__strip_reference_wrapper<typename std::decay<_Tp>::type>::__type, typename std::__strip_reference_wrapper<typename std::decay<_Tp2>::type>::__type> std::make_pair(_T1&&, _T2&&) [with _T1 = float; _T2 = float; typename __strip_reference_wrapper<typename decay<_Tp>::type>::__type = float; typename decay<_Tp>::type = float; typename __strip_reference_wrapper<typename decay<_Tp2>::type>::__type = float; typename decay<_Tp2>::type = float]’:
+/home/jae/dali/dali-core-language/automated-tests/src/dali/utc-Dali-Vector.cpp:850:39:   required from here
+  850 |     pairvector.PushBack(std::make_pair(static_cast<float>(i), static_cast<float>(i)));
+      |                         ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/usr/include/c++/15/bits/stl_pair.h:1164:5: note: parameter passing for argument of type ‘std::pair<float, float>’ when C++17 is enabled changed to match C++14 in GCC 10.1
+ 1164 |     make_pair(_T1&& __x, _T2&& __y)
+      |     ^~~~~~~~~
+[ 82%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/utc-Dali-WheelEvent.cpp.o
+[ 82%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/mesh-builder.cpp.o
+[ 83%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/dali-test-suite-utils.cpp.o
+[ 84%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-actor-utils.cpp.o
+[ 84%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-custom-actor.cpp.o
+[ 85%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-harness.cpp.o
+[ 86%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-application.cpp.o
+[ 86%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-gesture-generator.cpp.o
+[ 87%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-gl-abstraction.cpp.o
+[ 88%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-command-buffer.cpp.o
+[ 88%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-buffer.cpp.o
+[ 89%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-controller.cpp.o
+[ 89%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-framebuffer.cpp.o
+[ 90%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-pipeline.cpp.o
+[ 91%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-program.cpp.o
+[ 91%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-reflection.cpp.o
+[ 92%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-shader.cpp.o
+[ 93%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-texture.cpp.o
+[ 93%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-sampler.cpp.o
+[ 94%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-sync-impl.cpp.o
+[ 94%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-graphics-sync-object.cpp.o
+[ 95%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-native-image.cpp.o
+[ 96%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-platform-abstraction.cpp.o
+[ 96%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-render-controller.cpp.o
+[ 97%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-render-surface.cpp.o
+[ 98%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-trace-call-stack.cpp.o
+[ 98%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-addon-manager.cpp.o
+[ 99%] Building CXX object src/dali/CMakeFiles/tct-dali-core.dir/dali-test-suite-utils/test-render-surface-if.cpp.o
+[100%] Linking CXX executable tct-dali-core
+[100%] Built target tct-dali-core
+BUILDING dali-internal
+Building dali-internal
+Got all files
+Detected C++ compiler: , C compiler: 
+Using ccache C++ wrapper: /usr/lib/ccache/g++ , C wrapper: /usr/lib/ccache/gcc 
+CMake Deprecation Warning at CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- Building: /home/jae/dali/dali-core-language/automated-tests/src/dali-internal
+-- Checking for module 'dali3-core'
+--   Found dali3-core, version 3.0.0
+-- Configuring done (0.6s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/jae/dali/dali-core-language/automated-tests/build
+[  1%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-ActorLanguageTable.cpp.o
+[  2%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-ActorImpl.cpp.o
+[  5%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-ActorObserver.cpp.o
+[  5%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-AnimatableProperty.cpp.o
+[  6%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/tct-dali-internal-core.cpp.o
+[  8%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-ActorRelayout.cpp.o
+[  9%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Constraint.cpp.o
+[ 11%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-ConstString.cpp.o
+[ 12%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Core.cpp.o
+[ 13%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Debug.cpp.o
+[ 15%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Demangler.cpp.o
+[ 16%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-DummyMemoryPool.cpp.o
+[ 18%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-FixedSizeMemoryPool.cpp.o
+[ 19%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-FrustumCulling.cpp.o
+[ 20%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Gesture.cpp.o
+[ 22%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-GraphicsAPI.cpp.o
+[ 23%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-GpuBuffer.cpp.o
+[ 25%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Handles.cpp.o
+[ 26%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-IndexedConstStringMap.cpp.o
+[ 27%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-IndexedIntegerMap.cpp.o
+[ 29%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-LocklessPointerRing.cpp.o
+[ 30%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-LongPressGesture.cpp.o
+[ 31%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-MatrixUtils.cpp.o
+[ 33%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-MemoryPoolObjectAllocator.cpp.o
+[ 34%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Object.cpp.o
+[ 36%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-OrderedSet.cpp.o
+[ 37%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-OwnerPointer.cpp.o
+[ 38%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-PinchGesture.cpp.o
+[ 40%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-PinchGestureProcessor.cpp.o
+[ 41%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-PipelineCache.cpp.o
+[ 43%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-PropertyBatching.cpp.o
+[ 44%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-QueueBenchmark.cpp.o
+[ 45%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/tct-Dali-internal-RayTest.cpp.o
+[ 47%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-RotationGesture.cpp.o
+[ 48%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-SignalConnectionPool.cpp.o
+[ 50%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-String.cpp.o
+[ 51%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Shader.cpp.o
+[ 52%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-TapGesture.cpp.o
+[ 54%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-TapGestureProcessor.cpp.o
+[ 55%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-GestureDeviceProfileTable.cpp.o
+[ 56%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-TapGestureRecognizer.cpp.o
+[ 58%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Texture.cpp.o
+[ 59%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-ThreadLocalStorage.cpp.o
+[ 61%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-Trace.cpp.o
+[ 62%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/utc-Dali-Internal-TransformManagerProperty.cpp.o
+[ 63%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/mesh-builder.cpp.o
+[ 65%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-custom-actor.cpp.o
+[ 66%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-harness.cpp.o
+[ 68%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-actor-utils.cpp.o
+[ 69%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/dali-test-suite-utils.cpp.o
+[ 70%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-application.cpp.o
+[ 72%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-gl-abstraction.cpp.o
+[ 73%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-buffer.cpp.o
+[ 75%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-command-buffer.cpp.o
+[ 76%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-controller.cpp.o
+[ 77%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-framebuffer.cpp.o
+[ 79%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-pipeline.cpp.o
+[ 80%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-program.cpp.o
+[ 81%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-reflection.cpp.o
+[ 83%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-sampler.cpp.o
+[ 84%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-shader.cpp.o
+[ 86%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-texture.cpp.o
+[ 87%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-sync-impl.cpp.o
+[ 88%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-graphics-sync-object.cpp.o
+[ 90%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-native-image.cpp.o
+[ 91%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-platform-abstraction.cpp.o
+[ 93%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-render-controller.cpp.o
+[ 94%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-render-surface.cpp.o
+[ 95%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-trace-call-stack.cpp.o
+[ 97%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-addon-manager.cpp.o
+[ 98%] Building CXX object src/dali-internal/CMakeFiles/tct-dali-internal-core.dir/__/dali/dali-test-suite-utils/test-render-surface-if.cpp.o
+[100%] Linking CXX executable tct-dali-internal-core
+[100%] Built target tct-dali-internal-core
+Build succeeded

@@ -1,0 +1,207 @@
+CMake Deprecation Warning at CMakeLists.txt:1 (CMAKE_MINIMUM_REQUIRED):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+
+
+-- The CXX compiler identification is GNU 15.2.0
+-- The C compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Using ECORE backend
+-- Found PkgConfig: /usr/bin/pkg-config (found version "1.8.1")
+-- CMAKE_BUILD_TYPE: Release
+-- ENABLE_EXPORTALL = OFF
+-- ENABLE_DEBUG = OFF
+-- ENABLE_SHADERBINCACHE = OFF
+-- ENABLE_NETWORK_LOGGING = OFF
+-- ENABLE_APPFW = OFF
+-- ENABLE_PROFILE = UBUNTU
+-- ENABLE_GRAPHICS_BACKEND = OFF
+-- ENABLE_VULKAN = OFF
+-- ENABLE_TIZEN_MAJOR_VERSION = OFF
+-- ENABLE_FEEDBACK = OFF
+-- ENABLE_APPMODEL = OFF
+-- ENABLE_WAYLAND = OFF
+-- ENABLE_RENAME_SO = 1
+-- ENABLE_COVERAGE = OFF
+-- PRINT_HELP = OFF
+-- Checking for module 'exif'
+--   Package 'exif', required by 'virtual:world', not found
+-- Checking for module 'freetype2>=9.16.3'
+--   Found freetype2, version 26.2.20
+-- Checking for module 'freetype2>=17.1.11'
+--   Found freetype2, version 26.2.20
+-- Checking for module 'fontconfig'
+--   Found fontconfig, version 2.15.0
+-- Checking for module 'libpng'
+--   Found libpng, version 1.6.50
+-- Checking for module 'libwebp'
+--   Found libwebp, version 1.5.0
+-- Checking for module 'libwebpdemux'
+--   Found libwebpdemux, version 1.5.0
+-- Checking for module 'libexif'
+--   Found libexif, version 0.6.25
+-- Checking for module 'libdrm'
+--   Found libdrm, version 2.4.125
+-- Checking for module 'harfbuzz'
+--   Found harfbuzz, version 10.2.0
+-- Checking for module 'libhyphen'
+--   Package 'libhyphen', required by 'virtual:world', not found
+-- Checking for module 'fribidi'
+--   Found fribidi, version 1.0.16
+-- Checking for module 'cairo'
+--   Found cairo, version 1.18.4
+-- Checking for module 'evas'
+--   Found evas, version 1.28.1
+-- Checking for module 'ttrace'
+--   Package 'ttrace', required by 'virtual:world', not found
+-- Checking for module 'ecore'
+--   Found ecore, version 1.28.1
+-- Checking for module 'ecore-ipc'
+--   Found ecore-ipc, version 1.28.1
+-- Checking for module 'ecore-imf'
+--   Found ecore-imf, version 1.28.1
+-- Checking for module 'tpkp-curl'
+--   Package 'tpkp-curl', required by 'virtual:world', not found
+-- Checking for module 'utilX'
+--   Package 'utilX', required by 'virtual:world', not found
+-- Checking for module 'dlog'
+--   Package 'dlog', required by 'virtual:world', not found
+-- Checking for module 'tts'
+--   Package 'tts', required by 'virtual:world', not found
+-- Checking for module 'vconf'
+--   Package 'vconf', required by 'virtual:world', not found
+-- Checking for module 'libuv'
+--   Found libuv, version 1.50.0
+-- Checking for module 'glib-2.0'
+--   Found glib-2.0, version 2.86.0
+-- Checking for module 'gio-2.0'
+--   Found gio-2.0, version 2.86.0
+-- Checking for module 'x11'
+--   Found x11, version 1.8.12
+-- Checking for module 'x11-xcb'
+--   Found x11-xcb, version 1.8.12
+-- Checking for module 'xdamage'
+--   Found xdamage, version 1.1.6
+-- Checking for module 'xfixes'
+--   Found xfixes, version 6.0.0
+-- Checking for module 'xi'
+--   Found xi, version 1.8.2
+-- Checking for module 'xrender'
+--   Found xrender, version 0.9.12
+-- Checking for module 'capi-system-info'
+--   Package 'capi-system-info', required by 'virtual:world', not found
+-- Checking for module 'capi-system-sensor'
+--   Package 'capi-system-sensor', required by 'virtual:world', not found
+-- Checking for module 'capi-system-system-settings'
+--   Package 'capi-system-system-settings', required by 'virtual:world', not found
+-- Checking for module 'capi-appfw-application'
+--   Package 'capi-appfw-application', required by 'virtual:world', not found
+-- Checking for module 'component-based-core-base'
+--   Package 'component-based-core-base', required by 'virtual:world', not found
+-- Checking for module 'elementary'
+--   Found elementary, version 1.28.1
+-- Checking for module 'bundle'
+--   Package 'bundle', required by 'virtual:world', not found
+-- Checking for module 'screen_connector_provider'
+--   Package 'screen_connector_provider', required by 'virtual:world', not found
+-- Checking for module 'app-core-ui-cpp'
+--   Package 'app-core-ui-cpp', required by 'virtual:world', not found
+-- Checking for module 'appcore-common'
+--   Package 'appcore-common', required by 'virtual:world', not found
+-- Checking for module 'appcore-widget-base'
+--   Package 'appcore-widget-base', required by 'virtual:world', not found
+-- Checking for module 'capi-appfw-app-common'
+--   Package 'capi-appfw-app-common', required by 'virtual:world', not found
+-- Checking for module 'capi-appfw-app-control'
+--   Package 'capi-appfw-app-control', required by 'virtual:world', not found
+-- Checking for module 'dali3-core'
+--   Found dali3-core, version 3.0.0
+-- Checking for module 'thorvg'
+--   Package 'thorvg', required by 'virtual:world', not found
+-- Checking for module 'vulkan'
+--   Package 'vulkan', required by 'virtual:world', not found
+-- Could NOT find Vulkan (missing: Vulkan_LIBRARY Vulkan_INCLUDE_DIR) (found version "")
+-- Checking for module 'glesv2'
+--   Found glesv2, version 3.2
+-- Checking for module 'egl'
+--   Found egl, version 1.5
+-- HEIF decoder backend: STUB
+-- Checking for module 'ecore-x'
+--   Found ecore-x, version 1.28.1
+-- Checking for module 'xdg-shell-client'
+--   Package 'xdg-shell-client', required by 'virtual:world', not found
+-- Checking for module 'gbm'
+--   Found gbm, version 25.2.8-0ubuntu0.25.10.1
+-- DALI_CFLAGS: -I/home/jae/dali/lang-env/opt/include/dali3;-I/usr/include;-I/usr/include/freetype2;-I/usr/include;-I/usr/include/libpng16;-I/usr/include;-I/usr/include/freetype2;-I/usr/include/libpng16;-I/usr/include/cairo;-I/usr/include;-I/usr/include/libpng16;-I/usr/include/freetype2;-I/usr/include/pixman-1;-I/usr/include/libpng16;-I/usr/include;-I/usr/include;-I/usr/include/webp;-I/usr/include;-I/usr/include/webp;-I/usr/include;-I/usr/include/libdrm;-I/usr/include;-I/usr/include;-I/usr/include/glib-2.0;-I/usr/lib/aarch64-linux-gnu/glib-2.0/include;-I/usr/include/sysprof-6;-I/usr/include/libmount;-I/usr/include/blkid;-pthread;-Wall;-I/usr/include/evas-1;-I/usr/include/evas-1/canvas;-I/usr/include/evas-1/gesture;-I/usr/include/eina-1;-I/usr/include/eina-1/eina;-I/usr/include/aarch64-linux-gnu;-I/usr/include/ecore-1;-I/usr/include/eo-1;-I/usr/include/efl-1;-I/usr/include/efl-1/interfaces;-I/usr/include/ector-1;-I/usr/include/emile-1;-I/usr/include;-I/usr/include/eet-1;-I/usr/include/lua5.1;-I/usr/include/libpng16;-I/usr/include/freetype2;-I/usr/include/fribidi;-I/usr/include/harfbuzz;-I/usr/include/glib-2.0;-I/usr/lib/aarch64-linux-gnu/glib-2.0/include;-I/usr/include/sysprof-6;-pthread;-I/usr/include/ecore-1;-I/usr/include/eina-1;-I/usr/include/eina-1/eina;-I/usr/include/aarch64-linux-gnu;-I/usr/include/eo-1;-I/usr/include/efl-1;-I/usr/include/efl-1/interfaces;-pthread;-I/usr/include/ecore-ipc-1;-I/usr/include/eina-1;-I/usr/include/eina-1/eina;-I/usr/include/aarch64-linux-gnu;-I/usr/include/ecore-1;-I/usr/include/eo-1;-I/usr/include/efl-1;-I/usr/include/efl-1/interfaces;-I/usr/include/ecore-con-1;-I/usr/include/eldbus-1;-I/usr/include/dbus-1.0;-I/usr/lib/aarch64-linux-gnu/dbus-1.0/include;-I/usr/include;-I/usr/include/eet-1;-I/usr/include/emile-1;-pthread;-I/usr/include/elementary-1;-I/usr/include/eina-1;-I/usr/include/eina-1/eina;-I/usr/include/aarch64-linux-gnu;-I/usr/include/eet-1;-I/usr/include/emile-1;-I/usr/include/efl-1;-I/usr/include/efl-1/interfaces;-I/usr/include/eo-1;-I/usr/include;-I/usr/include/evas-1;-I/usr/include/evas-1/canvas;-I/usr/include/evas-1/gesture;-I/usr/include/ecore-1;-I/usr/include/ector-1;-I/usr/include/lua5.1;-I/usr/include/libpng16;-I/usr/include/freetype2;-I/usr/include/fribidi;-I/usr/include/harfbuzz;-I/usr/include/glib-2.0;-I/usr/lib/aarch64-linux-gnu/glib-2.0/include;-I/usr/include/sysprof-6;-I/usr/include/ecore-evas-1;-I/usr/include/ecore-input-evas-1;-I/usr/include/ecore-input-1;-I/usr/include/eeze-1;-I/usr/include/ecore-file-1;-I/usr/include/ecore-con-1;-I/usr/include/eldbus-1;-I/usr/include/dbus-1.0;-I/usr/lib/aarch64-linux-gnu/dbus-1.0/include;-I/usr/include/libmount;-I/usr/include/blkid;-I/usr/include/ecore-imf-1;-I/usr/include/edje-1;-I/usr/include/ecore-imf-evas-1;-I/usr/include/embryo-1;-I/usr/include/efreet-1;-I/usr/include/ecore-ipc-1;-I/usr/include/eio-1;-I/usr/include/ecore-audio-1;-I/usr/include/opus;-I/usr/include/ethumb-client-1;-I/usr/include/ethumb-1;-I/usr/include/emotion-1;-D_REENTRANT;-I/usr/include/ecore-x-1;-I/usr/include/ecore-wl2-1;-I/usr/include/ecore-drm2-1;-I/usr/include/elput-1;-pthread;-fPIC;-I/usr/include
+-- DALI_LDFLAGS: -L/home/jae/dali/lang-env/opt/lib;-ldali3-core;-L/usr/lib/aarch64-linux-gnu;-lGLESv2;-L/usr/lib/aarch64-linux-gnu;-lfreetype;-L/usr/lib/aarch64-linux-gnu;-lfontconfig;-lfreetype;-L/usr/lib/aarch64-linux-gnu;-lcairo;-L/usr/lib/aarch64-linux-gnu;-lpng16;-L/usr/lib/aarch64-linux-gnu;-lwebp;-L/usr/lib/aarch64-linux-gnu;-lwebpdemux;-L/usr/lib/aarch64-linux-gnu;-ldrm;-L/usr/lib/aarch64-linux-gnu;-lexif;-L/usr/lib/aarch64-linux-gnu;-lharfbuzz;-L/usr/lib/aarch64-linux-gnu;-lgio-2.0;-lgobject-2.0;-lglib-2.0;-lgif;-lturbojpeg;-ljpeg;-lhyphen;-lpthread;-L/usr/lib/aarch64-linux-gnu;-lecore_ipc;-leina;-pthread;-lm;-lrt;-ldl;-L/usr/lib/aarch64-linux-gnu;-lelementary;-lecore_evas;-lecore_file;-lecore_input;-lecore_imf;-lecore_con;-ledje;-levas;-lecore;-lector;-llua5.1;-leldbus;-lethumb_client;-lethumb;-lemotion;-lefreet;-leio;-leet;-lemile;-lefl;-leo;-leina;-pthread;-lm;-lrt;-ldl;-ljpeg;-L/usr/lib/aarch64-linux-gnu;-lgbm
+-- Using PLATFORM IME backend (profile: ubuntu)
+HYPHEN_DIC:/usr/share/hyphen
+-- Found Python3: /usr/bin/python3 (found version "3.13.7") found components: Interpreter
+-- Invoke-method generator: /home/jae/dali/lang-env/opt/bin/dali3-invoke-method-generator
+-- Integrating GLES graphics into main lib
+-- libs: -L/home/jae/dali/lang-env/opt/lib;-ldali3-core
+-- Configuration:
+
+-- Prefix:                           /home/jae/dali/lang-env/opt
+-- Lib Dir:                          /home/jae/dali/lang-env/opt/lib
+-- Include Dir:                      /home/jae/dali/lang-env/opt/include/dali3
+-- Coverage:                         OFF
+-- Debug Build:                      OFF
+-- Legacy (dali2) aliases:           OFF
+-- Freetype bitmap support (Emoji):  ON
+-- Profile:                          UBUNTU
+-- Graphics Backend:                 GLES
+-- Data Dir (Read/Write):            /home/jae/dali/lang-env/opt/share/dali3/
+-- Data Dir (Read Only):             /home/jae/dali/lang-env/opt/share/dali3/
+-- WebP:                             ON
+-- Shader Binary Cache:              OFF
+-- Network logging enabled:          OFF
+-- Font config file:                 
+-- Using Tizen APP FW libraries:     OFF
+-- Use pkg configure:                ON
+-- Use -Wall options:                ON
+-- Enable link test:                 ON
+-- Enable AT-SPI:                    ON
+-- Enable AppModel:                  OFF
+-- Enable Asan:                      OFF
+-- Enable Trace:                     OFF
+-- Enable VConf:                     OFF
+-- Enable PreInitialized Adaptor:    ON
+-- Enable heic image format:         OFF
+-- GlWindow Addon:                   ON
+-- Tizen Platform Config supported   NO
+-- ThorVG version:                   OFF
+-- Compile CXX flags:                -g -O0
+-- Compile C flags:                  
+-- CMAKE_SYSROOT:                    
+-- CMAKE_SYSTEM_INCLUDE_PATH:        /usr/include/X11
+-- CMAKE_SYSTEM_LIBRARY_PATH:        /usr/lib/X11
+-- /home/jae/dali/dali-adaptor-language/plugins
+-- Checking for module 'libcurl'
+--   Found libcurl, version 8.14.1
+-- CURL found : 8.14.1 dali3-file-download-plugin-curl will be built
+-- Checking for module 'capi-web-url-download'
+--   Package 'capi-web-url-download', required by 'virtual:world', not found
+-- capi-web-url-download not found, dali3-file-download-plugin-download-api will not be built
+-- Configuring done (37.3s)
+CMake Warning at plugins/CMakeLists.txt:152 (TARGET_LINK_LIBRARIES):
+  Target "linker-test-curl" requests linking to directory
+  "/usr/include/mit-krb5".  Targets may link only to libraries.  CMake is
+  dropping the item.
+
+
+-- Generating done (1.1s)
+-- Build files have been written to: /home/jae/dali/lang-build/adaptor
