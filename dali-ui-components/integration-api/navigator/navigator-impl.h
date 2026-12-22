@@ -160,6 +160,9 @@ private:
   void AbortTransition();
   // Finalizes any in-flight transition immediately before starting a new one.
   void SettlePendingTransition();
+  // Finalizes the in-flight transition and any transition that a callback of that finish starts. An operation that
+  // starts a transition of its own calls this, because only one transition can run.
+  void SettleAllPendingTransitions();
 
   // Input, focus and screen-reader state of an animated transition. Their state lives in
   // Internal::NavigatorModalData so the class layout does not change.

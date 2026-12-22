@@ -124,6 +124,9 @@ including closing animations. Finish teardown before switching ownership paths.
 2. Otherwise pop the navigation stack when it contains more than one page.
 3. Return `false` when no modal exists and the stack has at most one page.
 
+A running transition is finished first, and Back applies to the view that is current
+after that.
+
 ```cpp
 if(!navigator.NavigateBack())
 {
@@ -261,9 +264,15 @@ only the Window's `KeyEventSignal` does. A Back handler connected there can call
 `NavigateBack()` during a transition: the running transition finishes at once and the next
 one starts. `Push()`, `Pop()`, `PushModal()`, `PopModal()` and `Clear()` also finish it at
 once, and so does removing the modal item that a running modal transition covers;
-`InsertBefore()` and `Remove()` of any other item below the top do not. A covered view stays
-visible until the transition finishes, so the default page transition fades the new page in
-over it, and the view that is covered or removed takes no focus while the transition plays.
+`InsertBefore()` and `Remove()` of any other item below the top do not. If a callback of
+that finish, such as a `PageDidAppearSignal()` handler that posts a Dialog, starts another
+animated navigation, `Push()`, `Pop()`, `PushModal()`, `PopModal()` and `NavigateBack()`
+finish it as well before they go on. `NavigateBack()` then acts on the view that is current,
+so the Dialog takes the Back by its dismiss policy. A callback that starts an animated
+navigation every time a transition finishes keeps these operations from returning. A covered
+view stays visible until the transition finishes, so the default page transition fades the
+new page in over it, and the view that is covered or removed takes no focus while the
+transition plays.
 
 ---
 

@@ -33,7 +33,7 @@ dialog.Dismiss();
 
 ## Back과 명시적 종료
 
-사용자 Back은 `NavigateBack()`으로 전달한다. `BackRequestedSignal` 및 관리형 Dialog의 닫기 정책·요청 veto를 존중한다. 앱이 의도적으로 실행하는 `PopModal`, `Remove`, `Clear`는 정책을 우회한다. 아래 Dialog만 닫으려면 그 Dialog의 Dismiss를 사용한다.
+사용자 Back은 `NavigateBack()`으로 전달한다. 진행 중인 전환이 있으면 먼저 끝낸 뒤 현재 View에 적용한다. `BackRequestedSignal` 및 관리형 Dialog의 닫기 정책·요청 veto를 존중한다. 앱이 의도적으로 실행하는 `PopModal`, `Remove`, `Clear`는 정책을 우회한다. 아래 Dialog만 닫으려면 그 Dialog의 Dismiss를 사용한다.
 
 수동 `container.SetModalContent(dialog); navigator.PushModal(container);` 경로도 유지한다. 이 경우 종료는 Navigator로 관리하며 같은 콘텐츠에 Post/Dismiss를 혼용하지 않는다. 관리형 콘텐츠/Container의 직접 Actor Add/Remove/Unparent는 금지된다.
 
@@ -59,7 +59,7 @@ navigator.SetPageAccessibilityRootEnabled(false);
 
 `SetPageTransitionAnimationEnabled`, `SetModalTransitionAnimationEnabled`로 전환을 켜거나 끈다. `SetPageTransitionSpec`, `SetModalTransitionSpec`, `SetPageModalTransitionSpec`으로 NavigationTransitionSpec을 선택한다. Post의 `options.SetTransitionSpec()`은 해당 표시 세션의 전환을 선택한다.
 
-애니메이션 전환이 진행되는 동안 Navigator 안의 View는 터치와 키 입력을 받지 않는다. Navigator가 자식의 `SENSITIVE`와 `DISPATCH_KEY_EVENTS`를 끄고 터치를 직접 받으므로 Navigator 뒤의 View에도 전달되지 않으며(`UiConfig`가 켜는 geometry hit-test 기준), 저장한 값은 전환이 끝나거나 자식이 Navigator에서 빠질 때 되돌린다. 포커스를 가진 View가 Navigator 안에 있으면 Navigator와 그 주변 View를 포함해 어떤 View도 키 이벤트를 받지 않으며, Window의 `KeyEventSignal`만 받는다. 그곳에 연결한 Back 처리에서 전환 중에도 `NavigateBack()`을 호출할 수 있으며, 이때 진행 중인 전환은 바로 끝나고 다음 전환이 시작된다. `Push`, `Pop`, `PushModal`, `PopModal`, `Clear`도 진행 중인 전환을 바로 끝내고, 진행 중인 모달 전환이 가리는 모달 항목을 제거할 때도 그 전환을 바로 끝낸다. `InsertBefore`와 `Remove`로 최상위가 아닌 그 밖의 항목을 제거하는 것은 전환을 끝내지 않는다. 가려지는 View는 전환이 끝날 때까지 보이므로 기본 페이지 전환은 새 페이지가 그 위로 나타나는 fade이며, 가려지거나 제거되는 View는 전환 동안 포커스를 받지 않는다.
+애니메이션 전환이 진행되는 동안 Navigator 안의 View는 터치와 키 입력을 받지 않는다. Navigator가 자식의 `SENSITIVE`와 `DISPATCH_KEY_EVENTS`를 끄고 터치를 직접 받으므로 Navigator 뒤의 View에도 전달되지 않으며(`UiConfig`가 켜는 geometry hit-test 기준), 저장한 값은 전환이 끝나거나 자식이 Navigator에서 빠질 때 되돌린다. 포커스를 가진 View가 Navigator 안에 있으면 Navigator와 그 주변 View를 포함해 어떤 View도 키 이벤트를 받지 않으며, Window의 `KeyEventSignal`만 받는다. 그곳에 연결한 Back 처리에서 전환 중에도 `NavigateBack()`을 호출할 수 있으며, 이때 진행 중인 전환은 바로 끝나고 다음 전환이 시작된다. `Push`, `Pop`, `PushModal`, `PopModal`, `Clear`도 진행 중인 전환을 바로 끝내고, 진행 중인 모달 전환이 가리는 모달 항목을 제거할 때도 그 전환을 바로 끝낸다. `InsertBefore`와 `Remove`로 최상위가 아닌 그 밖의 항목을 제거하는 것은 전환을 끝내지 않는다. 그 전환이 끝나면서 호출된 콜백(예: Dialog를 Post하는 `PageDidAppearSignal` 처리)이 또 다른 애니메이션 전환을 시작하면, `Push`, `Pop`, `PushModal`, `PopModal`, `NavigateBack`은 그 전환도 끝낸 뒤에 진행한다. `NavigateBack()`은 그 뒤의 현재 View에 적용되므로, 그렇게 Post된 Dialog가 닫기 정책에 따라 Back을 받는다. 전환이 끝날 때마다 애니메이션 전환을 새로 시작하는 콜백이 있으면 이 동작들은 반환하지 않는다. 가려지는 View는 전환이 끝날 때까지 보이므로 기본 페이지 전환은 새 페이지가 그 위로 나타나는 fade이며, 가려지거나 제거되는 View는 전환 동안 포커스를 받지 않는다.
 
 DialogContainer의 전환·snap 콜백 대상은 **콘텐츠 View**다. spec 등록 키와 페이지 신호 대상은 계속 Container이며, Container 자체의 위치·크기는 전환하지 않는다. scrim은 같은 Animation에서 독립적인 linear fade를 사용한다. duration 설정을 따르며 기본 시간은 0.25초다. 콜백이 더 긴 속성 애니메이션을 추가하면 전체 완료는 그 종료까지 기다린다. 일반 페이지와 Container가 아닌 모달의 대상은 변경하지 않는다. 기존 콜백 형식과 keyframe은 유지하며 ViewAnimationSpec API는 추가하지 않는다.
 

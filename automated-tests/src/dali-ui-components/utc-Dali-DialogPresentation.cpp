@@ -592,6 +592,59 @@ int UtcDaliDialogPresentationPagePopReentry(void)
   END_TEST;
 }
 
+int UtcDaliDialogPresentationBackAfterCallbackPost(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto pageA = View::New();
+  auto pageB = View::New();
+  auto dialog = Dialog::New();
+  dialog.SetDismissPolicy(DialogDismissPolicy::NONE);
+  unsigned shown = 0u;
+  unsigned hidden = 0u;
+  DialogDismissReason reason = DialogDismissReason::PROGRAMMATIC;
+  dialog.ShownSignal().Connect(&tracker, [&](Dialog) { ++shown; });
+  dialog.HiddenSignal().Connect(&tracker, [&](Dialog, DialogDismissReason value) { ++hidden; reason = value; });
+  bool armed = true;
+  navigator.PageDidAppearSignal().Connect(&tracker, [&](Navigator, View view, bool) {
+    if(armed && view == pageB)
+    {
+      armed = false;
+      dialog.Post(navigator);
+    }
+  });
+  navigator.Push(pageA, false);
+  navigator.Push(pageB, true);
+  application.SendNotification();
+  application.Render(100);
+  application.SendNotification();
+
+  // Back during the page transition: the Dialog that the page's appearance posts is shown and takes the Back, which
+  // its policy refuses. The page below stays.
+  DALI_TEST_CHECK(navigator.NavigateBack());
+  DALI_TEST_CHECK(!armed);
+  DALI_TEST_CHECK(dialog.IsPosted());
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 2u, TEST_LOCATION);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_EQUALS(dialog.GetCurrentProperty<float>(Actor::Property::OPACITY), 1.0f, TEST_LOCATION);
+  Advance(application);
+  DALI_TEST_EQUALS(shown, 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(hidden, 0u, TEST_LOCATION);
+
+  // With Back allowed, the next Back dismisses the Dialog, not the page.
+  dialog.SetDismissPolicy(DialogDismissPolicy::BACK);
+  DALI_TEST_CHECK(navigator.NavigateBack());
+  Advance(application);
+  DALI_TEST_CHECK(!dialog.IsPosted());
+  DALI_TEST_EQUALS(hidden, 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(reason == DialogDismissReason::BACK);
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 2u, TEST_LOCATION);
+  END_TEST;
+}
+
 int UtcDaliDialogPresentationDetachReentry(void)
 {
   UiTestApplication application(Components::UiConfig::New());
