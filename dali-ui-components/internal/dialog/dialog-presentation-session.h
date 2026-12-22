@@ -90,6 +90,7 @@ struct NavigatorModalData
   {
     WeakHandle<View> item;
     WeakHandle<View> focused;
+    bool             cleared{false}; // Navigator cleared this indicated focus: the view that covered item could take none.
   };
   // A DialogContainer's focus-group setting before Navigator made it a focus group.
   struct SavedFocusGroup

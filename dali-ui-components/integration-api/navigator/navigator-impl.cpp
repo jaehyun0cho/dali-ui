@@ -116,14 +116,16 @@ Ui::View GetWindowFocus(Dali::Actor actor)
   return manager ? manager.GetCurrentFocusView(window) : Ui::View();
 }
 
-// Removes and returns the View saved for item when it was covered.
-Ui::View TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item)
+// Removes and returns the View saved for item when it was covered. cleared, if given, receives whether Navigator
+// cleared that focus itself because the view that covered item could take none.
+Ui::View TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item, bool* cleared = nullptr)
 {
   auto& records = data.savedFocus;
   auto  record  = std::find_if(records.begin(), records.end(), [&item](const SavedFocus& saved)
     { return saved.item.GetHandle() == item; });
   if(record == records.end()) return Ui::View();
   Ui::View focused = record->focused.GetHandle();
+  if(cleared) *cleared = record->cleared;
   records.erase(record);
   return focused;
 }
@@ -131,7 +133,7 @@ Ui::View TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item)
 void SaveFocus(Internal::NavigatorModalData& data, Ui::View item, Ui::View focused)
 {
   TakeSavedFocus(data, item);
-  data.savedFocus.push_back({item, focused});
+  data.savedFocus.push_back({item, focused, false});
 }
 
 // Saves the focus inside item, which is about to stop being current.
@@ -139,6 +141,15 @@ void SaveCoveredFocus(Internal::NavigatorModalData& data, Dali::Actor self, Ui::
 {
   Ui::View focused = GetWindowFocus(self);
   if(IsWithin(focused, item)) SaveFocus(data, item, focused);
+}
+
+// Sets whether the focus saved for item was cleared by Navigator; such focus is given back when item is current again.
+void SetSavedFocusCleared(Internal::NavigatorModalData& data, Ui::View item, bool cleared)
+{
+  for(auto& saved : data.savedFocus)
+  {
+    if(saved.item.GetHandle() == item) saved.cleared = cleared;
+  }
 }
 
 // Keeps directional navigation inside a DialogContainer while it is in the modal stack.
@@ -877,25 +888,29 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
 {
   const auto transitionId = mModalData->transitionId;
   // A record ends when its item becomes current; a page revealed under modal content keeps it.
-  Ui::View     restored = incoming == GetCurrentView() ? TakeSavedFocus(*mModalData, incoming) : Ui::View();
+  bool         cleared  = false;
+  Ui::View     restored = incoming == GetCurrentView() ? TakeSavedFocus(*mModalData, incoming, &cleared) : Ui::View();
   Dali::Window window   = Dali::Window::Get(Self());
   auto         manager  = window ? Ui::FocusManager::Get() : Ui::FocusManager();
   Ui::View     focused  = manager ? manager.GetCurrentFocusView(window) : Ui::View();
   // Keep focus that a Will callback placed elsewhere or cleared, and never create focus. Focus left in an
   // item that a DialogContainer now covers is handled like focus in the outgoing view.
   Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(*mModalData, focused);
-  if(!holder) return;
-  if(outgoingStays || holder != outgoing) SaveFocus(*mModalData, holder, focused);
+  // The exception: focus that Navigator cleared itself when incoming was covered, because the view that covered it
+  // could take none, is given back while the Window still has no focus.
+  const bool returning = !holder && cleared && manager && !focused;
+  if(!holder && !returning) return;
+  if(holder && (outgoingStays || holder != outgoing)) SaveFocus(*mModalData, holder, focused);
   // In a Window with independent focus, focus in a view that this operation hides is released, as hiding the view
   // releases it, although the view stays visible until the transition finishes.
-  if(holder == outgoing && outgoingStays && outgoing != NavTop() && outgoing != ModalTop() &&
+  if(holder && holder == outgoing && outgoingStays && outgoing != NavTop() && outgoing != ModalTop() &&
      manager.IsIndependentFocusEnabled(window))
   {
     manager.ClearFocus(window);
     return;
   }
   // Focus that is not indicated came from touch or was set without key navigation: release it.
-  if(!focused.GetState().Contains(Ui::ViewState::FOCUS_INDICATED))
+  if(holder && !focused.GetState().Contains(Ui::ViewState::FOCUS_INDICATED))
   {
     manager.ClearFocus(window);
     return;
@@ -908,7 +923,18 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
   if(transitionId != mModalData->transitionId) return;
   if(target && manager.RequestFocus(target)) return;
   if(transitionId != mModalData->transitionId) return;
+  // No View takes the focus. Focus that was being given back leaves nothing to clear.
+  if(!holder) return;
+  // The focus is cleared, and it is given back when holder is current again. The mark is set first, for a navigation
+  // that a callback of the clear starts.
+  SetSavedFocusCleared(*mModalData, holder, true);
   manager.ClearFocus(window);
+  // The clear does nothing while a focus navigation callback runs: focus that is still on the same View is treated
+  // as not cleared.
+  if(transitionId == mModalData->transitionId && manager.GetCurrentFocusView(window) == focused)
+  {
+    SetSavedFocusCleared(*mModalData, holder, false);
+  }
 }
 
 void NavigatorImpl::SyncPageAccessibilityRoot()

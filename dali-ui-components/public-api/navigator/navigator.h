@@ -71,18 +71,26 @@ class NavigatorImpl;
  * (ViewState::FOCUS_INDICATED), it moves after PageWillAppearSignal() to the view that
  * becomes current: the View that was focused when that view was covered is restored if
  * it can still take focus; otherwise focus is requested on the view, or on the modal
- * content of a DialogContainer; otherwise the Window's focus is cleared. Focus that is
- * not indicated, such as focus that a tap gave, is cleared instead, so no View is
- * focused on its own while the user interacts by touch. A touch in progress inside the
- * outgoing view, such as the tap whose click handler started the operation, gives no
- * focus when it is released. Focus that a Will callback places outside the outgoing
- * view, or clears, is kept, and a Window whose focus was not inside the outgoing view
- * keeps its focus, or its lack of focus, unless a DialogContainer starts covering the
- * page or modal content that holds that focus; such focus is handled like focus in the
- * outgoing view. In a Window with independent focus, focus in an outgoing view that the
- * operation hides is released, and Navigator does not focus another View. Focus cannot
- * change while a FocusNavigationCallback runs, so an operation called from one leaves
- * focus as it is.
+ * content of a DialogContainer; otherwise the Window's focus is cleared. Focus that
+ * Navigator clears this way, because the view that becomes current can take none, is
+ * given back by the same rule when the covered view becomes current again while the
+ * Window still has no focus, also after the user has touched the screen meanwhile.
+ * FocusManager decides whether the focus that is given back is indicated; by default it
+ * does not indicate focus that code gives while no View is focused, so unless key
+ * navigation indicates it first, the next operation that covers or removes its view
+ * clears it, and it is not given back again. Focus that is not indicated, such as focus
+ * that a tap gave, is cleared instead, so apart from focus that is given back as
+ * described above, no View is focused on its own while the user interacts by touch. A
+ * touch in progress inside the outgoing view, such as the tap whose click handler
+ * started the operation, gives no focus when it is released. Focus that a Will callback
+ * places outside the outgoing view, or clears, is kept, and a Window whose focus was
+ * not inside the outgoing view keeps its focus, or its lack of focus other than the
+ * focus that Navigator cleared as described above, unless a DialogContainer starts
+ * covering the page or modal content that holds that focus; such focus is handled like
+ * focus in the outgoing view. In a Window with independent focus, focus in an outgoing
+ * view that the operation hides is released, and Navigator does not focus another View.
+ * Focus cannot change while a FocusNavigationCallback runs, so an operation called from
+ * one leaves focus as it is.
  * A DialogContainer is a focus group while it is in the modal stack, and the pages and
  * modal content below it take no focus: Navigator sets their ALLOW_DESCENDANT_FOCUS
  * property to false, and also FOCUSABLE when the page or modal View is focusable itself,

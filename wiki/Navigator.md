@@ -172,16 +172,26 @@ reach a covered or removed page:
   FocusManager indicates focus that keys move, passes the indication on when code moves
   focus, and by default removes it when the screen is touched. Focus that is not
   indicated, such as focus that a tap gave to a button or focus that code set while no
-  indicated focus existed, is cleared instead of moved. No View is then focused on its
-  own, and no input method opens, while the user interacts by touch.
-  A tap whose click handler covers or removes the tapped View, for example with `Push()`
-  or a Dialog `Post()`, gives that View no focus when the finger is lifted.
+  indicated focus existed, is cleared instead of moved. Apart from the focus that
+  Navigator gives back (next item), no View is then focused on its own, and no input
+  method opens, while the user interacts by touch. A tap whose click handler covers or
+  removes the tapped View, for example with `Push()` or a Dialog `Post()`, gives that
+  View no focus when the finger is lifted.
+- Focus that Navigator cleared because the new current view could take none comes back when
+  the covered view becomes current again and the Window still has no focus: Navigator
+  restores the saved View, or requests focus on the view, as described above. It comes back
+  also after the user has touched the screen meanwhile; an input field that gets it back
+  opens its input method. FocusManager treats it like any focus that code sets while no
+  indicated focus exists, so by default it is not indicated, and the rule above applies to
+  it like to any other focus: unless a key press indicates it first, the next operation
+  that covers or removes its view clears it, and it is not given back again.
 - Focus that a `PageWillDisappearSignal()` or `PageWillAppearSignal()` callback places
   outside the outgoing view, or clears, is kept. If the Window had no focus, or focus
-  outside the outgoing view, Navigator leaves it as it is, unless a `DialogContainer`
-  starts covering the page or modal content that holds that focus; such focus is handled
-  like focus in the outgoing view. In a Window with independent focus, focus in an outgoing
-  view that the operation hides is released, and Navigator does not focus another View.
+  outside the outgoing view, Navigator leaves it as it is (except for the focus that it
+  cleared itself, described above), unless a `DialogContainer` starts covering the page or
+  modal content that holds that focus; such focus is handled like focus in the outgoing
+  view. In a Window with independent focus, focus in an outgoing view that the operation
+  hides is released, and Navigator does not focus another View.
 - Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
   called from one leaves focus as it is.
 - While a `DialogContainer` is in the modal stack it is a focus group; its previous
