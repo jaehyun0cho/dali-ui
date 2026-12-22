@@ -1096,6 +1096,87 @@ int UtcDaliNavigatorPopDuringPopP(void)
   END_TEST;
 }
 
+// An operation that starts a transition first finishes a transition that a callback has just started, so that one is
+// not left half-way: the view it showed has appeared and is rendered with its final opacity.
+int UtcDaliNavigatorSettleFinishesCallbackTransitionP(void)
+{
+  UiTestApplication application;
+  for(unsigned operation = 0u; operation < 4u; ++operation)
+  {
+    ConnectionTracker tracker;
+    Navigator         navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    View pageA     = View::New();
+    View pageB     = View::New();
+    View lower     = View::New();
+    View extra     = View::New();
+    View started   = View::New();
+    bool pageByOps = operation < 2u; // Push and Pop act on pages, so the callback starts a modal, and the reverse.
+    navigator.Push(pageA, false);
+    if(!pageByOps) navigator.PushModal(lower, false);
+    bool     armed           = true;
+    unsigned startedAppeared = 0u;
+    navigator.PageDidAppearSignal().Connect(&tracker, [&](Navigator, View view, bool)
+    {
+      if(view == started) ++startedAppeared;
+      if(armed && view == pageB)
+      {
+        armed = false;
+        if(pageByOps) navigator.PushModal(started, true);
+        else navigator.Push(started, true);
+      }
+    });
+    navigator.Push(pageB, true);
+    RenderMidTransition(application);
+
+    if(operation == 0u) navigator.Push(extra, true);
+    if(operation == 1u) navigator.Pop(true);
+    if(operation == 2u) navigator.PushModal(extra, true);
+    if(operation == 3u) navigator.PopModal(true);
+    DALI_TEST_CHECK(!armed);
+    // Its transition was finished, not only stopped.
+    DALI_TEST_EQUALS(startedAppeared, 1u, TEST_LOCATION);
+    DALI_TEST_CHECK(started.GetParent() == navigator);
+    application.SendNotification();
+    application.Render();
+    // The rendered value. The event-side value is 1 with and without the finish, because stopping the animation
+    // writes the not yet rendered value back.
+    DALI_TEST_EQUALS(started.GetCurrentProperty<float>(Actor::Property::OPACITY), 1.0f, TEST_LOCATION);
+
+    // The stacks after the outer operation: what the callback pushed is in place, and the operation acted after it.
+    std::vector<View> pages{pageA, pageB, started};
+    std::vector<View> modals;
+    if(operation == 0u)
+    {
+      pages  = {pageA, pageB, extra};
+      modals = {started};
+    }
+    if(operation == 1u)
+    {
+      pages  = {pageA};
+      modals = {started};
+    }
+    if(operation == 2u) modals = {lower, extra};
+    DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), static_cast<uint32_t>(pages.size()), TEST_LOCATION);
+    DALI_TEST_EQUALS(navigator.GetModalStackCount(), static_cast<uint32_t>(modals.size()), TEST_LOCATION);
+    for(uint32_t index = 0u; index < pages.size(); ++index)
+    {
+      DALI_TEST_CHECK(navigator.GetNavigationStackItem(index) == pages[index]);
+    }
+    for(uint32_t index = 0u; index < modals.size(); ++index)
+    {
+      DALI_TEST_CHECK(navigator.GetModalStackItem(index) == modals[index]);
+    }
+
+    Advance(application);
+    DALI_TEST_EQUALS(started.GetCurrentProperty<float>(Actor::Property::OPACITY), 1.0f, TEST_LOCATION);
+    DALI_TEST_CHECK(IsSensitive(started));
+    DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
 // A page removed while a transition plays gets its input and focus settings back at once.
 int UtcDaliNavigatorTransitionRemoveRestoresInputP(void)
 {

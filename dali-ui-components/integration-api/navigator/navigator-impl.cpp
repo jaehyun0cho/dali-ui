@@ -312,7 +312,7 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
   {
     return;
   }
-  SettlePendingTransition();
+  SettleAllPendingTransitions();
 
   if(InAnyStack(page)) return;
 
@@ -361,7 +361,7 @@ Ui::View NavigatorImpl::Pop(bool animated)
   }
   Ui::Navigator handle = GetHandle();
   Ui::View      top    = mNavStack.back();
-  SettlePendingTransition();
+  SettleAllPendingTransitions();
   if(!InStack(mNavStack, top)) return top;
   if(NavTop() != top)
   {
@@ -543,7 +543,7 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
     return false;
   }
   Ui::Navigator handle = GetHandle();
-  SettlePendingTransition();
+  SettleAllPendingTransitions();
   if(InAnyStack(modal) || (session && session->state != DialogPresentationSession::State::PREPARING)) return false;
 
   Ui::View prevModal    = ModalTop();
@@ -613,7 +613,7 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   auto          session = NavigatorModalBridge::Find(*this, top);
   if(session) session->BeginClose(DialogDismissReason::PROGRAMMATIC);
   MarkHeldLeaving(*mModalData, top);
-  SettlePendingTransition();
+  SettleAllPendingTransitions();
   if(!InStack(mModalStack, top)) return top;
   if(ModalTop() != top)
   {
@@ -713,6 +713,10 @@ bool NavigatorImpl::NavigateBack()
   {
     return false;
   }
+
+  // Back applies to the view that is current once the running transition, and any transition that a callback of its
+  // finish starts, has finished. A Dialog posted there takes Back, by its dismiss policy.
+  SettleAllPendingTransitions();
 
   if(!mModalStack.empty())
   {
@@ -1133,6 +1137,17 @@ void NavigatorImpl::AbortTransition()
 void NavigatorImpl::SettlePendingTransition()
 {
   if(mTransition || mTxIncoming || mTxOutgoing)
+  {
+    AbortTransition();
+    FinishTransition();
+  }
+}
+
+void NavigatorImpl::SettleAllPendingTransitions()
+{
+  // A callback of the finish can start an animated navigation. The caller is about to start its own transition, which
+  // would stop that animation half-way, so it is finished too. This returns when no callback has started another one.
+  while(mTransition || mTxIncoming || mTxOutgoing)
   {
     AbortTransition();
     FinishTransition();

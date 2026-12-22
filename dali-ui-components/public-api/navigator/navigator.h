@@ -58,9 +58,13 @@ class NavigatorImpl;
  * call NavigateBack() during a transition. Push(), Pop(), PushModal(), PopModal() and Clear(), and the
  * operations built on them such as NavigateBack(), finish the running transition at once, and so does
  * removing the modal item that a running modal transition covers; InsertBefore() and Remove() of any other
- * item below the top do not. The view that a transition covers or removes takes no focus while it plays,
- * and a covered view is hidden only when the transition finishes, so the screen reader moves to the new
- * view after the transition.
+ * item below the top do not. If a callback of that finish starts another animated navigation, Push(),
+ * Pop(), PushModal(), PopModal() and NavigateBack() finish it as well before they go on, so no transition
+ * is left half-way; NavigateBack() then acts on the view that is current after that, for example a Dialog
+ * that the callback posted. A callback that starts an animated navigation every time a transition finishes
+ * therefore keeps these operations from returning. The view that a transition covers or removes takes no
+ * focus while it plays, and a covered view is hidden only when the transition finishes, so the screen
+ * reader moves to the new view after the transition.
  *
  * Navigator moves keyboard focus when an operation covers or removes the current
  * view. If the focus of the Navigator's Window is inside that view and is indicated
@@ -228,6 +232,8 @@ public: // Back navigation
    * @brief Navigates back: dismisses the top modal, else pops the navigation stack.
    *
    * A callback connected to BackRequestedSignal() may consume the event.
+   * A running transition is finished first, and Back applies to the view that is
+   * current after that.
    * @SINCE_3_0.0
    * @return True if the back navigation was handled, false if there was nothing to go back to
    */
