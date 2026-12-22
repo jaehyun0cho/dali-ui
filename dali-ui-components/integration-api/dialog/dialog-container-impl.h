@@ -59,7 +59,7 @@ public:
    * While it is held, the container does not report the content as showing, so the content does not become the
    * screen reader's navigation root. Navigator holds a DialogContainer while a transition that shows
    * it plays and releases it when the transition finishes; releasing reports the content's actual showing state.
-   * @SINCE_3_0.4
+   * @SINCE_3_0.6
    * @param[in] held True to hold the showing state back, false to report it again
    */
   void SetAccessibilityShowingHeld(bool held);

@@ -96,7 +96,7 @@ DALI_UI_API bool IsKeyInputTarget(Ui::View view);
  * touch, for example from a click handler, calls this so that no View inside @p view takes
  * focus on release. The current focus and its indication do not change.
  *
- * @SINCE_3_0.4
+ * @SINCE_3_0.6
  * @pre This function must be called from the UI thread.
  * @param[in] view The View whose subtree takes no focus from touches in progress
  * @return true if a pending touch focus inside @p view was cancelled; false otherwise

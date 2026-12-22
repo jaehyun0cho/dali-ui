@@ -356,7 +356,7 @@ DALI_UI_API bool NotifyAccessibilityShowingChanged(Ui::View view, bool showing);
  * it is hidden or removed. NotifyAccessibilityShowingChanged() registers and
  * unregisters a modal View automatically.
  *
- * @SINCE_3_0.4
+ * @SINCE_3_0.6
  * @param[in] view The View to register
  * @return True if the View belongs to a Window and was registered, false otherwise
  */
@@ -369,7 +369,7 @@ DALI_UI_API bool RegisterAccessibilityDefaultLabel(Ui::View view);
  * registered View of the Window, or the whole Window. Unregistering a View that is not
  * registered has no effect.
  *
- * @SINCE_3_0.4
+ * @SINCE_3_0.6
  * @param[in] view The View to unregister
  * @return True if the request reached the accessibility bridge, false for an empty View
  *         or when there is no accessibility bridge

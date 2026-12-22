@@ -370,14 +370,14 @@ public: // Accessibility
    * the same Window in another way, such as by another Navigator, loses the root to
    * a page that this Navigator registers later, for example on Push(). Present such
    * content through this Navigator, or disable this.
-   * @SINCE_3_0.4
+   * @SINCE_3_0.6
    * @param[in] enabled True to make the top page the navigation root
    */
   void SetPageAccessibilityRootEnabled(bool enabled);
 
   /**
    * @brief Gets whether the top page is the screen reader's navigation root.
-   * @SINCE_3_0.4
+   * @SINCE_3_0.6
    * @return True if enabled. The default is true.
    */
   bool IsPageAccessibilityRootEnabled() const;
