@@ -190,11 +190,13 @@ focus를 옮기고 되돌린다. 표시되지 않은(`ViewState::FOCUS_INDICATED
 focus는, 가려졌던 항목이 다시 현재 View가 될 때 Window에 focus가 없으면 같은 API로
 되돌린다. 되돌린 focus를 표시할지는 FocusManager가 정한다. 가려지거나 제거되는 항목
 안에서 진행 중인 touch의 focus는 `Extension::FocusManager::CancelTouchFocus()`로
-취소한다. DialogContainer가 모달 스택에 있는 동안 그 아래 page·modal에는
-`SetAllowDescendantFocusEnabled(false)`(자신이 focusable이면 `SetFocusable(false)`도)를
-적용하고, 가려지지 않게 되면 원래 값을 되돌린다. 애니메이션 전환 동안에는 가려지거나
-제거되는 항목에도 같은 값을 적용하고 전환이 끝나거나 항목이 Navigator에서 빠지면
-되돌린다. 독립 포커스 Window에서는 동작이 숨기는 항목 안의 focus를
+취소한다. 그 항목이나 DialogContainer 아래에 보이는 항목 안에 focus 없이 남은
+key-input target은 `Extension::FocusManager::IsKeyInputTarget()`으로 찾아
+`ClearKeyInputTarget()`으로 해제한다. DialogContainer가 모달 스택에 있는 동안 그
+아래 page·modal에는 `SetAllowDescendantFocusEnabled(false)`(자신이 focusable이면
+`SetFocusable(false)`도)를 적용하고, 가려지지 않게 되면 원래 값을 되돌린다. 애니메이션
+전환 동안에는 가려지거나 제거되는 항목에도 같은 값을 적용하고 전환이 끝나거나 항목이
+Navigator에서 빠지면 되돌린다. 독립 포커스 Window에서는 동작이 숨기는 항목 안의 focus를
 `ClearFocus(Window)`로 해제한다. FocusManager 자체에는 자동 복원을 추가하지 않는다.
 
 이번 범위에서 제외:

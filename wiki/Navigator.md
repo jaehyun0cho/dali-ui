@@ -192,6 +192,10 @@ reach a covered or removed page:
   modal content that holds that focus; such focus is handled like focus in the outgoing
   view. In a Window with independent focus, focus in an outgoing view that the operation
   hides is released, and Navigator does not focus another View.
+- A View inside the outgoing view, or inside a visible page or modal
+  content under a `DialogContainer`, that is only the key-input target
+  (`Extension::FocusManager::SetKeyInputTarget()`) and not the focused View, such as an
+  input field that code gave the key input, loses that role, so it gets no keys either.
 - Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
   called from one leaves focus as it is.
 - While a `DialogContainer` is in the modal stack it is a focus group; its previous

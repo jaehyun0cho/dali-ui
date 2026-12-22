@@ -87,10 +87,13 @@ class NavigatorImpl;
  * not inside the outgoing view keeps its focus, or its lack of focus other than the
  * focus that Navigator cleared as described above, unless a DialogContainer starts
  * covering the page or modal content that holds that focus; such focus is handled like
- * focus in the outgoing view. In a Window with independent focus, focus in an outgoing
- * view that the operation hides is released, and Navigator does not focus another View.
- * Focus cannot change while a FocusNavigationCallback runs, so an operation called from
- * one leaves focus as it is.
+ * focus in the outgoing view. A View inside the outgoing view, or inside a visible page
+ * or modal content under a DialogContainer, that is only the key-input target
+ * (Extension::FocusManager::SetKeyInputTarget()) and not the focused View loses that
+ * role, so it receives no key either. In a Window with independent focus, focus in an
+ * outgoing view that the operation hides is released, and Navigator does not focus
+ * another View. Focus cannot change while a FocusNavigationCallback runs, so an
+ * operation called from one leaves focus as it is.
  * A DialogContainer is a focus group while it is in the modal stack, and the pages and
  * modal content below it take no focus: Navigator sets their ALLOW_DESCENDANT_FOCUS
  * property to false, and also FOCUSABLE when the page or modal View is focusable itself,

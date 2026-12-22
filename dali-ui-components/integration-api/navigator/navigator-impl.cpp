@@ -183,6 +183,38 @@ Ui::View FindInertItem(const Internal::NavigatorModalData& data, Ui::View view)
   return Ui::View();
 }
 
+// The View inside root, root included, that is the key-input target of its Window. A Window has one target, so the
+// search stops at the first one.
+Ui::View FindKeyInputTarget(Dali::Actor root)
+{
+  if(!root) return Ui::View();
+  Ui::View view = Ui::View::DownCast(root);
+  if(view && Dali::Ui::Extension::FocusManager::IsKeyInputTarget(view)) return view;
+  for(uint32_t index = 0u; index < root.GetChildCount(); ++index)
+  {
+    Ui::View found = FindKeyInputTarget(root.GetChildAt(index));
+    if(found) return found;
+  }
+  return Ui::View();
+}
+
+// A View that is only the key-input target, without the navigation focus, would keep receiving keys inside the view
+// that stops being current, or inside a visible item that a DialogContainer covers: it loses that role. Returns true
+// if a target was released, which notifies that View.
+bool ReleaseKeyInputTarget(const Internal::NavigatorModalData& data, Ui::View focused, Ui::View outgoing)
+{
+  // Usually the navigation focus is the key-input target, and the caller handles that focus.
+  if(focused && Dali::Ui::Extension::FocusManager::IsKeyInputTarget(focused)) return false;
+  Ui::View target = FindKeyInputTarget(outgoing);
+  for(auto record = data.inertItems.begin(); !target && record != data.inertItems.end(); ++record)
+  {
+    Ui::View item = record->item.GetHandle();
+    // An item that an earlier operation hid was searched when that operation covered it.
+    if(item && item != outgoing && item.IsVisible()) target = FindKeyInputTarget(item);
+  }
+  return target && Dali::Ui::Extension::FocusManager::ClearKeyInputTarget(target);
+}
+
 // Writes a focus setting of item; false if a callback of the write changed the stacks.
 bool WriteFocusSetting(Internal::NavigatorModalData& data, Ui::View item, Dali::Property::Index index, bool value)
 {
@@ -893,6 +925,13 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
   Dali::Window window   = Dali::Window::Get(Self());
   auto         manager  = window ? Ui::FocusManager::Get() : Ui::FocusManager();
   Ui::View     focused  = manager ? manager.GetCurrentFocusView(window) : Ui::View();
+  // A View that is only the key-input target loses that role with the view that stops being current. Releasing it
+  // notifies the View: a navigation started there owns the focus, and focus that a callback moved is read again.
+  if(manager && ReleaseKeyInputTarget(*mModalData, focused, outgoing))
+  {
+    if(transitionId != mModalData->transitionId) return;
+    focused = manager.GetCurrentFocusView(window);
+  }
   // Keep focus that a Will callback placed elsewhere or cleared, and never create focus. Focus left in an
   // item that a DialogContainer now covers is handled like focus in the outgoing view.
   Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(*mModalData, focused);
