@@ -100,8 +100,10 @@ focusMgr.SetCurrentFocusView(layout);
 ### Independent Focus in an Inactive Window
 
 By default, a request in an inactive Window only stores a target for later
-activation. Explicitly enable independent focus to apply actual focus in that
-Window while keeping the active Window's View focused:
+activation. When the Window gains focus, the stored target takes focus only if
+it and its ancestors are visible; otherwise no View of the Window is focused.
+Explicitly enable independent focus to apply actual focus in that Window while
+keeping the active Window's View focused:
 
 ```cpp
 subWindow.SetAcceptFocus(false); // Apply before showing the subwindow.

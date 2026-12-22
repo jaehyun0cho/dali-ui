@@ -2036,7 +2036,8 @@ void FocusManager::OnWindowFocusChanged(Window window, bool focusIn)
     // invalid target here would clear valid actual focus and its saved record.
     // Validate and restore directly for this platform event, while keeping the
     // public setters' restriction on application requests during navigation.
-    if(currentFocusedView && (IsIndependentFocusEnabled(window) || currentFocusedView.IsVisible()) && !currentFocusedView.HasAncestorBlockingFocus() &&
+    // A target that an ancestor hides, for example in a page that was covered meanwhile, is not valid either.
+    if(currentFocusedView && (IsIndependentFocusEnabled(window) || currentFocusedView.IsEffectivelyVisible()) && !currentFocusedView.HasAncestorBlockingFocus() &&
        DoSetCurrentFocusView(currentFocusedView, {Ui::FocusDevice::PROGRAMMATIC, "", Ui::InputEvent::Programmatic(), Window(), false}))
     {
       RefreshFocusIndicator(currentFocusedView);

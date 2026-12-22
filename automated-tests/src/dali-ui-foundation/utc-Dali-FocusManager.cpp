@@ -254,6 +254,42 @@ int UtcDaliFocusManagerClearReentryKeepsWindowNotificationP(void)
   END_TEST;
 }
 
+int UtcDaliFocusManagerFocusInSkipsTargetHiddenByAncestorP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              parent  = View::New();
+  window.Add(parent);
+  View target = View::New();
+  target.SetFocusable(true);
+  parent.Add(target);
+
+  // An ancestor is hidden while the Window has no platform focus: focus-in gives the target no focus.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(target));
+  window.Lower();
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  parent.SetProperty(Actor::Property::VISIBLE, false);
+  window.Raise();
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView(window));
+  DALI_TEST_CHECK(!target.GetState().Contains(ViewState::FOCUSED));
+  DALI_TEST_CHECK(!UiExtension::FocusManager::IsKeyInputTarget(target));
+
+  // The reservation is discarded: showing the ancestor and a later focus-in give nothing back.
+  parent.SetProperty(Actor::Property::VISIBLE, true);
+  window.Lower();
+  window.Raise();
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+  // A target that is visible with its ancestors is still restored.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(target));
+  window.Lower();
+  window.Raise();
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == target);
+  END_TEST;
+}
+
 int UtcDaliFocusManagerIndicationRejectsDisabledTargetP(void)
 {
   UiConfig config = UiConfig::New();

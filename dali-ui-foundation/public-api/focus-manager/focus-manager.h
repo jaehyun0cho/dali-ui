@@ -317,8 +317,9 @@ public:
    * stored target. SetIndependentFocusEnabled() supplies a separate exception:
    * its actual focus survives native focus loss until cleared, hidden or
    * invalidated. When another Window gains focus, ordinary actual focus is replaced
-   * by its stored target, or cleared if it has no valid target. No default target
-   * is automatically selected on Window focus gain.
+   * by its stored target, or cleared if it has no valid target. A stored target
+   * that is hidden, itself or by an ancestor, is not valid and takes no focus.
+   * No default target is automatically selected on Window focus gain.
    *
    * @SINCE_3_0.0
    * @param enabled Whether to clear focus when window loses focus

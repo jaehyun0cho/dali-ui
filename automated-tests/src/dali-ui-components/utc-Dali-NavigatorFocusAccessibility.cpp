@@ -387,6 +387,37 @@ int UtcDaliNavigatorFocusUnfocusedWindowStaysUnfocusedP(void)
   END_TEST;
 }
 
+// A page covered while its Window had no platform focus gets no focus, and no key, when the Window gains it again.
+int UtcDaliNavigatorFocusCoveredWhileWindowUnfocusedP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto       focus    = FocusManager::Get();
+  auto       window   = application.GetWindow();
+  View       pageA    = NewPage();
+  View       pageB    = NewPage();
+  TextButton a1       = AddButton(pageA);
+  unsigned   a1Clicks = 0u;
+  a1.ClickedSignal().Connect(&tracker, [&a1Clicks](View, InputEvent)
+  { ++a1Clicks; });
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  window.Lower();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.Push(pageB, false);
+  DALI_TEST_CHECK(!pageA.IsVisible());
+  window.Raise();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  application.SendNotification();
+  application.Render();
+  PressReturn(application);
+  DALI_TEST_EQUALS(a1Clicks, 0u, TEST_LOCATION);
+  END_TEST;
+}
+
 int UtcDaliNavigatorFocusUnindicatedFocusClearedP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
