@@ -255,15 +255,15 @@ While an animated transition plays, the Views inside the Navigator take no touch
 input. Navigator turns off the `SENSITIVE` and `DISPATCH_KEY_EVENTS` properties of its
 children and takes their touches itself, so Views behind the Navigator do not receive them
 either (with geometry hit-testing, which `UiConfig` enables); the saved values return when
-the transition finishes. While the focused View is inside the Navigator, no View receives a
-key event, not even the Navigator or the Views around it; only the Window's `KeyEventSignal`
-does. A Back handler connected there can call `NavigateBack()` during a transition: the
-running transition finishes at once and the next one starts. `Push()`, `Pop()`,
-`PushModal()`, `PopModal()` and `Clear()` also finish it at once, and so does removing the
-modal item that a running modal transition covers; `InsertBefore()` and `Remove()` of any
-other item below the top do not. A covered view stays visible until the transition
-finishes, so the default page transition fades the new page in over it, and the view that
-is covered or removed takes no focus while the transition plays.
+the transition finishes or the child leaves the Navigator. While the focused View is inside
+the Navigator, no View receives a key event, not even the Navigator or the Views around it;
+only the Window's `KeyEventSignal` does. A Back handler connected there can call
+`NavigateBack()` during a transition: the running transition finishes at once and the next
+one starts. `Push()`, `Pop()`, `PushModal()`, `PopModal()` and `Clear()` also finish it at
+once, and so does removing the modal item that a running modal transition covers;
+`InsertBefore()` and `Remove()` of any other item below the top do not. A covered view stays
+visible until the transition finishes, so the default page transition fades the new page in
+over it, and the view that is covered or removed takes no focus while the transition plays.
 
 ---
 

@@ -52,14 +52,15 @@ class NavigatorImpl;
  * While an animated transition plays, the Views inside the Navigator take no touch or key input:
  * Navigator turns off the SENSITIVE and DISPATCH_KEY_EVENTS properties of its children, takes their
  * touches itself so that no View behind it receives them (with geometry hit-testing, which UiConfig
- * enables), and restores the saved values when the transition finishes. While the focused View is inside
- * the Navigator, no View receives a key event, not even the Navigator or the Views around it; only the
- * Window's KeyEventSignal does, so a Back key handler connected there can call NavigateBack() during a
- * transition. Push(), Pop(), PushModal(), PopModal() and Clear(), and the operations built on them such as
- * NavigateBack(), finish the running transition at once, and so does removing the modal item that a
- * running modal transition covers; InsertBefore() and Remove() of any other item below the top do not. The
- * view that a transition covers or removes takes no focus while it plays, and a covered view is hidden
- * only when the transition finishes, so the screen reader moves to the new view after the transition.
+ * enables), and restores the saved values when the transition finishes or the child leaves the Navigator.
+ * While the focused View is inside the Navigator, no View receives a key event, not even the Navigator or
+ * the Views around it; only the Window's KeyEventSignal does, so a Back key handler connected there can
+ * call NavigateBack() during a transition. Push(), Pop(), PushModal(), PopModal() and Clear(), and the
+ * operations built on them such as NavigateBack(), finish the running transition at once, and so does
+ * removing the modal item that a running modal transition covers; InsertBefore() and Remove() of any other
+ * item below the top do not. The view that a transition covers or removes takes no focus while it plays,
+ * and a covered view is hidden only when the transition finishes, so the screen reader moves to the new
+ * view after the transition.
  *
  * Navigator moves keyboard focus when an operation covers or removes the current
  * view. If the focus of the Navigator's Window is inside that view and is indicated

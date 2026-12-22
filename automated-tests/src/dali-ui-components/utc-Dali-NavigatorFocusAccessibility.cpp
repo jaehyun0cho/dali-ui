@@ -169,6 +169,30 @@ int UtcDaliNavigatorFocusPushMovesFocusP(void)
   END_TEST;
 }
 
+// A page moved from a Navigator where it still animates out takes the focus of the Navigator that pushes it.
+int UtcDaliNavigatorFocusMovedPageTakesFocusP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              first  = Navigator::New();
+  auto              second = Navigator::New();
+  application.GetScene().Add(first);
+  application.GetScene().Add(second);
+  auto       focus = FocusManager::Get();
+  View       base  = NewPage();
+  View       page  = NewPage();
+  View       other = NewPage();
+  TextButton p1    = AddButton(page);
+  TextButton o1    = AddButton(other);
+  first.Push(base, false);
+  first.Push(page, false);
+  second.Push(other, false);
+  DALI_TEST_CHECK(FocusByKey(o1));
+
+  second.Push(first.Pop(true), false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
+  END_TEST;
+}
+
 int UtcDaliNavigatorFocusPopRestoresSavedViewP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
