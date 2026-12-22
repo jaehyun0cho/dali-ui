@@ -219,9 +219,30 @@ void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::Vi
       records.push_back({item, item.GetProperty<bool>(Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS),
                          item.GetProperty<bool>(Dali::Actor::Property::FOCUSABLE)});
     }
-    if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, false) ||
-       !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, false)) return;
+    if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, false)) return;
+    // A callback of that write can take item out of the Navigator, which gives its settings back and ends its record.
+    // The second setting is turned off only while the record that restores it exists.
+    if(std::none_of(records.begin(), records.end(), [&item](const InertItem& inert)
+    { return inert.item.GetHandle() == item; })) continue;
+    if(!WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, false)) return;
   }
+}
+
+// Gives item, which has left the Navigator, the focus settings from before it was covered, and ends its record. A
+// write can run callbacks; a navigation started there syncs the records itself, so this one stops.
+void RestoreInertItem(Internal::NavigatorModalData& data, Ui::View item)
+{
+  auto& records = data.inertItems;
+  auto  found   = std::find_if(records.begin(), records.end(), [&item](const InertItem& inert)
+     { return inert.item.GetHandle() == item; });
+  if(found == records.end()) return;
+  const bool allowDescendantFocus = found->allowDescendantFocus;
+  const bool focusable            = found->focusable;
+  if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, allowDescendantFocus) ||
+     !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, focusable)) return;
+  records.erase(std::remove_if(records.begin(), records.end(), [&item](const InertItem& inert)
+  { return inert.item.GetHandle() == item; }),
+                records.end());
 }
 
 // A held DialogContainer that is leaving stays held until it has left the Navigator.
@@ -1150,6 +1171,10 @@ bool NavigatorImpl::BlockTransitionInput()
     }
     child.SetProperty(Dali::Actor::Property::SENSITIVE, false);
     if(transitionId != data.transitionId) return false;
+    // A callback of that write can take the child out of the Navigator, which gives its settings back and ends its
+    // record. The second setting is turned off only while the record that restores it exists.
+    if(std::none_of(records.begin(), records.end(), [&child](const BlockedInput& blocked)
+    { return blocked.child.GetHandle() == child; })) continue;
     if(childView) childView.SetProperty(Ui::View::Property::DISPATCH_KEY_EVENTS, false);
     if(transitionId != data.transitionId) return false;
   }
@@ -1294,7 +1319,18 @@ void NavigatorImpl::OnChildRemove(Actor& child)
     });
     DALI_ASSERT_ALWAYS((!session || expected != mModalData->removing.rend()) &&
                        "Managed DialogContainer must be removed through Navigator or Dialog::Dismiss");
-    if(expected != mModalData->removing.rend()) expected->target = nullptr;
+    const bool detaching = expected != mModalData->removing.rend();
+    if(detaching) expected->target = nullptr;
+    // A child that leaves on another path, for example because another Navigator pushes it while it still animates out
+    // of this one, gets back at once the input and focus settings that this Navigator turned off, and their records
+    // end here, so the next owner saves the real values. DetachChild() gives the input settings back itself, after it
+    // has released the held showing, and its callers sync the focus settings. While this Navigator is being destroyed,
+    // OnDestroy() has already given them back.
+    if(!detaching)
+    {
+      RestoreChildInput(child);
+      if(view) RestoreInertItem(*mModalData, view);
+    }
     // Skipped while this Navigator is being destroyed: the base class invalidates the layout
     // through Self().
     ViewImpl::OnChildRemove(child);
