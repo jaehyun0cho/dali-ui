@@ -105,6 +105,15 @@ public:
    * clear focus, including by removing the target. Such changes do not reject
    * the accepted request: it still returns true and preserves the callback's
    * result. Query GetCurrentFocusView(Window) to inspect the resulting focus.
+   * Focus that code sets takes over the focus indication
+   * (ViewState::FOCUS_INDICATED) of the View that loses focus. If no View is
+   * focused, it takes over the focus indication that was decided last. Key and
+   * wheel navigation and a key that starts focus turn that remembered
+   * indication on. Focus that touch gives, touch or hover input that clears
+   * focus indication, and ClearFocusIndication() turn it off; such input also
+   * turns it off in a Window that has no focused View of its own. The focus
+   * that a Window gets back when it regains input focus follows the same rule.
+   * A configured focus indication policy decides the final state.
    *
    * For example, if mainView is the global target and the visible subWindow
    * allows independent focus, a successful request for subView has these results:
@@ -138,6 +147,7 @@ public:
    * Once focus application begins, notification callbacks may replace or clear
    * the resolved focus without making the accepted request fail. Query
    * GetCurrentFocusView(Window) to inspect the resulting focus.
+   * The resolved View takes over focus indication as SetCurrentFocusView() describes.
    *
    * @SINCE_3_0.0
    * @param view The view to request focus on
@@ -208,6 +218,9 @@ public:
    *
    * This clears FOCUS_INDICATED from the current focused view. It also hides
    * the FocusManager-managed default focus indicator, if any.
+   * By default, focus that code sets afterwards while no View is focused is not
+   * indicated either, until key or wheel input indicates focus again. For a
+   * Window with independent focus, use ClearFocusIndication(Window).
    *
    * @SINCE_3_0.0
    * @pre The FocusManager has been initialized.
@@ -414,6 +427,9 @@ public: // Signals
    * request focus afterward. An inactive enabled Window does not replace the
    * global focus. Disabling an inactive Window clears its actual and stored
    * targets. Disabling the active Window preserves its global focus.
+   * A Window that gets independent focus starts with the focus indication that
+   * the Windows without independent focus remembered, and the active Window
+   * hands back what it remembered when the option is disabled.
    * Hiding a Window releases independent actual focus and requires a new request.
    * SetCurrentFocusView() may apply focus before the Window or its View hierarchy
    * is shown. Showing them preserves focus requested while hidden.
@@ -505,6 +521,10 @@ public: // Signals
 
   /**
    * @brief Clears focus indication in the Window without releasing actual focus.
+   *
+   * By default, focus that code sets afterwards while no View is focused there
+   * is not indicated either, until key or wheel input indicates focus again.
+   * Windows without independent focus share this state.
    * @SINCE_3_0.0
    * @param[in] window The Window whose focus indication is cleared
    * @pre Called on the UI thread.

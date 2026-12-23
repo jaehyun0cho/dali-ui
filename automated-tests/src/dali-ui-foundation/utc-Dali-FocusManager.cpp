@@ -1428,6 +1428,454 @@ int UtcDaliFocusManagerFollowFocusPolicyMovesImmediatelyP(void)
 }
 
 // ============================================================
+// Focus that code gives while no View is focused
+// ============================================================
+
+namespace
+{
+bool gRefuseCodeFocusWithoutPreviousView = false;
+
+// Records the call. When asked to, it keeps focus that code gives while no View is focused not indicated.
+bool RecordOrRefuseCodeFocusIndication(const UiExtension::FocusIndicationContext& context)
+{
+  RecordFocusIndicationPolicy(context);
+  if(gRefuseCodeFocusWithoutPreviousView && context.GetDevice() == FocusDevice::PROGRAMMATIC && !context.GetPreviousFocusView())
+  {
+    return false;
+  }
+  return context.IsFocusIndicationProposed();
+}
+} // namespace
+
+// Focus that code gives while no View is focused takes over the focus indication that was decided last.
+int UtcDaliFocusManagerCodeFocusKeepsIndicationWithoutFocusP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  View third = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  manager.SetDefaultFocusIndicatorEnabled(true);
+
+  // Before any key, focus that code gives is not indicated, also after a clear.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A key moves the focus and indicates it.
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Cleared and given again by code, the focus is indicated, with the default indicator.
+  manager.ClearFocus();
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_EQUALS(first.GetChildCount(), 1u, TEST_LOCATION);
+
+  // The focused View leaves the scene.
+  first.Unparent();
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(manager.RequestFocus(second));
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The focused View is disabled.
+  second.SetEnabled(false);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(third));
+  DALI_TEST_CHECK(third.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The focus of the Window is cleared.
+  manager.ClearFocus(window);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(third));
+  DALI_TEST_CHECK(third.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// While no View is focused, touch, hover and ClearFocusIndication() end that indication, and a key starts it.
+int UtcDaliFocusManagerInputWithoutFocusChangesCodeFocusIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  application.SendNotification();
+  application.Render();
+
+  // Leaves the Window without focus after a key indicated the focus.
+  auto indicateThenClear = [&]()
+  {
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+    SendWindowFocusRightKey(window);
+    DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+    manager.ClearFocus();
+    DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  };
+  auto touchEmptyArea = [&]()
+  {
+    application.ProcessEvent(GenerateFocusManagerTouch(PointState::DOWN, Vector2(300.0f, 300.0f)));
+    application.ProcessEvent(GenerateFocusManagerTouch(PointState::UP, Vector2(300.0f, 300.0f)));
+  };
+
+  indicateThenClear();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A touch ends it.
+  indicateThenClear();
+  touchEmptyArea();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Unless touch is set not to clear focus indication.
+  manager.SetClearFocusIndicationOnTouch(false);
+  indicateThenClear();
+  touchEmptyArea();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.SetClearFocusIndicationOnTouch(true);
+
+  // Hover does not end it by default; it does when hover is set to clear focus indication.
+  indicateThenClear();
+  application.ProcessEvent(GenerateFocusManagerHover(PointState::STARTED, Vector2(300.0f, 300.0f)));
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.SetClearFocusIndicationOnHover(true);
+  indicateThenClear();
+  application.ProcessEvent(GenerateFocusManagerHover(PointState::STARTED, Vector2(300.0f, 300.0f)));
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.SetClearFocusIndicationOnHover(false);
+
+  // ClearFocusIndication() ends it, with and without a Window.
+  indicateThenClear();
+  manager.ClearFocusIndication();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  indicateThenClear();
+  manager.ClearFocusIndication(window);
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A key that starts focus but finds no View to focus starts it again.
+  manager.ClearFocus();
+  Dali::Integration::KeyEvent space(
+    "space", "", "", 0, 0, 100u, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+  application.ProcessEvent(space);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// The focus that a Window gets back when it gains platform focus is indicated as it was.
+int UtcDaliFocusManagerWindowFocusInRestoresIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  manager.SetDefaultFocusIndicatorEnabled(true);
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  window.Lower();
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUSED));
+  window.Raise();
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_EQUALS(second.GetChildCount(), 1u, TEST_LOCATION);
+
+  // Focus that was not indicated when the Window lost platform focus comes back without indication.
+  manager.ClearFocusIndication();
+  window.Lower();
+  window.Raise();
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_EQUALS(second.GetChildCount(), 0u, TEST_LOCATION);
+  END_TEST;
+}
+
+// The focus indication policy gets the remembered indication as the proposal and has the final say.
+int UtcDaliFocusManagerCodeFocusWithoutFocusProposesRememberedIndicationP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordOrRefuseCodeFocusIndication);
+  UiTestApplication application(config);
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  gRefuseCodeFocusWithoutPreviousView = false;
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+
+  gFocusIndicationPolicyCallCount = 0;
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCallCount == 1);
+  DALI_TEST_CHECK(!gFocusIndicationPolicyCall.previousFocusView);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.focusedView == first);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.device == FocusDevice::PROGRAMMATIC);
+  DALI_TEST_CHECK(!gFocusIndicationPolicyCall.previousFocusIndicated);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A policy can keep such focus not indicated.
+  gRefuseCodeFocusWithoutPreviousView = true;
+  manager.ClearFocus();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(second));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gRefuseCodeFocusWithoutPreviousView = false;
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// A tap is touch input: the focus that an input field takes by code from its tap is not indicated.
+int UtcDaliFocusManagerTapFocusIsNotIndicatedAfterKeyNavigationP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  InputField input = InputField::New();
+  input.SetFocusable(true);
+  input.SetFocusOnTouchEnabled(false);
+  input.SetRequestedWidth(200.0f);
+  input.SetRequestedHeight(100.0f);
+  input.SetPivot(Pivot::TOP_LEFT);
+  input.SetParentOrigin(ParentOrigin::TOP_LEFT);
+  window.Add(input);
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  application.SendNotification();
+  application.Render();
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  manager.ClearFocus();
+  TestGenerateTap(application, 20.0f, 20.0f, 100u);
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == input);
+  DALI_TEST_CHECK(input.GetState().Contains(ViewState::FOCUSED));
+  DALI_TEST_CHECK(!input.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+namespace
+{
+// A focusable 100 x 100 View at (x, y) that a touch can hit.
+View AddTouchFocusTarget(UiTestApplication& application, Window window, float x, float y, bool focusOnTouch)
+{
+  View view = View::New();
+  view.SetFocusable(true);
+  view.SetFocusOnTouchEnabled(focusOnTouch);
+  view.SetPivot(Pivot::TOP_LEFT);
+  view.SetParentOrigin(ParentOrigin::TOP_LEFT);
+  view.SetRequestedX(x);
+  view.SetRequestedY(y);
+  view.SetRequestedWidth(100.0f);
+  view.SetRequestedHeight(100.0f);
+  view.TouchEventSignal().Connect([](Actor, TouchEvent) { return false; });
+  window.Add(view);
+  application.SendNotification();
+  application.Render();
+  return view;
+}
+} // namespace
+
+// Focus that touch gives in a Window without platform focus is not indicated when that Window gets platform focus.
+int UtcDaliFocusManagerTouchFocusInOtherWindowIsNotIndicatedP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager    = FocusManager::Get();
+  Window            background = application.GetWindow();
+  View              touched    = AddTouchFocusTarget(application, background, 0.0f, 0.0f, true);
+  Window            foreground = Window::New(PositionSize(0, 0, 480, 800), "foreground-keys");
+  View              first      = AddWindowFocusTarget(foreground);
+  View              second     = AddWindowFocusTarget(foreground);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  application.SendNotification();
+  application.Render();
+  background.Lower();
+  foreground.Raise();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(foreground);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A touch in the Window without platform focus only stores its target; the focused View keeps its indication.
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::DOWN, Vector2(20.0f, 20.0f)));
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::UP, Vector2(20.0f, 20.0f)));
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The focus that the touch gave is not indicated when its Window gets platform focus.
+  foreground.Lower();
+  background.Raise();
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == touched);
+  DALI_TEST_CHECK(!touched.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// A hover in a Window that has no focused View of its own ends the indication that focus given by code takes over.
+int UtcDaliFocusManagerHoverInOtherWindowEndsCodeFocusIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  manager.SetClearFocusIndicationOnHover(true);
+  Window background = application.GetWindow();
+  View   stored     = AddWindowFocusTarget(background);
+  Window foreground = Window::New(PositionSize(0, 0, 480, 800), "foreground-keys");
+  View   first      = AddWindowFocusTarget(foreground);
+  View   second     = AddWindowFocusTarget(foreground);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  application.SendNotification();
+  application.Render();
+  background.Lower();
+  foreground.Raise();
+  // Only stored: its Window has no platform focus.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(stored));
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(foreground);
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The hover arrives in the Window without platform focus: the focused View keeps its indication.
+  application.ProcessEvent(GenerateFocusManagerHover(PointState::STARTED, Vector2(333.0f, 477.0f)));
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The focus that the hovered Window gets back with platform focus is not indicated.
+  foreground.Lower();
+  background.Raise();
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == stored);
+  DALI_TEST_CHECK(!stored.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// Touch or hover input that clears the indication of the focused View also ends it for focus that code gives later.
+int UtcDaliFocusManagerInputWithFocusEndsCodeFocusIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              first   = AddWindowFocusTarget(window);
+  View              second  = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  application.SendNotification();
+  application.Render();
+
+  // A touch clears the indication of the focused View; focus that code gives after that focus was lost is not
+  // indicated either.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::DOWN, Vector2(333.0f, 477.0f)));
+  application.ProcessEvent(GenerateFocusManagerTouch(PointState::UP, Vector2(333.0f, 477.0f)));
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The same for hover that leaves the focused View, when hover is set to clear focus indication.
+  manager.SetClearFocusIndicationOnHover(true);
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  application.ProcessEvent(GenerateFocusManagerHover(PointState::STARTED, Vector2(333.0f, 477.0f)));
+  DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// What is remembered is what the focus indication policy decided: a refused indication is not proposed again.
+int UtcDaliFocusManagerPolicyResultIsRememberedP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordOrRefuseCodeFocusIndication);
+  UiTestApplication application(config);
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              first   = AddWindowFocusTarget(window);
+  View              second  = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  gRefuseCodeFocusWithoutPreviousView = false;
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+
+  // The policy refuses the proposed indication ...
+  gRefuseCodeFocusWithoutPreviousView = true;
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // ... and that decision is what the next focus given by code is proposed.
+  gRefuseCodeFocusWithoutPreviousView = false;
+  manager.ClearFocus();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(second));
+  DALI_TEST_CHECK(!gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// A View that only gets the key input meanwhile does not end the indication that focus given by code takes over.
+int UtcDaliFocusManagerKeyInputTargetKeepsCodeFocusIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  View keyTarget = View::New();
+  window.Add(keyTarget);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+  manager.ClearFocus();
+
+  DALI_TEST_CHECK(UiExtension::FocusManager::SetKeyInputTarget(keyTarget));
+  DALI_TEST_CHECK(keyTarget.GetState().Contains(ViewState::FOCUSED));
+  DALI_TEST_CHECK(!keyTarget.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(UiExtension::FocusManager::ClearKeyInputTarget(keyTarget));
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// ============================================================
 // Extension key-input target
 // ============================================================
 

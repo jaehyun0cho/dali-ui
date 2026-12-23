@@ -1108,6 +1108,86 @@ int UtcDaliIndependentFocusIndicatorsAndContextAreLocalP(void)
   END_TEST;
 }
 
+// A Window with independent focus remembers the indication for focus that code gives on its own.
+int UtcDaliIndependentFocusCodeFocusIndicationIsLocalP(void)
+{
+  FocusScenario s;
+  DALI_TEST_CHECK(s.Enable());
+  s.Send(s.sub, "Left");
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(!s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Cleared and given again by code, the focus of the independent Window is indicated.
+  s.manager.ClearFocus(s.sub);
+  DALI_TEST_CHECK(!s.manager.GetCurrentFocusView(s.sub));
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subB));
+  DALI_TEST_CHECK(s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The other Windows do not take that over.
+  s.manager.ClearFocus();
+  DALI_TEST_CHECK(!s.manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.mainView));
+  DALI_TEST_CHECK(!s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // ClearFocusIndication(Window) ends it for that Window, also while the Window has no focus.
+  s.manager.ClearFocus(s.sub);
+  s.manager.ClearFocusIndication(s.sub);
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subA));
+  DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A key while the Window has no focus starts it again, and a touch ends it.
+  s.manager.ClearFocus(s.sub);
+  s.Send(s.sub, "space");
+  DALI_TEST_CHECK(!s.manager.GetCurrentFocusView(s.sub));
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subA));
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  s.manager.ClearFocus(s.sub);
+  s.Touch(s.subRoot, PointState::DOWN);
+  s.Touch(s.subRoot, PointState::UP);
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subA));
+  DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// A Window that gets independent focus starts with the indication that the ordinary Windows remembered.
+int UtcDaliIndependentFocusEnableTakesOverSharedIndicationP(void)
+{
+  FocusScenario s;
+  s.Send(s.main, "Left");
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  s.manager.ClearFocus();
+
+  DALI_TEST_CHECK(s.manager.SetIndependentFocusEnabled(s.sub, true));
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subA));
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // From then on the two are separate: ending it in the independent Window keeps it for the others.
+  s.manager.ClearFocusIndication(s.sub);
+  s.manager.ClearFocus(s.sub);
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.mainView));
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// When independent focus is disabled for the active Window, the ordinary Windows take over what it remembered.
+int UtcDaliIndependentFocusDisableHandsOverRememberedIndicationP(void)
+{
+  FocusScenario s;
+  DALI_TEST_CHECK(s.Enable());
+  s.sub.Raise();
+  s.main.Lower();
+  s.Send(s.sub, "Left");
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  DALI_TEST_CHECK(s.manager.SetIndependentFocusEnabled(s.sub, false));
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.subA);
+  s.manager.ClearFocus();
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subA));
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
 int UtcDaliIndependentFocusCauseDoesNotReplaceGlobalContextP(void)
 {
   FocusScenario s;

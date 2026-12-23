@@ -68,6 +68,17 @@ View focused = focusMgr.GetCurrentFocusView();
 focusMgr.ClearFocus();
 ```
 
+Focus that code sets does not decide by itself whether focus is shown. If a View is
+focused, the new View takes over its `FOCUS_INDICATED` state. If no View is focused, the
+new View takes over the focus indication that FocusManager decided last. Key and wheel
+navigation and a key that starts focus turn that remembered indication on; focus that touch
+gives, touch or hover input that clears focus indication, and `ClearFocusIndication()` turn
+it off, also in a Window that has no focused View of its own. So focus that was cleared, or
+whose View was removed, disabled or, in a Window with independent focus, hidden, comes back
+indicated while the user navigates with keys, and without indication after touch input that
+clears focus indication. The focus that a Window gets back when it regains input focus
+follows the same rule.
+
 ### SetCurrentFocusView vs RequestFocus
 
 Use `RequestFocus()` for normal application focus requests. It resolves the request like below:

@@ -66,6 +66,15 @@ View focused = focusMgr.GetCurrentFocusView();
 focusMgr.ClearFocus();
 ```
 
+코드로 설정한 포커스는 포커스를 표시할지를 스스로 정하지 않습니다. 포커스를 가진 View가 있으면
+새 View가 그 View의 `FOCUS_INDICATED` 상태를 이어받습니다. 포커스를 가진 View가 없으면
+FocusManager가 마지막으로 결정한 포커스 표시를 이어받습니다. 키·휠 탐색과 포커스를 시작하는 키는
+이 기억된 표시를 켜고, 터치로 준 포커스, 포커스 표시를 해제하는 터치·hover 입력,
+`ClearFocusIndication()`은 끕니다. 자신의 포커스 View가 없는 Window에 들어온 그런 입력도 끕니다.
+따라서 해제되었거나 View가 제거·비활성화되어(독립 포커스 Window에서는 숨겨져도) 사라진 포커스는,
+사용자가 키로 조작하는 동안에는 표시된 상태로, 포커스 표시를 해제하는 터치 입력 뒤에는 표시 없이
+돌아옵니다. Window가 입력 포커스를 다시 얻을 때 돌려받는 포커스도 같은 규칙을 따릅니다.
+
 ### SetCurrentFocusView와 RequestFocus의 차이
 
 일반적인 application focus 요청에는 `RequestFocus()`를 사용하세요. 아래와 같은 resolve 를 수행합니다:

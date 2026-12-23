@@ -339,7 +339,7 @@ private:
   };
 
   PendingAccessibilityFocus& GetOrCreatePendingAccessibilityFocus(Window window, View owner);
-  void OnAccessibilityBridgeEnabled();
+  void                       OnAccessibilityBridgeEnabled();
 
   typedef std::vector<WeakHandle<View>> FocusStack;
 
@@ -358,6 +358,7 @@ private:
     View               indicator;
     FocusStack         history;
     FocusChangeContext context;
+    bool               focusIndicationRemembered{false}; ///< As mFocusIndicationRemembered, for this Window.
   };
 
   /**
@@ -566,6 +567,29 @@ private:
 
   bool ShouldIndicateFocus(const FocusChangeContext& context, bool previousFocusIndicated) const;
 
+  /**
+   * @brief Gets the View whose indication focus that code gives in window takes over.
+   * @param[in] window The Window that gets the focus
+   * @return The focus of an independent Window, otherwise the global focus; empty if no View is focused there
+   */
+  View GetIndicationSource(Window window);
+
+  /**
+   * @brief Remembers the focus indication that was decided last.
+   *
+   * Focus that code gives while no View is focused takes it over.
+   * @param[in] window Selects the record: that of an independent Window, otherwise the shared one
+   * @param[in] indicated The focus indication that was decided
+   */
+  void RememberFocusIndication(Window window, bool indicated);
+
+  /**
+   * @brief Gets the focus indication that RememberFocusIndication() stored for window.
+   * @param[in] window Selects the record: that of an independent Window, otherwise the shared one
+   * @return True if focus that code gives while no View is focused is to be indicated
+   */
+  bool IsFocusIndicationRemembered(Window window) const;
+
   bool EvaluateFocusIndicationPolicy(const View&       previousFocusView,
                                      const View&       focusedView,
                                      FocusDevice       device,
@@ -671,6 +695,10 @@ private:
   bool mEnableDefaultAlgorithm : 1;
   ///< Whether use default algorithm focus.
   bool mClearFocusOnWindowFocusLost : 1;
+  bool mFocusIndicationRemembered : 1;
+  ///< The focus indication that was decided last in the Windows without independent focus: by a
+  ///< focus change, by input or by ClearFocusIndication(), or handed over by the active Window when
+  ///< it loses independent focus. Focus that code gives while no View is focused takes it over.
 };
 
 } // namespace Internal

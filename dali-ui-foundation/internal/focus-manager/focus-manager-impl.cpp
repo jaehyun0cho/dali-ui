@@ -212,7 +212,8 @@ FocusManager::FocusManager()
   mClearFocusIndicationOnHover(false),
   mConfigurationLoaded(false),
   mEnableDefaultAlgorithm(true),
-  mClearFocusOnWindowFocusLost(true)
+  mClearFocusOnWindowFocusLost(true),
+  mFocusIndicationRemembered(false)
 {
   Dali::Integration::RegisterFocusedActorProvider(mFocusedActorProvider.get());
   LifecycleController::Get().PreInitSignal().Connect(mSlotDelegate, &FocusManager::OnAdaptorInit);
@@ -348,11 +349,14 @@ bool FocusManager::DoSetCurrentFocusView(View view, const FocusChangeContext& co
   }
   View               previous         = independent ? GetCurrentFocusView(window) : GetCurrentFocusView();
   FocusChangeContext effectiveContext = context;
-  if(IsLogicalFocusWindow(sceneHolder) && view != previous)
+  const bool         policyEvaluated  = IsLogicalFocusWindow(sceneHolder) && view != previous;
+  if(policyEvaluated)
   {
-    const bool previousIndicated    = previous && GetImpl(previous).GetState().Contains(ViewState::FOCUS_INDICATED);
+    const bool previousIndicated = previous && GetImpl(previous).GetState().Contains(ViewState::FOCUS_INDICATED);
+    // While no View is focused, focus that code gives takes over the focus indication that was decided last.
+    const bool inheritedIndication  = previous ? previousIndicated : IsFocusIndicationRemembered(window);
     effectiveContext.focusIndicated = EvaluateFocusIndicationPolicy(previous, view, context.device, context.inputEvent,
-                                                                    previousIndicated, ShouldIndicateFocus(context, previousIndicated));
+                                                                    previousIndicated, ShouldIndicateFocus(context, inheritedIndication));
   }
   // Policy callbacks can invalidate the target or change its independent policy.
   if(!view.IsConnectedToScene() || Dali::Integration::SceneHolder::Get(view) != sceneHolder ||
@@ -412,6 +416,11 @@ bool FocusManager::DoSetCurrentFocusView(View view, const FocusChangeContext& co
     mLastFocusChangeContext = effectiveContext;
     // The Window is only a navigation scope; stored context must not retain it.
     mLastFocusChangeContext.window.Reset();
+  }
+  if(policyEvaluated)
+  {
+    // Focus that code gives later while no View is focused takes over this indication.
+    RememberFocusIndication(window, effectiveContext.focusIndicated);
   }
   view.SceneDisconnectedSignal().Connect(mSlotDelegate, &FocusManager::OnSceneDisconnection);
   if(independent)
@@ -624,6 +633,8 @@ bool FocusManager::SetIndependentFocusEnabled(Window window, bool enabled)
     state->focus   = actual;
     state->context = mLastFocusChangeContext;
     state->context.window.Reset();
+    // Until now the Window shared the record of the ordinary Windows.
+    state->focusIndicationRemembered = mFocusIndicationRemembered;
     state->history.clear();
     if(actual)
     {
@@ -647,6 +658,8 @@ bool FocusManager::SetIndependentFocusEnabled(Window window, bool enabled)
     }
     else
     {
+      // The Window's focus goes on as the focus of the ordinary Windows, and so does what the Window remembered.
+      mFocusIndicationRemembered = state->focusIndicationRemembered;
       if(state->indicator)
       {
         if(mFocusIndicatorView)
@@ -1025,6 +1038,9 @@ void FocusManager::MoveFocusBackward(Window window)
 void FocusManager::ClearFocusIndication(Window window)
 {
   SetFocusIndicated(GetCurrentFocusView(window), false, InputEvent::Programmatic());
+  // Also while no View is focused there: focus that code gives is, by default, not indicated until key or wheel
+  // input indicates focus again.
+  RememberFocusIndication(window, false);
 }
 
 Ui::FocusManager::WindowFocusChangedSignalType& FocusManager::WindowFocusChangedSignal()
@@ -1532,6 +1548,8 @@ void FocusManager::SetFocusIndicated(View view, bool indicated, InputEvent cause
 {
   if(view)
   {
+    // Focus that code gives later while no View is focused takes over this indication.
+    RememberFocusIndication(Window::DownCast(Dali::Integration::SceneHolder::Get(view)), indicated);
     const bool focused = GetImpl(view).GetState().Contains(ViewState::FOCUSED);
     ExtensionView::SetState(GetImpl(view), ViewState::FOCUS_INDICATED, indicated && focused, cause);
     RefreshFocusIndicator(view);
@@ -1609,6 +1627,29 @@ bool FocusManager::ShouldIndicateFocus(const FocusChangeContext& context, bool p
   }
 }
 
+View FocusManager::GetIndicationSource(Window window)
+{
+  return IsIndependentFocusEnabled(window) ? GetCurrentFocusView(window) : GetCurrentFocusView();
+}
+
+void FocusManager::RememberFocusIndication(Window window, bool indicated)
+{
+  if(auto* state = FindIndependentState(window))
+  {
+    state->focusIndicationRemembered = indicated;
+  }
+  else
+  {
+    mFocusIndicationRemembered = indicated;
+  }
+}
+
+bool FocusManager::IsFocusIndicationRemembered(Window window) const
+{
+  const auto* state = FindIndependentState(window);
+  return state ? state->focusIndicationRemembered : mFocusIndicationRemembered;
+}
+
 void FocusManager::ClearFocus()
 {
   View view = GetCurrentFocusView();
@@ -1628,6 +1669,9 @@ void FocusManager::ClearFocusIndication(InputEvent cause)
   {
     SetFocusIndicated(view, false, cause);
   }
+  // Also while no View is focused: focus that code gives is, by default, not indicated until key or wheel input
+  // indicates focus again.
+  mFocusIndicationRemembered = false;
 }
 
 void FocusManager::SetAsFocusGroup(View view, bool isFocusGroup)
@@ -1813,6 +1857,12 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
       // Let's try to move the initial focus
       MoveFocus(Ui::FocusDirection::RIGHT, context);
     }
+    // The key found no View to focus: focus that code gives next is indicated, as the key would have indicated it.
+    Window keyWindow = Window::DownCast(sceneHolder);
+    if(!GetIndicationSource(keyWindow))
+    {
+      RememberFocusIndication(keyWindow, true);
+    }
   }
 }
 
@@ -1854,6 +1904,12 @@ void FocusManager::OnTouch(Dali::Integration::SceneHolder sceneHolder, TouchEven
       if(mClearFocusIndicationOnTouch)
       {
         SetFocusIndicationWithPolicy(focusedView, false, ConvertDeviceClassToKeyboardFocusDevice(touch.GetDeviceClass(0)), Ui::InputEvent::New(touch));
+        // A touch in a Window that has no focused View of its own ends the indication that focus given by code
+        // takes over. A View that is focused in another Window keeps its indication, as before.
+        if(!GetCurrentFocusView(window))
+        {
+          RememberFocusIndication(window, false);
+        }
       }
       if(hitView && hitView != GetCurrentFocusView(window) && hitView.IsFocusable() && hitView.IsFocusOnTouchEnabled() && !hitView.HasAncestorBlockingFocus())
       {
@@ -1920,6 +1976,13 @@ bool FocusManager::OnHover(Actor actor, HoverEvent hover)
     if(leftFocusedView)
     {
       SetFocusIndicationWithPolicy(focusedView, false, Ui::FocusDevice::MOUSE, Ui::InputEvent::New(hover));
+    }
+    // A hover in a Window that has no focused View of its own ends the indication that focus given by code takes
+    // over.
+    Window hoverWindow = Window::DownCast(Dali::Integration::SceneHolder::Get(actor));
+    if(!GetCurrentFocusView(hoverWindow))
+    {
+      RememberFocusIndication(hoverWindow, false);
     }
   }
   return false;

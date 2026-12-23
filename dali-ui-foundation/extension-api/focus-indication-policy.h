@@ -42,6 +42,13 @@ namespace Extension
  * When focus changes, GetPreviousFocusView() loses focus and GetFocusedView()
  * gains focus. For indication-only changes both refer to the focused View.
  * If the previous View is empty, IsPreviousFocusIndicated() returns false.
+ * IsFocusIndicationProposed() can still be true then: for focus that code gives
+ * while no View is focused, the framework proposes the focus indication that
+ * was decided last. That is the value the policy returned last or, for input in
+ * a Window that has no focused View of its own, what that input proposes: a key
+ * that starts focus proposes indication, touch or hover input that clears focus
+ * indication proposes none.
+ * FocusManager::ClearFocusIndication() ends it as well.
  *
  * The context and references returned by its getters are valid only during
  * the policy invocation. Do not retain their addresses or references. Copy
