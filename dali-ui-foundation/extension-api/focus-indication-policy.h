@@ -49,6 +49,9 @@ namespace Extension
  * that starts focus, or the execution key that presses a View, proposes
  * indication, touch or hover input that clears focus indication proposes none.
  * FocusManager::ClearFocusIndication() ends it as well.
+ * For focus that code gives, the framework also proposes that remembered
+ * indication while the previous View belongs to another Window with independent
+ * focus: that View keeps its focus there, so its indication is not taken over.
  *
  * The context and references returned by its getters are valid only during
  * the policy invocation. Do not retain their addresses or references. Copy

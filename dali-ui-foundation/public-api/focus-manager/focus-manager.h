@@ -220,8 +220,10 @@ public:
    * This clears FOCUS_INDICATED from the current focused view. It also hides
    * the FocusManager-managed default focus indicator, if any.
    * By default, focus that code sets afterwards while no View is focused is not
-   * indicated either, until key or wheel input indicates focus again. For a
-   * Window with independent focus, use ClearFocusIndication(Window).
+   * indicated either, until key or wheel input indicates focus again. If the
+   * current focused view belongs to a Window with independent focus, only that
+   * Window is affected; for such a Window without a focused View, use
+   * ClearFocusIndication(Window).
    *
    * @SINCE_3_0.0
    * @pre The FocusManager has been initialized.
@@ -430,7 +432,10 @@ public: // Signals
    * targets. Disabling the active Window preserves its global focus.
    * A Window that gets independent focus starts with the focus indication that
    * the Windows without independent focus remembered, and the active Window
-   * hands back what it remembered when the option is disabled.
+   * hands back what it remembered when the option is disabled. In between its
+   * focus indication is its own: focus that code sets in another Window, or
+   * that another Window gets back with input focus, does not take over the
+   * indication of this Window's focused View.
    * Hiding a Window releases independent actual focus and requires a new request.
    * SetCurrentFocusView() may apply focus before the Window or its View hierarchy
    * is shown. Showing them preserves focus requested while hidden.

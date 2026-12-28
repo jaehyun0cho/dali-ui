@@ -140,6 +140,15 @@ A nonzero event Window ID must match its native ID; ID 0 uses the delivering
 SceneHolder. Unconsumed keys bubble within that Window only, and unconsumed
 directional keys navigate there. A View that consumes a key also stops navigation.
 
+The Window also has its own focus indication. It starts with what the other
+Windows remembered when the option is enabled. After that, key and touch input
+in the independent Window does not show or hide the focus in the other Windows,
+and the other way round. Focus that code sets in an ordinary Window, or that an
+ordinary Window gets back with input focus, does not take over the indication
+of the independent Window's View. `ClearFocusIndication()` without a Window
+clears the indication of the global focus; if that View belongs to the
+independent Window, the other Windows keep what they remembered.
+
 Use `MoveFocus(window, direction)`, `MoveFocusBackward(window)`,
 `ClearFocusIndication(window)`, and `ClearFocus(window)` for scoped operations.
 `MoveFocusBackward(window)` selects the most recent valid history entry that

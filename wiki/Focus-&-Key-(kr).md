@@ -136,6 +136,13 @@ View subActual = focusMgr.GetCurrentFocusView(subWindow); // subView
 소비되지 않은 키는 같은 윈도우의 부모로 전파하고 방향키는 그 윈도우 내부에서 탐색합니다.
 View가 키를 소비하면 부모 전달과 탐색이 모두 중단됩니다.
 
+독립 포커스 윈도우는 포커스 표시도 따로 가집니다. 옵션을 켤 때는 다른 윈도우들이 기억하던
+표시에서 시작합니다. 그 뒤에는 독립 포커스 윈도우의 키·터치 입력이 다른 윈도우의 포커스를
+표시하거나 숨기지 않으며, 그 반대도 마찬가지입니다. 일반 윈도우에 코드로 설정한 포커스나
+일반 윈도우가 입력 포커스와 함께 돌려받는 포커스는 독립 포커스 윈도우 View의 표시를
+이어받지 않습니다. 윈도우를 지정하지 않은 `ClearFocusIndication()`은 전역 포커스의 표시를
+해제하며, 그 View가 독립 포커스 윈도우에 있으면 다른 윈도우들이 기억한 표시는 그대로 둡니다.
+
 윈도우 범위의 `MoveFocus(window, direction)`, `MoveFocusBackward(window)`,
 `ClearFocusIndication(window)`, `ClearFocus(window)`도 제공합니다.
 `MoveFocusBackward(window)`는 현재 탐색 대상과 다른 가장 최근의 유효한 이력을

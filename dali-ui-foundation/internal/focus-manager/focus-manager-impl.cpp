@@ -353,8 +353,10 @@ bool FocusManager::DoSetCurrentFocusView(View view, const FocusChangeContext& co
   if(policyEvaluated)
   {
     const bool previousIndicated = previous && GetImpl(previous).GetState().Contains(ViewState::FOCUS_INDICATED);
-    // While no View is focused, focus that code gives takes over the focus indication that was decided last.
-    const bool inheritedIndication  = previous ? previousIndicated : IsFocusIndicationRemembered(window);
+    // While no View is focused, focus that code gives takes over the focus indication that was decided last. The
+    // focused View of another Window with independent focus does not count: it keeps its focus, and that Window
+    // has an indication of its own.
+    const bool inheritedIndication  = GetIndicationSource(window) ? previousIndicated : IsFocusIndicationRemembered(window);
     effectiveContext.focusIndicated = EvaluateFocusIndicationPolicy(previous, view, context.device, context.inputEvent,
                                                                     previousIndicated, ShouldIndicateFocus(context, inheritedIndication));
   }
@@ -1652,7 +1654,13 @@ bool FocusManager::ShouldIndicateFocus(const FocusChangeContext& context, bool p
 
 View FocusManager::GetIndicationSource(Window window)
 {
-  return IsIndependentFocusEnabled(window) ? GetCurrentFocusView(window) : GetCurrentFocusView();
+  if(IsIndependentFocusEnabled(window))
+  {
+    return GetCurrentFocusView(window);
+  }
+  // The global focus can be a View of another Window with independent focus. It stays focused there.
+  View view = GetCurrentFocusView();
+  return FindIndependentState(view) ? View() : view;
 }
 
 void FocusManager::RememberFocusIndication(Window window, bool indicated)
@@ -1688,13 +1696,19 @@ void FocusManager::ClearFocus()
 void FocusManager::ClearFocusIndication(InputEvent cause)
 {
   View view = GetCurrentFocusView();
+  // A View of a Window with independent focus ends only what its Window remembers, which SetFocusIndicated() does;
+  // ClearFocus() has the same scope. Checked first, because a slot of the state change can remove the View.
+  const bool ordinaryScope = !FindIndependentState(view);
   if(view)
   {
     SetFocusIndicated(view, false, cause);
   }
   // Also while no View is focused: focus that code gives is, by default, not indicated until key or wheel input
   // indicates focus again.
-  mFocusIndicationRemembered = false;
+  if(ordinaryScope)
+  {
+    mFocusIndicationRemembered = false;
+  }
 }
 
 void FocusManager::SetAsFocusGroup(View view, bool isFocusGroup)

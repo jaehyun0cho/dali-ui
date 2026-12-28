@@ -1210,6 +1210,195 @@ int UtcDaliIndependentFocusDisableHandsOverRememberedIndicationP(void)
   END_TEST;
 }
 
+// ClearFocusIndication() for a focused View of a Window with independent focus ends only what that Window remembers.
+int UtcDaliIndependentFocusClearIndicationKeepsSharedRecordP(void)
+{
+  FocusScenario s;
+  s.Send(s.main, "Left");
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(s.manager.SetIndependentFocusEnabled(s.sub, true));
+  s.manager.ClearFocus(s.main);
+
+  // The independent Window is the active one, so its focus is the global focus.
+  s.main.Lower();
+  s.sub.Raise();
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subA));
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.subA);
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  s.manager.ClearFocusIndication();
+  DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Focus that code gives in the independent Window afterwards is not indicated ...
+  s.manager.ClearFocus(s.sub);
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subB));
+  DALI_TEST_CHECK(!s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // ... and the ordinary Window still remembers that its user works with keys.
+  s.sub.Lower();
+  s.main.Raise();
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.mainView));
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// The focus that an ordinary Window gets back keeps its indication: it does not take over the missing indication of the
+// View of a Window with independent focus that was active meanwhile.
+int UtcDaliIndependentFocusReturnKeepsOrdinaryIndicationP(void)
+{
+  FocusScenario s;
+  DALI_TEST_CHECK(s.Enable());
+  DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  s.Send(s.main, "Left");
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The input focus goes to the independent Window and comes back, in either order of focus-out and focus-in.
+  auto visitIndependentWindow = [&s](bool outFirst, bool touch)
+  {
+    if(outFirst)
+    {
+      s.main.Lower();
+    }
+    s.sub.Raise();
+    if(!outFirst)
+    {
+      s.main.Lower();
+    }
+    DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.subA);
+    DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+    if(touch)
+    {
+      s.Touch(s.subA, PointState::DOWN);
+      s.Touch(s.subA, PointState::UP);
+    }
+    if(outFirst)
+    {
+      s.sub.Lower();
+    }
+    s.main.Raise();
+    if(!outFirst)
+    {
+      s.sub.Lower();
+    }
+    DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.mainView);
+    DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+    DALI_TEST_CHECK(s.manager.GetCurrentFocusView(s.sub) == s.subA);
+    DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  };
+  visitIndependentWindow(true, false);
+  visitIndependentWindow(false, false);
+  // A touch in the independent Window does not end the key use of the ordinary Window either.
+  visitIndependentWindow(true, true);
+  END_TEST;
+}
+
+// The other direction: an ordinary Window that was used by touch gets no indication from a Window with independent
+// focus that was used with keys.
+int UtcDaliIndependentFocusReturnTakesNoIndicationP(void)
+{
+  FocusScenario s;
+  DALI_TEST_CHECK(s.Enable());
+  s.Touch(s.mainView, PointState::DOWN);
+  s.Touch(s.mainView, PointState::UP);
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.mainView);
+  DALI_TEST_CHECK(!s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  s.main.Lower();
+  s.sub.Raise();
+  s.Send(s.sub, "Right");
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.subB);
+  DALI_TEST_CHECK(s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  s.sub.Lower();
+  s.main.Raise();
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.mainView);
+  DALI_TEST_CHECK(!s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// The return from a Window with independent focus leaves what the ordinary Windows remember as it was: focus that code
+// gives after the next focus gap is still indicated.
+int UtcDaliIndependentFocusReturnKeepsRecordForNextGapP(void)
+{
+  FocusScenario s;
+  DALI_TEST_CHECK(s.Enable());
+  s.Send(s.main, "Left");
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  s.main.Lower();
+  s.sub.Raise();
+  s.sub.Lower();
+  s.main.Raise();
+  DALI_TEST_CHECK(s.manager.GetCurrentFocusView() == s.mainView);
+
+  s.manager.ClearFocus();
+  DALI_TEST_CHECK(!s.manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.mainView));
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+namespace
+{
+struct CodeFocusProposal
+{
+  View previous;
+  bool previousIndicated{false};
+  bool proposed{false};
+};
+
+CodeFocusProposal gCodeFocusProposal;
+
+// Records what the framework proposes for focus that code gives.
+bool RecordCodeFocusProposal(const Extension::FocusIndicationContext& context)
+{
+  if(context.GetDevice() == FocusDevice::PROGRAMMATIC)
+  {
+    gCodeFocusProposal = {context.GetPreviousFocusView(), context.IsPreviousFocusIndicated(), context.IsFocusIndicationProposed()};
+  }
+  return context.IsFocusIndicationProposed();
+}
+} // namespace
+
+// The focus indication policy still gets the View of the Window with independent focus as the previous View, with its
+// state. What the framework proposes is what the ordinary Windows remember.
+int UtcDaliIndependentFocusReturnProposesRememberedIndicationP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordCodeFocusProposal);
+  FocusScenario s(config);
+  DALI_TEST_CHECK(s.Enable());
+  s.Send(s.main, "Left");
+  DALI_TEST_CHECK(s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Keys were used in the ordinary Window, none in the independent Window.
+  s.main.Lower();
+  s.sub.Raise();
+  s.sub.Lower();
+  gCodeFocusProposal = {};
+  s.main.Raise();
+  DALI_TEST_CHECK(gCodeFocusProposal.previous == s.subA);
+  DALI_TEST_CHECK(!gCodeFocusProposal.previousIndicated);
+  DALI_TEST_CHECK(gCodeFocusProposal.proposed);
+
+  // The other way round.
+  s.manager.ClearFocusIndication(s.main);
+  s.main.Lower();
+  s.sub.Raise();
+  s.Send(s.sub, "Right");
+  DALI_TEST_CHECK(s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+  s.sub.Lower();
+  gCodeFocusProposal = {};
+  s.main.Raise();
+  DALI_TEST_CHECK(gCodeFocusProposal.previous == s.subB);
+  DALI_TEST_CHECK(gCodeFocusProposal.previousIndicated);
+  DALI_TEST_CHECK(!gCodeFocusProposal.proposed);
+
+  gCodeFocusProposal = {};
+  END_TEST;
+}
+
 int UtcDaliIndependentFocusCauseDoesNotReplaceGlobalContextP(void)
 {
   FocusScenario s;
