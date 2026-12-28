@@ -1150,6 +1150,28 @@ int UtcDaliIndependentFocusCodeFocusIndicationIsLocalP(void)
   END_TEST;
 }
 
+// The execution key that presses a View of a Window with independent focus indicates the focus of that Window only.
+int UtcDaliIndependentFocusExecutionKeyIndicatesLocalFocusP(void)
+{
+  FocusScenario s;
+  s.subA.AsInteractive();
+  DALI_TEST_CHECK(s.Enable());
+  DALI_TEST_CHECK(!s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  s.Send(s.sub, "Return");
+  DALI_TEST_CHECK(s.subA.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(!s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Focus that code gives in that Window afterwards is indicated; in the other Windows it is not.
+  s.manager.ClearFocus(s.sub);
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.subB));
+  DALI_TEST_CHECK(s.subB.GetState().Contains(ViewState::FOCUS_INDICATED));
+  s.manager.ClearFocus();
+  DALI_TEST_CHECK(s.manager.SetCurrentFocusView(s.mainView));
+  DALI_TEST_CHECK(!s.mainView.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
 // A Window that gets independent focus starts with the indication that the ordinary Windows remembered.
 int UtcDaliIndependentFocusEnableTakesOverSharedIndicationP(void)
 {

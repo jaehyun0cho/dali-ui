@@ -46,8 +46,8 @@ namespace Extension
  * while no View is focused, the framework proposes the focus indication that
  * was decided last. That is the value the policy returned last or, for input in
  * a Window that has no focused View of its own, what that input proposes: a key
- * that starts focus proposes indication, touch or hover input that clears focus
- * indication proposes none.
+ * that starts focus, or the execution key that presses a View, proposes
+ * indication, touch or hover input that clears focus indication proposes none.
  * FocusManager::ClearFocusIndication() ends it as well.
  *
  * The context and references returned by its getters are valid only during

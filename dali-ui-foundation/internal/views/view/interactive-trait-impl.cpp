@@ -21,6 +21,7 @@
 // INTERNAL INCLUDES
 #include <dali-ui-foundation/extension-api/view.h>
 
+#include <dali-ui-foundation/internal/focus-manager/focus-manager-impl.h>
 #include <dali-ui-foundation/internal/interactive-trait/pending-press-manager.h>
 #include <dali-ui-foundation/internal/scroll-state-observer.h>
 #include <dali-ui-foundation/public-api/configuration/ui-config.h>
@@ -300,6 +301,14 @@ bool InteractiveTraitImpl::HandleKeyPressed(View view, InputEvent event)
   {
     RecordPressedExecutionKey(keyName);
     SetPressedInternal(true, event);
+
+    // The View consumes this key, so FocusManager never sees it. It is key use like the keys that FocusManager
+    // sees, so it indicates the focus too, before the click. This comes after the press: if this View is the
+    // focused one and a callback takes its focus away, the press ends, as for any loss of focus.
+    if(auto focusManager = Ui::FocusManager::Get())
+    {
+      GetImpl(focusManager).IndicateFocusByKey(view, event);
+    }
 
     if(ShouldKeyPressTriggerClicked())
     {

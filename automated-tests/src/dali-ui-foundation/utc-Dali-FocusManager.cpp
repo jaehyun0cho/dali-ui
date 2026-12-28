@@ -1876,6 +1876,253 @@ int UtcDaliFocusManagerKeyInputTargetKeepsCodeFocusIndicationP(void)
 }
 
 // ============================================================
+// The execution key that presses a View
+// ============================================================
+
+namespace
+{
+// A focusable View with an InteractiveTrait: it consumes the execution key, so FocusManager does not get that key.
+View AddInteractiveFocusTarget(Window window)
+{
+  View view = AddWindowFocusTarget(window);
+  view.AsInteractive();
+  return view;
+}
+
+void SendReturnKey(UiTestApplication& application, Dali::Integration::KeyEvent::State state)
+{
+  Dali::Integration::KeyEvent event("Return", "", "", 0, 0, 100u, state, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+  application.ProcessEvent(event);
+}
+
+void PressReturnKey(UiTestApplication& application)
+{
+  SendReturnKey(application, Dali::Integration::KeyEvent::DOWN);
+  SendReturnKey(application, Dali::Integration::KeyEvent::UP);
+}
+} // namespace
+
+// The execution key that presses the focused View indicates its focus when it goes down, so before the click.
+int UtcDaliFocusManagerExecutionKeyIndicatesFocusP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+
+  for(KeyClickPolicy policy : {KeyClickPolicy::ON_RELEASE, KeyClickPolicy::ON_PRESS})
+  {
+    View view = AddInteractiveFocusTarget(window);
+    view.AsInteractive().SetKeyClickPolicy(policy);
+    int               clicks           = 0;
+    bool              indicatedAtClick = false;
+    ConnectionTracker tracker;
+    view.AsInteractive().ClickedSignal().Connect(&tracker, [&](View clicked, InputEvent)
+    {
+      ++clicks;
+      indicatedAtClick = clicked.GetState().Contains(ViewState::FOCUS_INDICATED);
+    });
+
+    // Focus that code gives while no key was used, or after the indication was cleared, is not indicated.
+    manager.ClearFocusIndication();
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(view));
+    DALI_TEST_CHECK(!view.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+    SendReturnKey(application, Dali::Integration::KeyEvent::DOWN);
+    DALI_TEST_CHECK(view.GetState().Contains(ViewState::FOCUS_INDICATED));
+    SendReturnKey(application, Dali::Integration::KeyEvent::UP);
+    DALI_TEST_EQUALS(clicks, 1, TEST_LOCATION);
+    DALI_TEST_CHECK(indicatedAtClick);
+    DALI_TEST_CHECK(view.GetState().Contains(ViewState::FOCUS_INDICATED));
+  }
+  END_TEST;
+}
+
+// Focus that the click handler gives by code takes over the indication that the execution key gave.
+int UtcDaliFocusManagerExecutionKeyClickFocusIsIndicatedP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              step    = AddInteractiveFocusTarget(window);
+  View              next    = AddWindowFocusTarget(window);
+  ConnectionTracker tracker;
+  step.AsInteractive().ClickedSignal().Connect(&tracker, [&](View, InputEvent)
+  {
+    // This step is done: it leaves the Window, and the next one gets the focus.
+    step.Unparent();
+    manager.SetCurrentFocusView(next);
+  });
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(step));
+  DALI_TEST_CHECK(!step.GetState().Contains(ViewState::FOCUS_INDICATED));
+  PressReturnKey(application);
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == next);
+  DALI_TEST_CHECK(next.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// The View that the execution key presses can be an ancestor of the focused View: the focused View is indicated.
+int UtcDaliFocusManagerExecutionKeyOnAncestorIndicatesFocusP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  View              card    = AddInteractiveFocusTarget(application.GetWindow());
+  View              inner   = View::New();
+  inner.SetFocusable(true);
+  card.Add(inner);
+  int               clicks = 0;
+  ConnectionTracker tracker;
+  card.AsInteractive().ClickedSignal().Connect(&tracker, [&](View, InputEvent)
+  { ++clicks; });
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(inner));
+  DALI_TEST_CHECK(!inner.GetState().Contains(ViewState::FOCUS_INDICATED));
+  SendReturnKey(application, Dali::Integration::KeyEvent::DOWN);
+  DALI_TEST_CHECK(inner.GetState().Contains(ViewState::FOCUS_INDICATED));
+  DALI_TEST_CHECK(!card.GetState().Contains(ViewState::FOCUS_INDICATED));
+  SendReturnKey(application, Dali::Integration::KeyEvent::UP);
+  DALI_TEST_EQUALS(clicks, 1, TEST_LOCATION);
+  END_TEST;
+}
+
+// While no View is focused, the execution key that presses a View which only gets the key input starts the indication
+// for focus that code gives next, as a key that finds no View to focus does.
+int UtcDaliFocusManagerExecutionKeyWithoutFocusStartsIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              player  = AddInteractiveFocusTarget(window);
+  View              menu    = AddWindowFocusTarget(window);
+  int               clicks  = 0;
+  ConnectionTracker tracker;
+  player.AsInteractive().ClickedSignal().Connect(&tracker, [&](View, InputEvent)
+  { ++clicks; });
+
+  // No View is focused and no indication is remembered.
+  manager.ClearFocusIndication();
+  DALI_TEST_CHECK(UiExtension::FocusManager::SetKeyInputTarget(player));
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+  PressReturnKey(application);
+  DALI_TEST_EQUALS(clicks, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+  // What an application does next: it shows a menu and focuses its first button.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(menu));
+  DALI_TEST_CHECK(menu.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// The focus indication policy has the final say for the execution key, as for the other keys.
+int UtcDaliFocusManagerExecutionKeyPolicyDecidesP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&NeverIndicateFocus);
+  UiTestApplication application(config);
+  FocusManager      manager = FocusManager::Get();
+  View              view    = AddInteractiveFocusTarget(application.GetWindow());
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(view));
+
+  gFocusIndicationPolicyCallCount = 0;
+  SendReturnKey(application, Dali::Integration::KeyEvent::DOWN);
+  DALI_TEST_EQUALS(gFocusIndicationPolicyCallCount, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.previousFocusView == view);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.focusedView == view);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.device == FocusDevice::KEYBOARD);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.inputEventType == InputEventType::KEY_EVENT);
+  DALI_TEST_CHECK(!gFocusIndicationPolicyCall.previousFocusIndicated);
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(!view.GetState().Contains(ViewState::FOCUS_INDICATED));
+  SendReturnKey(application, Dali::Integration::KeyEvent::UP);
+  DALI_TEST_CHECK(!view.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// As for the other keys, the execution key changes no indication in a Window that does not have the input focus.
+int UtcDaliFocusManagerExecutionKeyInInactiveWindowKeepsIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  manager.SetClearFocusOnWindowFocusLost(false);
+  Window            window = application.GetWindow();
+  View              view   = AddInteractiveFocusTarget(window);
+  int               clicks = 0;
+  ConnectionTracker tracker;
+  view.AsInteractive().ClickedSignal().Connect(&tracker, [&](View, InputEvent)
+  { ++clicks; });
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(view));
+
+  // The View keeps the focus and the key input while its Window is in the background.
+  window.Lower();
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == view);
+  PressReturnKey(application);
+  DALI_TEST_EQUALS(clicks, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(!view.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  window.Raise();
+  PressReturnKey(application);
+  DALI_TEST_EQUALS(clicks, 2, TEST_LOCATION);
+  DALI_TEST_CHECK(view.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// A slot that takes the focus away when the key indicates it ends the press, as any loss of focus does.
+int UtcDaliFocusManagerExecutionKeyFocusLostOnIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  View              view    = AddInteractiveFocusTarget(application.GetWindow());
+  ConnectionTracker tracker;
+  view.StateChangedSignal().Connect(&tracker, [&](View changed, StateEvent event)
+  {
+    if(event.Changed(ViewState::FOCUS_INDICATED) && changed.GetState().Contains(ViewState::FOCUS_INDICATED))
+    {
+      manager.ClearFocus();
+    }
+  });
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(view));
+
+  SendReturnKey(application, Dali::Integration::KeyEvent::DOWN);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_CHECK(!view.GetState().Contains(ViewState::PRESSED));
+  SendReturnKey(application, Dali::Integration::KeyEvent::UP);
+  DALI_TEST_CHECK(!view.GetState().Contains(ViewState::PRESSED));
+  END_TEST;
+}
+
+// Return in an InputEditor is text input: the editor handles the key itself, and its focus indication stays as it was.
+int UtcDaliFocusManagerReturnInInputEditorIsTextP(void)
+{
+  UiTestApplication application;
+  InputEditor       editor = InputEditor::New();
+  editor.SetFocusable(true);
+  editor.SetRequestedWidth(300.0f);
+  editor.SetRequestedHeight(140.0f);
+  editor.SetText("one");
+  application.GetScene().Add(editor);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(FocusManager::Get().SetCurrentFocusView(editor));
+  editor.SetCursorPosition(3u);
+  DALI_TEST_CHECK(!editor.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  for(auto state : {Dali::Integration::KeyEvent::DOWN, Dali::Integration::KeyEvent::UP})
+  {
+    Dali::Integration::KeyEvent event("Return", "", "\n", DALI_KEY_RETURN, 0, 100u, state, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+    application.ProcessEvent(event);
+  }
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_EQUALS(editor.GetText(), Dali::String("one\n"), TEST_LOCATION);
+  DALI_TEST_CHECK(!editor.GetState().Contains(ViewState::FOCUS_INDICATED));
+  END_TEST;
+}
+
+// ============================================================
 // Extension key-input target
 // ============================================================
 

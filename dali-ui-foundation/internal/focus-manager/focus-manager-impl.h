@@ -222,6 +222,19 @@ public:
   void ClearFocusIndication(InputEvent cause = InputEvent::Programmatic());
 
   /**
+   * @brief Indicates the focus of receiver's Window for a key that receiver consumes.
+   *
+   * OnKeyEvent() indicates the focus for the keys that no View consumes. A View that consumes a key
+   * which counts as key use, such as the execution key that presses it, calls this instead.
+   * The focus indication policy decides the final state. If no View is focused, focus that code
+   * gives next is indicated, as after a key that finds no View to focus.
+   * @param[in] receiver The View that handles the key. It need not be the focused View: the key also
+   *                     reaches the ancestors of the View that gets the key input
+   * @param[in] event The key event
+   */
+  void IndicateFocusByKey(View receiver, InputEvent event);
+
+  /**
    * @copydoc Ui::FocusManager::SetAsFocusGroup
    */
   void SetAsFocusGroup(View view, bool isFocusGroup);

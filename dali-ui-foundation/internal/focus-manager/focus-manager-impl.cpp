@@ -1566,6 +1566,29 @@ void FocusManager::SetFocusIndicationWithPolicy(View focusedView, bool proposedI
   }
 }
 
+void FocusManager::IndicateFocusByKey(View receiver, InputEvent event)
+{
+  auto sceneHolder = receiver && receiver.IsConnectedToScene() ? Dali::Integration::SceneHolder::Get(receiver) : Dali::Integration::SceneHolder();
+  // As in OnKeyEvent(), a key in a Window that cannot hold the actual focus changes no indication.
+  if(!IsLogicalFocusWindow(sceneHolder))
+  {
+    return;
+  }
+  // The focused View of the Window is indicated, as for the other keys. The receiver can be an ancestor of it.
+  Window window  = Window::DownCast(sceneHolder);
+  View   focused = GetCurrentFocusView(window);
+  if(focused)
+  {
+    SetFocusIndicationWithPolicy(focused, true, Ui::FocusDevice::KEYBOARD, event);
+  }
+  else if(!GetIndicationSource(window))
+  {
+    // No View is focused, for example while the receiver only gets the key input: focus that code gives next is
+    // indicated, as after a key that finds no View to focus.
+    RememberFocusIndication(window, true);
+  }
+}
+
 bool FocusManager::EvaluateFocusIndicationPolicy(const View&       previousFocusView,
                                                  const View&       focusedView,
                                                  FocusDevice       device,
