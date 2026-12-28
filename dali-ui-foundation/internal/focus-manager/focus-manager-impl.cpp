@@ -1790,6 +1790,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
 
   bool isFocusStartableKey = false;
   bool navigationRequested = false;
+  bool indicationDecided   = false;
   View focusViewBeforeKey  = GetCurrentFocusView(Window::DownCast(sceneHolder));
 
   if(event.GetState() == KeyEvent::DOWN)
@@ -1797,7 +1798,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     if(keyName == KEY_NAME_LEFT || logicalKeyName == LOGICAL_KEY_NAME_KP_LEFT)
     {
       // Move the focus towards left
-      MoveFocus(Ui::FocusDirection::LEFT, context);
+      indicationDecided = MoveFocus(Ui::FocusDirection::LEFT, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1805,7 +1806,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     else if(keyName == KEY_NAME_RIGHT || logicalKeyName == LOGICAL_KEY_NAME_KP_RIGHT)
     {
       // Move the focus towards right
-      MoveFocus(Ui::FocusDirection::RIGHT, context);
+      indicationDecided = MoveFocus(Ui::FocusDirection::RIGHT, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1813,7 +1814,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     else if(keyName == KEY_NAME_UP || logicalKeyName == LOGICAL_KEY_NAME_KP_UP)
     {
       // Move the focus towards up
-      MoveFocus(Ui::FocusDirection::UP, context);
+      indicationDecided = MoveFocus(Ui::FocusDirection::UP, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1821,7 +1822,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     else if(keyName == KEY_NAME_DOWN || logicalKeyName == LOGICAL_KEY_NAME_KP_DOWN)
     {
       // Move the focus towards down
-      MoveFocus(Ui::FocusDirection::DOWN, context);
+      indicationDecided = MoveFocus(Ui::FocusDirection::DOWN, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1829,7 +1830,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     else if(keyName == KEY_NAME_PRIOR || logicalKeyName == LOGICAL_KEY_NAME_KP_PRIOR)
     {
       // Move the focus towards the previous page
-      MoveFocus(Ui::FocusDirection::PAGE_UP, context);
+      indicationDecided = MoveFocus(Ui::FocusDirection::PAGE_UP, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1837,7 +1838,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     else if(keyName == KEY_NAME_NEXT || logicalKeyName == LOGICAL_KEY_NAME_KP_NEXT)
     {
       // Move the focus towards the next page
-      MoveFocus(Ui::FocusDirection::PAGE_DOWN, context);
+      indicationDecided = MoveFocus(Ui::FocusDirection::PAGE_DOWN, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1846,7 +1847,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
     {
       // "Tab" key moves the focus in the forward direction,
       // "Shift-Tab" key moves it in the backward direction.
-      MoveFocus(event.IsShiftModifier() ? Ui::FocusDirection::BACKWARD : Ui::FocusDirection::FORWARD, context);
+      indicationDecided = MoveFocus(event.IsShiftModifier() ? Ui::FocusDirection::BACKWARD : Ui::FocusDirection::FORWARD, context);
 
       isFocusStartableKey = true;
       navigationRequested = true;
@@ -1886,6 +1887,7 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
       if(focusedView == focusViewBeforeKey)
       {
         SetFocusIndicationWithPolicy(focusedView, true, device, context.inputEvent);
+        indicationDecided = true;
       }
     }
     else if(!navigationRequested && !mEnableDefaultAlgorithm)
@@ -1895,8 +1897,10 @@ void FocusManager::OnKeyEvent(Dali::Integration::SceneHolder sceneHolder, KeyEve
       MoveFocus(Ui::FocusDirection::RIGHT, context);
     }
     // The key found no View to focus: focus that code gives next is indicated, as the key would have indicated it.
+    // If the indication was decided for this key, by a move of the focus or for the View that stayed focused, that
+    // stands, also when the policy refused it and a callback has cleared the focus since.
     Window keyWindow = Window::DownCast(sceneHolder);
-    if(!GetIndicationSource(keyWindow))
+    if(!indicationDecided && !GetIndicationSource(keyWindow))
     {
       RememberFocusIndication(keyWindow, true);
     }

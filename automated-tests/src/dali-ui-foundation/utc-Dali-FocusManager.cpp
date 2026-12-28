@@ -1875,6 +1875,290 @@ int UtcDaliFocusManagerKeyInputTargetKeepsCodeFocusIndicationP(void)
   END_TEST;
 }
 
+namespace
+{
+bool gRefuseKeyboardIndication = false;
+
+// Records the call. When asked to, it refuses the indication that key input proposes.
+bool RecordOrRefuseKeyboardIndication(const UiExtension::FocusIndicationContext& context)
+{
+  RecordFocusIndicationPolicy(context);
+  if(gRefuseKeyboardIndication && context.GetDevice() == FocusDevice::KEYBOARD)
+  {
+    return false;
+  }
+  return context.IsFocusIndicationProposed();
+}
+
+void SendFocusKey(UiTestApplication& application, const char* name)
+{
+  Dali::Integration::KeyEvent event(name, "", "", 0, 0, 100u, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+  application.ProcessEvent(event);
+}
+
+// A navigation fallback that clears the focus instead of moving it, as an application that closes a panel on a key.
+struct ClearFocusOnNavigation
+{
+  void Navigate(View, FocusNavigationContext, FocusNavigationResult&)
+  {
+    ++calls;
+    FocusManager::Get().ClearFocus();
+  }
+  int calls{0};
+};
+
+// A navigation fallback that moves the focus to one View, whatever the direction is.
+struct MoveFocusOnNavigation
+{
+  void Navigate(View, FocusNavigationContext, FocusNavigationResult& result)
+  {
+    result.MoveTo(target);
+  }
+  View target;
+};
+} // namespace
+
+// What the policy decided for a key on the focused View stands when a slot clears the focus during that key: the key
+// does not count as one that found no View to focus.
+int UtcDaliFocusManagerPolicyRefusalSurvivesKeyP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordOrRefuseKeyboardIndication);
+  UiTestApplication application(config);
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              first   = AddWindowFocusTarget(window);
+  View              second  = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  gRefuseKeyboardIndication = false;
+
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendFocusKey(application, "Right");
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // The policy refuses the indication for the next key, and a slot clears the focus when the indication goes.
+  ConnectionTracker tracker;
+  second.StateChangedSignal().Connect(&tracker, [&](View changed, StateEvent event)
+  {
+    if(event.Changed(ViewState::FOCUS_INDICATED) && !changed.GetState().Contains(ViewState::FOCUS_INDICATED))
+    {
+      manager.ClearFocus();
+    }
+  });
+  gRefuseKeyboardIndication = true;
+  SendFocusKey(application, "space");
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+  // Focus that code gives next is proposed without indication.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.device == FocusDevice::PROGRAMMATIC);
+  DALI_TEST_CHECK(!gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gRefuseKeyboardIndication = false;
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// The same for each key that moves the focus: the policy refuses the indication of the move, and a slot clears the focus.
+int UtcDaliFocusManagerPolicyRefusalSurvivesMoveP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordOrRefuseKeyboardIndication);
+  UiTestApplication application(config);
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              first   = AddWindowFocusTarget(window);
+  View              second  = AddWindowFocusTarget(window);
+
+  MoveFocusOnNavigation navigation{second};
+  manager.SetFocusNavigationFallback(FocusNavigationCallback::New(&navigation, &MoveFocusOnNavigation::Navigate));
+
+  int               moves = 0;
+  ConnectionTracker tracker;
+  manager.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+  {
+    if(current == second)
+    {
+      ++moves;
+      manager.ClearFocus();
+    }
+  });
+  gRefuseKeyboardIndication = true;
+
+  int expectedMoves = 0;
+  for(const char* key : {"Left", "Right", "Up", "Down", "Prior", "Next", "Tab"})
+  {
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+    SendFocusKey(application, key);
+    DALI_TEST_EQUALS(moves, ++expectedMoves, TEST_LOCATION);
+    DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+    DALI_TEST_CHECK(gFocusIndicationPolicyCall.device == FocusDevice::PROGRAMMATIC);
+    DALI_TEST_CHECK(!gFocusIndicationPolicyCall.proposedIndicated);
+    DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+  }
+
+  manager.SetFocusNavigationFallback({});
+  gRefuseKeyboardIndication = false;
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// The same for the key that gives the first focus: no View was focused before it, but the policy decided for it.
+int UtcDaliFocusManagerPolicyRefusalSurvivesFirstFocusP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordOrRefuseKeyboardIndication);
+  UiTestApplication application(config);
+  FocusManager      manager = FocusManager::Get();
+  View              first   = AddWindowFocusTarget(application.GetWindow());
+  application.SendNotification();
+  application.Render();
+
+  int               gains = 0;
+  ConnectionTracker tracker;
+  manager.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+  {
+    if(current == first)
+    {
+      ++gains;
+      manager.ClearFocus();
+    }
+  });
+  gRefuseKeyboardIndication = true;
+  SendFocusKey(application, "Tab");
+  DALI_TEST_EQUALS(gains, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+  tracker.DisconnectAll();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.device == FocusDevice::PROGRAMMATIC);
+  DALI_TEST_CHECK(!gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // A key that finds no View to focus still starts the indication for focus that code gives next.
+  manager.ClearFocus();
+  first.SetFocusable(false);
+  gRefuseKeyboardIndication = false;
+  SendFocusKey(application, "Tab");
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  first.SetFocusable(true);
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// The same without a policy, when a slot ends the indication itself: during a key it calls ClearFocusIndication() and
+// clears the focus.
+int UtcDaliFocusManagerClearedIndicationSurvivesKeyP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              first   = AddWindowFocusTarget(window);
+  View              second  = AddWindowFocusTarget(window);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+
+  bool              endIndication = false;
+  int               moves         = 0;
+  ConnectionTracker tracker;
+  manager.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+  {
+    if(current == second)
+    {
+      ++moves;
+      if(endIndication)
+      {
+        manager.ClearFocusIndication();
+      }
+      manager.ClearFocus();
+    }
+  });
+
+  int expectedMoves = 0;
+  for(bool end : {true, false})
+  {
+    endIndication = end;
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+    SendFocusKey(application, "Right");
+    DALI_TEST_EQUALS(moves, ++expectedMoves, TEST_LOCATION);
+    DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+    // ClearFocus() alone does not end the indication for a user who works with keys.
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+    DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED) == !end);
+  }
+  END_TEST;
+}
+
+// A key for which no indication was decided counts as one that found no View to focus, also when a View was focused
+// before it: here a navigation callback clears the focus instead of moving it.
+int UtcDaliFocusManagerKeyWithoutDecisionStartsIndicationP(void)
+{
+  UiConfig config = UiConfig::New();
+  GetImpl(config).SetFocusIndicationPolicy(&RecordOrRefuseKeyboardIndication);
+  UiTestApplication application(config);
+  FocusManager      manager = FocusManager::Get();
+  Window            window  = application.GetWindow();
+  View              first   = AddWindowFocusTarget(window);
+  View              second  = AddWindowFocusTarget(window);
+  gRefuseKeyboardIndication = false;
+  ClearFocusOnNavigation navigation;
+  manager.SetFocusNavigationFallback(FocusNavigationCallback::New(&navigation, &ClearFocusOnNavigation::Navigate));
+
+  // The focus came from code and no indication is remembered, as after a touch.
+  manager.ClearFocusIndication();
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  DALI_TEST_CHECK(!first.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gFocusIndicationPolicyCallCount = 0;
+  SendFocusKey(application, "Right");
+  DALI_TEST_EQUALS(navigation.calls, 1, TEST_LOCATION);
+  DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+  DALI_TEST_EQUALS(gFocusIndicationPolicyCallCount, 0, TEST_LOCATION);
+
+  manager.SetFocusNavigationFallback({});
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(second));
+  DALI_TEST_CHECK(gFocusIndicationPolicyCall.proposedIndicated);
+  DALI_TEST_CHECK(second.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  gFocusIndicationPolicyCall.previousFocusView.Reset();
+  gFocusIndicationPolicyCall.focusedView.Reset();
+  END_TEST;
+}
+
+// Each key that asks for navigation and finds no View to focus starts the indication for focus that code gives next.
+int UtcDaliFocusManagerNavigationKeyWithoutTargetStartsIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager      manager = FocusManager::Get();
+  View              view    = AddWindowFocusTarget(application.GetWindow());
+
+  for(const char* key : {"Left", "Right", "Up", "Down", "Prior", "Next", "Tab"})
+  {
+    // No View is focused or can take the focus, and no indication is remembered.
+    manager.ClearFocus();
+    manager.ClearFocusIndication();
+    view.SetFocusable(false);
+    SendFocusKey(application, key);
+    DALI_TEST_CHECK(!manager.GetCurrentFocusView());
+
+    view.SetFocusable(true);
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(view));
+    DALI_TEST_CHECK(view.GetState().Contains(ViewState::FOCUS_INDICATED));
+  }
+  END_TEST;
+}
+
 // ============================================================
 // The execution key that presses a View
 // ============================================================
