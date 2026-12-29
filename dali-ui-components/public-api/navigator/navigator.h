@@ -52,8 +52,7 @@ class NavigatorImpl;
  * While an animated transition plays, the Views in the Navigator take no touch, and keys that move focus or
  * operate a View do nothing. Back and all other keys are delivered as usual, so any key handler can call
  * NavigateBack(). The view that is covered stays visible until the transition finishes. An operation that
- * starts a transition finishes the running one first. For this, Navigator sets SENSITIVE of its children and
- * writes the previous values back.
+ * starts a transition finishes the running one first.
  *
  * Navigator moves keyboard focus when an operation covers or removes the current
  * view. If the focus of the Navigator's Window is inside that view and is indicated
@@ -84,14 +83,14 @@ class NavigatorImpl;
  * another View. Focus cannot change while a FocusNavigationCallback runs, so an
  * operation called from one leaves focus as it is.
  * A DialogContainer is a focus group while it is in the modal stack, and the pages and
- * modal content below it take no focus: Navigator sets their ALLOW_DESCENDANT_FOCUS
- * property to false, and also FOCUSABLE when the page or modal View is focusable itself,
- * and restores the saved values when they are no longer covered, when they leave the
- * Navigator, and when the Navigator is destroyed. Directional navigation, touch and focus
- * requests from code therefore stay within the container and any View pushed above it in
- * the modal stack, even when no View has focus. Views outside the Navigator are not
- * affected. By default the top page is also the screen reader's navigation root; see
+ * modal content below it take no focus. Directional navigation, touch and focus requests
+ * from code therefore stay within the container and any View pushed above it in the modal
+ * stack, even when no View has focus. Views outside the Navigator are not affected. By
+ * default the top page is also the screen reader's navigation root; see
  * SetPageAccessibilityRootEnabled().
+ *
+ * For this, Navigator sets SENSITIVE, ALLOW_DESCENDANT_FOCUS and FOCUSABLE of its children and FOCUS_GROUP of a
+ * DialogContainer, and writes the previous values back. A value that the application writes meanwhile stays.
  * @SINCE_3_0.0
  */
 class DALI_UI_COMPONENTS_API Navigator : public View
@@ -172,10 +171,10 @@ public: // Modal stack
    *
    * Keyboard focus inside the covered view moves into @p modal, or into the modal
    * content of a DialogContainer, as described in the class description. A
-   * DialogContainer is a focus group while it is in the modal stack; its previous
-   * focus-group setting is restored when it leaves. The views it covers take no focus
-   * while it is in the modal stack. When animated, the content of a DialogContainer is
-   * reported to the screen reader as showing when the transition finishes.
+   * DialogContainer is a focus group while it is in the modal stack. The views it
+   * covers take no focus while it is in the modal stack. When animated, the content of a
+   * DialogContainer is reported to the screen reader as showing when the transition
+   * finishes.
    * @SINCE_3_0.0
    * @param[in] modal    The modal content (e.g. a DialogContainer)
    * @param[in] animated Whether to fade the transition (default true)

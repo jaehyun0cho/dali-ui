@@ -93,24 +93,13 @@ struct NavigatorModalData
     WeakHandle<View> focused;
     bool             cleared{false}; // Navigator cleared this indicated focus: the view that covered item could take none.
   };
-  // A DialogContainer's focus-group setting before Navigator made it a focus group.
-  struct SavedFocusGroup
+  // A property that Navigator holds at a value of its own for a while: SENSITIVE of a child during a transition,
+  // ALLOW_DESCENDANT_FOCUS and FOCUSABLE of an item that takes no focus, FOCUS_GROUP of a DialogContainer.
+  struct Override
   {
-    WeakHandle<View> modal;
-    bool             original{false};
-  };
-  // An item's focus settings from before a DialogContainer above it made it take no focus.
-  struct InertItem
-  {
-    WeakHandle<View> item;
-    bool             allowDescendantFocus{true};
-    bool             focusable{false};
-  };
-  // A child's SENSITIVE setting from before an animated transition turned it off.
-  struct BlockedInput
-  {
-    WeakHandle<Actor> child;
-    bool              sensitive{true};
+    WeakHandle<Actor> target;
+    Property::Index   index{Property::INVALID_INDEX};
+    bool              restore{false}; // The value to write back: the one from before, or what the application wrote meanwhile.
   };
   // A DialogContainer whose content is reported as showing only when the transition that shows it finishes.
   struct HeldShowing
@@ -124,16 +113,16 @@ struct NavigatorModalData
   bool                                                    destroying{false};
   std::vector<Removal>                                    removing;
   std::vector<SavedFocus>                                 savedFocus;
-  std::vector<SavedFocusGroup>                            focusGroups;
-  std::vector<InertItem>                                  inertItems;
-  std::vector<BlockedInput>                               blockedInput;
+  std::vector<Override>                                   overrides;
+  const RefObject*                                        writing{nullptr};                      // The object and the property that Navigator itself is writing,
+  Property::Index                                         writingIndex{Property::INVALID_INDEX}; // which tells its writes from those of the application.
   std::vector<HeldShowing>                                heldShowing;
-  WeakHandle<View>                                        leavingItem;                    // The item a playing transition covers or removes; it takes no focus.
-  bool                                                    inputBlocked{false};            // Whether an animated transition plays: the Navigator takes touches and filters keys.
-  bool                                                    touchPropagationBlocked{false}; // The Navigator's own setting from before.
-  std::vector<Dali::String>                               droppedKeys;                    // The keys whose press the transition's key filter dropped.
-  ConnectionTracker                                       sceneTracker;                   // The slots on the Scene of the Navigator.
-  WeakHandle<View>                                        accessibilityRoot;              // The page registered as the Window's default label.
+  WeakHandle<View>                                        leavingItem;         // The item a playing transition covers or removes; it takes no focus.
+  bool                                                    inputBlocked{false}; // Whether an animated transition plays: the Navigator takes touches and filters keys.
+  ConnectionTracker                                       touchTracker;        // The slot that takes the touches of the Navigator meanwhile.
+  std::vector<Dali::String>                               droppedKeys;         // The keys whose press the transition's key filter dropped.
+  ConnectionTracker                                       sceneTracker;        // The slots on the Scene of the Navigator.
+  WeakHandle<View>                                        accessibilityRoot;   // The page registered as the Window's default label.
   bool                                                    pageAccessibilityRootEnabled{true};
 };
 

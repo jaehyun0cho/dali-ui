@@ -203,13 +203,16 @@ reach a covered or removed page:
   content below it take no focus: Navigator applies `SetAllowDescendantFocusEnabled(false)`
   to them, and `SetFocusable(false)` to a page or modal View that is focusable itself, and
   restores the saved values when they are no longer covered, when they leave the Navigator,
-  and when the Navigator is destroyed. Directional keys, touch and focus requests from code
-  therefore stay within the container and any View pushed above it in the modal stack, even
-  when no View has focus; for example, `FocusManager::SetCurrentFocusView()` on a View of
-  the covered page returns false. Views outside the Navigator are not affected, so a
-  Navigator that does not cover its Window leaves the Views around it reachable. A plain
-  View pushed with `PushModal()` receives focus but does not contain it, and the Views
-  below it keep taking focus unless a `DialogContainer` covers them.
+  and when the Navigator is destroyed. If the application writes one of these properties,
+  or `FOCUS_GROUP` of the container, meanwhile, its value is the one that stays; a covered
+  view is turned off again at the next operation. Directional keys, touch and focus
+  requests from code therefore stay within the container and any View pushed above it in
+  the modal stack, even when no View has focus; for example,
+  `FocusManager::SetCurrentFocusView()` on a View of the covered page returns false. Views
+  outside the Navigator are not affected, so a Navigator that does not cover its Window
+  leaves the Views around it reachable. A plain View pushed with `PushModal()` receives
+  focus but does not contain it, and the Views below it keep taking focus unless a
+  `DialogContainer` covers them.
 - `InsertBefore()`, removing a covered item, and `Clear()` do not move focus. Focus inside
   a removed View is cleared when the View leaves the Window.
 
@@ -272,8 +275,10 @@ While an animated transition plays:
 
 - The Views in the Navigator take no touch. Navigator sets `SENSITIVE` of its children to
   false and takes their touches itself, so the Views behind it get none either. The previous
-  values come back when the transition finishes or the child leaves the Navigator. A touch
-  that began before the transition goes on to its View.
+  values come back when the transition finishes or the child leaves the Navigator. A value
+  that the application writes meanwhile stays, and applies at once: a child set to `true`
+  takes touch during the transition. A touch that began before the transition goes on to its
+  View.
 - Keys that move focus or operate a View do nothing: the direction keys, Tab, Page Up,
   Page Down, Home, End, Space and the execution key, and in an `InputField` or `InputEditor`
   also the keys that type or erase text. No highlight appears or moves. An execution key

@@ -86,11 +86,12 @@ private:
   bool& mActive;
 };
 
-using SavedFocus      = Internal::NavigatorModalData::SavedFocus;
-using SavedFocusGroup = Internal::NavigatorModalData::SavedFocusGroup;
-using InertItem       = Internal::NavigatorModalData::InertItem;
-using BlockedInput    = Internal::NavigatorModalData::BlockedInput;
-using HeldShowing     = Internal::NavigatorModalData::HeldShowing;
+using SavedFocus  = Internal::NavigatorModalData::SavedFocus;
+using Override    = Internal::NavigatorModalData::Override;
+using HeldShowing = Internal::NavigatorModalData::HeldShowing;
+
+// The properties that keep an item, and the Views inside it, from taking focus.
+constexpr Dali::Property::Index INERT_PROPERTIES[] = {Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, Dali::Actor::Property::FOCUSABLE};
 
 // True if view is item or one of its descendants.
 bool IsWithin(Dali::Actor view, Dali::Actor item)
@@ -157,32 +158,56 @@ void SetSavedFocusCleared(Internal::NavigatorModalData& data, Ui::View item, boo
   }
 }
 
-// Keeps directional navigation inside a DialogContainer while it is in the modal stack.
-void ContainModalFocus(Internal::NavigatorModalData& data, Ui::View container)
+// The record of a property that Navigator holds, or the end of the records.
+std::vector<Override>::iterator FindOverride(Internal::NavigatorModalData& data, const Dali::BaseHandle& target, Dali::Property::Index index)
 {
-  data.focusGroups.push_back({container, container.GetProperty<bool>(Ui::View::Property::FOCUS_GROUP)});
-  container.SetProperty(Ui::View::Property::FOCUS_GROUP, true);
+  return std::find_if(data.overrides.begin(), data.overrides.end(), [&target, index](const Override& record)
+  { return record.index == index && record.target.GetHandle() == target; });
 }
 
-// Forgets item's saved focus and gives an application-owned container its focus-group setting back.
-void ReleaseItemState(Internal::NavigatorModalData& data, Ui::View item)
+// True if Navigator holds a property of target.
+bool HoldsPropertyOf(const Internal::NavigatorModalData& data, const Dali::BaseHandle& target)
 {
-  TakeSavedFocus(data, item);
-  auto& groups = data.focusGroups;
-  auto  group  = std::find_if(groups.begin(), groups.end(), [&item](const SavedFocusGroup& saved)
-    { return saved.modal.GetHandle() == item; });
-  if(group == groups.end()) return;
-  const bool original = group->original;
-  groups.erase(group);
-  item.SetProperty(Ui::View::Property::FOCUS_GROUP, original);
+  return std::any_of(data.overrides.begin(), data.overrides.end(), [&target](const Override& record)
+  { return record.target.GetHandle() == target; });
 }
 
-// The item that a DialogContainer covers and that holds view, if any.
+// The objects whose property index Navigator holds. The records of destroyed objects end here.
+std::vector<Dali::Actor> HeldTargets(Internal::NavigatorModalData& data, Dali::Property::Index index)
+{
+  auto& records = data.overrides;
+  records.erase(std::remove_if(records.begin(), records.end(), [](const Override& record)
+  { return !record.target.GetHandle(); }),
+                records.end());
+  std::vector<Dali::Actor> targets;
+  for(auto& record : records)
+  {
+    if(record.index == index) targets.push_back(record.target.GetHandle());
+  }
+  return targets;
+}
+
+// Writes a property for Navigator. The write is marked while it runs, so that the slot of the property can tell it
+// from a write of the application; a write that a callback of this one makes to another object is not marked.
+void WriteProperty(Internal::NavigatorModalData& data, Dali::Actor target, Dali::Property::Index index, bool value)
+{
+  if(target.GetProperty<bool>(index) == value) return;
+  const auto* writing      = data.writing;
+  const auto  writingIndex = data.writingIndex;
+  data.writing             = target.GetObjectPtr();
+  data.writingIndex        = index;
+  target.SetProperty(index, value);
+  data.writing      = writing;
+  data.writingIndex = writingIndex;
+}
+
+// The item that Navigator keeps from taking focus and that holds view, if any.
 Ui::View FindInertItem(const Internal::NavigatorModalData& data, Ui::View view)
 {
-  for(auto& record : data.inertItems)
+  for(auto& record : data.overrides)
   {
-    Ui::View item = record.item.GetHandle();
+    if(record.index != Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS) continue;
+    Ui::View item = Ui::View::DownCast(record.target.GetHandle());
     if(item && IsWithin(view, item)) return item;
   }
   return Ui::View();
@@ -211,86 +236,14 @@ bool ReleaseKeyInputTarget(const Internal::NavigatorModalData& data, Ui::View fo
   // Usually the navigation focus is the key-input target, and the caller handles that focus.
   if(focused && Dali::Ui::Extension::FocusManager::IsKeyInputTarget(focused)) return false;
   Ui::View target = FindKeyInputTarget(outgoing);
-  for(auto record = data.inertItems.begin(); !target && record != data.inertItems.end(); ++record)
+  for(auto record = data.overrides.begin(); !target && record != data.overrides.end(); ++record)
   {
-    Ui::View item = record->item.GetHandle();
+    if(record->index != Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS) continue;
+    Ui::View item = Ui::View::DownCast(record->target.GetHandle());
     // An item that an earlier operation hid was searched when that operation covered it.
     if(item && item != outgoing && item.IsVisible()) target = FindKeyInputTarget(item);
   }
   return target && Dali::Ui::Extension::FocusManager::ClearKeyInputTarget(target);
-}
-
-// Writes a focus setting of item; false if a callback of the write changed the stacks.
-bool WriteFocusSetting(Internal::NavigatorModalData& data, Ui::View item, Dali::Property::Index index, bool value)
-{
-  const auto revision = data.revision;
-  if(item.GetProperty<bool>(index) != value) item.SetProperty(index, value);
-  return revision == data.revision;
-}
-
-// While a DialogContainer is in the modal stack, the pages and the modals below the topmost DialogContainer
-// take no focus, neither the Views inside them nor the item itself; so does the item that a playing transition
-// covers or removes. Items no longer covered get their saved settings back. A write can run callbacks; a
-// navigation started there syncs again, so this one stops.
-void SyncInertItems(Internal::NavigatorModalData& data, const std::vector<Ui::View>& pages, const std::vector<Ui::View>& modals, Ui::View leaving)
-{
-  std::vector<Ui::View> covered;
-  const auto            top = std::find_if(modals.rbegin(), modals.rend(), [](const Ui::View& modal)
-             { return static_cast<bool>(Ui::DialogContainer::DownCast(modal)); });
-  if(!data.destroying && top != modals.rend())
-  {
-    covered = pages;
-    covered.insert(covered.end(), modals.begin(), top.base() - 1);
-  }
-  if(!data.destroying && leaving && std::find(covered.begin(), covered.end(), leaving) == covered.end())
-  {
-    covered.push_back(leaving);
-  }
-  auto& records = data.inertItems;
-  auto  saved   = records;
-  for(auto& record : saved)
-  {
-    Ui::View item = record.item.GetHandle();
-    if(item && std::find(covered.begin(), covered.end(), item) != covered.end()) continue;
-    if(item && (!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, record.allowDescendantFocus) ||
-                !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, record.focusable))) return;
-    records.erase(std::remove_if(records.begin(), records.end(), [&item](const InertItem& inert)
-    { return inert.item.GetHandle() == item; }),
-                  records.end());
-  }
-  for(auto& item : covered)
-  {
-    auto found = std::find_if(records.begin(), records.end(), [&item](const InertItem& inert)
-    { return inert.item.GetHandle() == item; });
-    if(found == records.end())
-    {
-      records.push_back({item, item.GetProperty<bool>(Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS),
-                         item.GetProperty<bool>(Dali::Actor::Property::FOCUSABLE)});
-    }
-    if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, false)) return;
-    // A callback of that write can take item out of the Navigator, which gives its settings back and ends its record.
-    // The second setting is turned off only while the record that restores it exists.
-    if(std::none_of(records.begin(), records.end(), [&item](const InertItem& inert)
-    { return inert.item.GetHandle() == item; })) continue;
-    if(!WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, false)) return;
-  }
-}
-
-// Gives item, which has left the Navigator, the focus settings from before it was covered, and ends its record. A
-// write can run callbacks; a navigation started there syncs the records itself, so this one stops.
-void RestoreInertItem(Internal::NavigatorModalData& data, Ui::View item)
-{
-  auto& records = data.inertItems;
-  auto  found   = std::find_if(records.begin(), records.end(), [&item](const InertItem& inert)
-     { return inert.item.GetHandle() == item; });
-  if(found == records.end()) return;
-  const bool allowDescendantFocus = found->allowDescendantFocus;
-  const bool focusable            = found->focusable;
-  if(!WriteFocusSetting(data, item, Dali::Actor::Property::ALLOW_DESCENDANT_FOCUS, allowDescendantFocus) ||
-     !WriteFocusSetting(data, item, Dali::Actor::Property::FOCUSABLE, focusable)) return;
-  records.erase(std::remove_if(records.begin(), records.end(), [&item](const InertItem& inert)
-  { return inert.item.GetHandle() == item; }),
-                records.end());
 }
 
 // True for a key that moves or starts focus (the keys that FocusManager acts on, and those with which ScrollView and
@@ -454,7 +407,7 @@ Ui::View NavigatorImpl::Pop(bool animated)
   mTxRemoveOutgoing       = true;
   mTxByModal              = false;
   SyncPageAccessibilityRoot();
-  ReleaseItemState(*mModalData, top);
+  ReleaseItemState(top);
 
   UpdateVisibility();
   RestackModals();
@@ -511,7 +464,7 @@ void NavigatorImpl::Remove(Ui::View page)
     }
     mNavStack.erase(it);
     ++mModalData->revision;
-    ReleaseItemState(*mModalData, page);
+    ReleaseItemState(page);
     DetachChild(page);
     RemovePageSpec(page);
     UpdateVisibility();
@@ -551,7 +504,7 @@ void NavigatorImpl::Remove(Ui::View page)
       }
     }
     mModalStack.erase(mit);
-    ReleaseItemState(*mModalData, page);
+    ReleaseItemState(page);
     ++mModalData->revision;
     DetachChild(page);
     RemovePageSpec(page);
@@ -586,13 +539,13 @@ void NavigatorImpl::Clear()
   SyncPageAccessibilityRoot();
   for(auto& v : modals)
   {
-    ReleaseItemState(*mModalData, v);
+    ReleaseItemState(v);
     DetachChild(v);
     RemovePageSpec(v);
   }
   for(auto& v : pages)
   {
-    ReleaseItemState(*mModalData, v);
+    ReleaseItemState(v);
     DetachChild(v);
     RemovePageSpec(v);
   }
@@ -652,7 +605,8 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   if(dialogContainer)
   {
     dialogContainer.ScrimClickedSignal().Connect(this, &NavigatorImpl::OnScrimClicked);
-    ContainModalFocus(*mModalData, dialogContainer);
+    // Directional navigation stays inside a DialogContainer while it is in the modal stack.
+    OverrideProperty(dialogContainer, Ui::View::Property::FOCUS_GROUP, true);
     if(transitionId != mModalData->transitionId) return true;
   }
 
@@ -708,7 +662,7 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   mTxByModal              = true;
   if(animated && mModalTransitionAnimationEnabled) HoldShowing(newModalTop);
   SyncPageAccessibilityRoot();
-  ReleaseItemState(*mModalData, top);
+  ReleaseItemState(top);
   if(transitionId != mModalData->transitionId) return top;
 
   UpdateVisibility();
@@ -935,7 +889,60 @@ void NavigatorImpl::UpdateVisibility()
     modal.SetProperty(Dali::Actor::Property::VISIBLE, modal == ModalTop() || modal == covered);
   }
   if(revision != mModalData->revision) return;
-  SyncInertItems(*mModalData, pages, modals, mModalData->leavingItem.GetHandle());
+  SyncInertItems();
+}
+
+void NavigatorImpl::SyncInertItems()
+{
+  // While a DialogContainer is in the modal stack, the pages and the modals below the topmost DialogContainer take no
+  // focus, neither the Views inside them nor the item itself; so does the item that a playing transition covers or
+  // removes. Items no longer covered get their values back. A write can run callbacks; a navigation started there
+  // syncs again, so this one stops.
+  auto&                 data = *mModalData;
+  Dali::Actor           self = Self();
+  std::vector<Ui::View> covered;
+  const auto            top = std::find_if(mModalStack.rbegin(), mModalStack.rend(), [](const Ui::View& modal)
+             { return static_cast<bool>(Ui::DialogContainer::DownCast(modal)); });
+  if(top != mModalStack.rend())
+  {
+    covered = mNavStack;
+    covered.insert(covered.end(), mModalStack.begin(), top.base() - 1);
+  }
+  Ui::View leaving = data.leavingItem.GetHandle();
+  if(leaving && std::find(covered.begin(), covered.end(), leaving) == covered.end()) covered.push_back(leaving);
+  // An item that the application took out of the Navigator is not covered by it.
+  covered.erase(std::remove_if(covered.begin(), covered.end(), [&self](const Ui::View& item)
+  { return item.GetParent() != self; }),
+                covered.end());
+
+  const auto revision     = data.revision;
+  const auto transitionId = data.transitionId;
+  for(auto index : INERT_PROPERTIES)
+  {
+    for(auto& target : HeldTargets(data, index))
+    {
+      if(std::find(covered.begin(), covered.end(), target) != covered.end()) continue;
+      RestoreProperty(target, index);
+      if(revision != data.revision || transitionId != data.transitionId) return;
+    }
+  }
+  for(auto& item : covered)
+  {
+    for(auto index : INERT_PROPERTIES)
+    {
+      // A callback of the first write can take item out of the Navigator, which gives its values back.
+      if(item.GetParent() != self) break;
+      OverrideProperty(item, index, false);
+      if(revision != data.revision || transitionId != data.transitionId) return;
+    }
+  }
+}
+
+void NavigatorImpl::ReleaseItemState(Ui::View item)
+{
+  // item has left the stacks: its remembered focus ends, and a DialogContainer gets its focus-group setting back.
+  TakeSavedFocus(*mModalData, item);
+  RestoreProperty(item, Ui::View::Property::FOCUS_GROUP);
 }
 
 void NavigatorImpl::RestackModals()
@@ -1310,9 +1317,9 @@ bool NavigatorImpl::BlockTransitionInput()
   Dali::Actor self         = Self();
   if(!data.inputBlocked)
   {
-    data.inputBlocked            = true;
-    data.touchPropagationBlocked = self.IsTouchPropagationBlocked();
-    self.SetTouchPropagationBlocked(true);
+    data.inputBlocked = true;
+    self.TouchEventSignal().Connect(&data.touchTracker, [](Dali::Actor, Dali::TouchEvent)
+    { return true; });
   }
   SyncSceneConnections();
   std::vector<Dali::Actor> children;
@@ -1322,12 +1329,9 @@ bool NavigatorImpl::BlockTransitionInput()
   }
   for(auto& child : children)
   {
-    auto&      records = data.blockedInput;
-    const bool saved   = std::any_of(records.begin(), records.end(), [&child](const BlockedInput& blocked)
-      { return blocked.child.GetHandle() == child; });
-    // A record left by a transition that a callback interrupted keeps the value from before that transition.
-    if(!saved) records.push_back({child, child.GetProperty<bool>(Dali::Actor::Property::SENSITIVE)});
-    child.SetProperty(Dali::Actor::Property::SENSITIVE, false);
+    // A callback of an earlier write can take a child out of the Navigator; that child is not blocked.
+    if(child.GetParent() != self) continue;
+    OverrideProperty(child, Dali::Actor::Property::SENSITIVE, false);
     if(transitionId != data.transitionId) return false;
   }
   return true;
@@ -1341,48 +1345,74 @@ void NavigatorImpl::ReleaseTransitionInput()
   if(data.inputBlocked)
   {
     data.inputBlocked = false;
-    // Self() is never used while the Navigator is being destroyed.
-    if(!data.destroying) Self().SetTouchPropagationBlocked(data.touchPropagationBlocked);
+    data.touchTracker.DisconnectAll();
     SyncSceneConnections();
   }
-  auto records = data.blockedInput;
-  for(auto& record : records)
+  for(auto& child : HeldTargets(data, Dali::Actor::Property::SENSITIVE))
   {
-    Dali::Actor child = record.child.GetHandle();
-    if(child) RestoreChildInput(child);
+    RestoreProperty(child, Dali::Actor::Property::SENSITIVE);
     // A navigation that a callback of the write started settles this transition and restores the remaining
     // children itself.
     if(transitionId != data.transitionId) return;
   }
-  data.blockedInput.clear(); // Only the records of destroyed children are left.
-}
-
-void NavigatorImpl::RestoreChildInput(Dali::Actor child)
-{
-  auto& data = *mModalData;
-  if(data.leavingItem.GetHandle() == child) data.leavingItem.Reset();
-  auto& records = data.blockedInput;
-  auto  record  = std::find_if(records.begin(), records.end(), [&child](const BlockedInput& blocked)
-    { return blocked.child.GetHandle() == child; });
-  if(record == records.end()) return;
-  const bool sensitive    = record->sensitive;
-  const auto transitionId = data.transitionId;
-  // The record stays until the value is back: a navigation that a callback of the write starts restores this child
-  // itself and saves its value from before, so this one stops.
-  child.SetProperty(Dali::Actor::Property::SENSITIVE, sensitive);
-  if(transitionId != data.transitionId) return;
-  records.erase(std::remove_if(records.begin(), records.end(), [&child](const BlockedInput& blocked)
-  { return blocked.child.GetHandle() == child; }),
-                records.end());
 }
 
 void NavigatorImpl::SetLeavingItem(Ui::View item)
 {
   // The item that a playing transition covers or removes takes no focus; an empty item ends that.
   mModalData->leavingItem = item;
-  auto pages              = mNavStack;
-  auto modals             = mModalStack;
-  SyncInertItems(*mModalData, pages, modals, item);
+  SyncInertItems();
+}
+
+void NavigatorImpl::OverrideProperty(Dali::Actor target, Dali::Property::Index index, bool value)
+{
+  // Navigator holds the property at value from now on. The record keeps what RestoreProperty() writes back: the value
+  // from before, unless the application writes the property meanwhile.
+  auto& data = *mModalData;
+  if(FindOverride(data, target, index) == data.overrides.end())
+  {
+    if(!HoldsPropertyOf(data, target)) target.PropertySetSignal().Connect(this, &NavigatorImpl::OnOverriddenPropertySet);
+    data.overrides.push_back({target, index, target.GetProperty<bool>(index)});
+  }
+  WriteProperty(data, target, index, value);
+}
+
+void NavigatorImpl::RestoreProperty(Dali::Actor target, Dali::Property::Index index)
+{
+  // The record ends before the write, so that a navigation which a callback of the write starts can hold the property
+  // again, with the value that is written here as the one to give back.
+  auto& data   = *mModalData;
+  auto  record = FindOverride(data, target, index);
+  if(record == data.overrides.end()) return;
+  const bool value = record->restore;
+  data.overrides.erase(record);
+  if(!HoldsPropertyOf(data, target)) target.PropertySetSignal().Disconnect(this, &NavigatorImpl::OnOverriddenPropertySet);
+  WriteProperty(data, target, index, value);
+}
+
+void NavigatorImpl::RestoreProperties(Dali::Actor target)
+{
+  // target has left the Navigator: it is no longer the leaving item, and gets back every value that Navigator holds.
+  auto& data = *mModalData;
+  if(data.leavingItem.GetHandle() == target) data.leavingItem.Reset();
+  std::vector<Dali::Property::Index> held;
+  for(auto& record : data.overrides)
+  {
+    if(record.target.GetHandle() == target) held.push_back(record.index);
+  }
+  for(auto index : held)
+  {
+    RestoreProperty(target, index);
+  }
+}
+
+void NavigatorImpl::OnOverriddenPropertySet(Dali::Handle handle, Dali::Property::Index index, const Dali::Property::Value&)
+{
+  // A value that the application writes while Navigator holds the property is the value to give back.
+  auto& data = *mModalData;
+  if(handle.GetObjectPtr() == data.writing && index == data.writingIndex) return;
+  auto record = FindOverride(data, handle, index);
+  if(record != data.overrides.end()) record->restore = handle.GetProperty<bool>(index);
 }
 
 void NavigatorImpl::HoldShowing(Ui::View item)
@@ -1443,7 +1473,7 @@ void NavigatorImpl::DetachChild(Ui::View view)
     Self().Remove(view);
     // A container that has left the Navigator is no longer held by it. Only its own entry is released, since other
     // held containers still wait for their transitions; the entry is erased first because the release can re-enter.
-    // This runs before the input restore below, so a hold that a callback of those writes starts again stays.
+    // This runs before the values are given back below, so a hold that a callback of those writes starts again stays.
     auto&      held      = mModalData->heldShowing;
     const auto heldCount = held.size();
     held.erase(std::remove_if(held.begin(), held.end(), [&view](const HeldShowing& entry)
@@ -1451,8 +1481,7 @@ void NavigatorImpl::DetachChild(Ui::View view)
                held.end());
     Ui::DialogContainer container = Ui::DialogContainer::DownCast(view);
     if(held.size() != heldCount && container) GetImpl(container).SetAccessibilityShowingHeld(false);
-    // A child removed while a transition plays gets its input settings back.
-    RestoreChildInput(view);
+    RestoreProperties(view);
   }
 }
 
@@ -1471,15 +1500,10 @@ void NavigatorImpl::OnChildRemove(Actor& child)
     const bool detaching = expected != mModalData->removing.rend();
     if(detaching) expected->target = nullptr;
     // A child that leaves on another path, for example because another Navigator pushes it while it still animates out
-    // of this one, gets back at once the input and focus settings that this Navigator turned off, and their records
-    // end here, so the next owner saves the real values. DetachChild() gives the input settings back itself, after it
-    // has released the held showing, and its callers sync the focus settings. While this Navigator is being destroyed,
-    // OnDestroy() has already given them back.
-    if(!detaching)
-    {
-      RestoreChildInput(child);
-      if(view) RestoreInertItem(*mModalData, view);
-    }
+    // of this one, gets back at once the values that this Navigator holds, and their records end here, so the next
+    // owner saves the real values. DetachChild() gives them back itself, after it has released the held showing. While
+    // this Navigator is being destroyed, OnDestroy() has already given them back.
+    if(!detaching) RestoreProperties(child);
     // Skipped while this Navigator is being destroyed: the base class invalidates the layout
     // through Self().
     ViewImpl::OnChildRemove(child);
@@ -1488,17 +1512,27 @@ void NavigatorImpl::OnChildRemove(Actor& child)
 
 void NavigatorImpl::OnDestroy()
 {
-  mModalData->destroying = true;
+  auto& data      = *mModalData;
+  data.destroying = true;
   SyncSceneConnections(); // Drops the slots on the Scene.
-  // Application-owned containers get their focus-group setting back.
-  auto modals = mModalStack;
-  for(auto& modal : modals)
+  data.leavingItem.Reset();
+  data.inputBlocked = false;
+  data.touchTracker.DisconnectAll();
+  // Every View gets back the values that Navigator holds for it: the input and focus settings of the children and the
+  // focus-group setting of application-owned containers. The Navigator itself is not used.
+  while(!data.overrides.empty())
   {
-    ReleaseItemState(*mModalData, modal);
+    Dali::Actor target = data.overrides.back().target.GetHandle();
+    if(target)
+    {
+      RestoreProperty(target, data.overrides.back().index);
+    }
+    else
+    {
+      // The tree and the stacks keep every target alive until here, so this only guards the loop.
+      data.overrides.pop_back(); // LCOV_EXCL_LINE
+    }
   }
-  mModalData->leavingItem.Reset();
-  SyncInertItems(*mModalData, {}, {}, Ui::View()); // Covered pages and modals get their focus settings back.
-  ReleaseTransitionInput();                        // Children get their input settings back; the Navigator itself is not used.
   // After the adaptor has stopped, Core may be gone: a transition cannot be stopped and no animatable
   // property can be written.
   if(Dali::Adaptor::IsAvailable())

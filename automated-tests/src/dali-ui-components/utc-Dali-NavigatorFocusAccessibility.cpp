@@ -1319,6 +1319,60 @@ int UtcDaliNavigatorFocusInertBackgroundRestoredP(void)
   END_TEST;
 }
 
+// The focus settings that the application writes to a page while a DialogContainer covers it are the values
+// afterwards. Until then Navigator keeps the page from taking focus: the next operation turns it off again.
+int UtcDaliNavigatorKeepsApplicationFocusSettingsP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = NewPage();
+  auto c1    = DialogContainer::New();
+  auto c2    = DialogContainer::New();
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!pageA.IsFocusable());
+
+  navigator.PushModal(c1, false);
+  DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
+  pageA.SetAllowDescendantFocusEnabled(false);
+  pageA.SetFocusable(true);
+  DALI_TEST_CHECK(pageA.IsFocusable());
+  navigator.PushModal(c2, false);
+  DALI_TEST_CHECK(!pageA.IsFocusable());
+  navigator.PopModal(false);
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(pageA.IsFocusable());
+  END_TEST;
+}
+
+// A focus-group setting that the application writes to a DialogContainer in the modal stack is the value afterwards.
+int UtcDaliNavigatorKeepsApplicationFocusGroupP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto focus     = FocusManager::Get();
+  auto container = DialogContainer::New();
+  focus.SetAsFocusGroup(container, true);
+  navigator.Push(NewPage(), false);
+
+  navigator.PushModal(container, false);
+  DALI_TEST_CHECK(focus.IsFocusGroup(container));
+  focus.SetAsFocusGroup(container, false);
+  DALI_TEST_CHECK(!focus.IsFocusGroup(container));
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(!focus.IsFocusGroup(container));
+
+  // A container that the application leaves alone gets its own setting back.
+  focus.SetAsFocusGroup(container, true);
+  navigator.PushModal(container, false);
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(focus.IsFocusGroup(container));
+  END_TEST;
+}
+
 int UtcDaliNavigatorFocusPageUnderDialogTakesFocusAfterCloseP(void)
 {
   UiTestApplication application(Components::UiConfig::New());

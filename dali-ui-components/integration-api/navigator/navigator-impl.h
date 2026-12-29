@@ -21,6 +21,8 @@
 #include <dali-ui-foundation/public-api/views/view-impl.h>
 #include <dali/public-api/animation/animation.h>
 #include <dali/public-api/events/key-event.h>
+#include <dali/public-api/object/handle.h>
+#include <dali/public-api/object/property-value.h>
 #include <memory>
 #include <utility>
 #include <vector>
@@ -138,6 +140,8 @@ private:
   // Keyboard focus and the screen reader's navigation root. Their state lives in
   // Internal::NavigatorModalData so the class layout does not change.
   void TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays);
+  void SyncInertItems();
+  void ReleaseItemState(Ui::View item);
   void SyncPageAccessibilityRoot();
   void OnNavigatorSceneVisibilityChanged(Actor actor, bool visible);
 
@@ -169,11 +173,16 @@ private:
   // Internal::NavigatorModalData so the class layout does not change.
   bool BlockTransitionInput();
   void ReleaseTransitionInput();
-  void RestoreChildInput(Dali::Actor child);
   // Keeps the slots on the Scene that shows the Navigator, such as the key filter of a transition.
   void SyncSceneConnections();
   bool OnSceneKeyEvent(Dali::KeyEvent event);
   void SetLeavingItem(Ui::View item);
+  // Properties that Navigator holds at a value of its own for a while, and gives back. A value that the application
+  // writes meanwhile is the one that is given back.
+  void OverrideProperty(Dali::Actor target, Dali::Property::Index index, bool value);
+  void RestoreProperty(Dali::Actor target, Dali::Property::Index index);
+  void RestoreProperties(Dali::Actor target);
+  void OnOverriddenPropertySet(Dali::Handle handle, Dali::Property::Index index, const Dali::Property::Value& value);
   void HoldShowing(Ui::View item);
   // Which held DialogContainers a release reports as showing again.
   enum class HeldRelease

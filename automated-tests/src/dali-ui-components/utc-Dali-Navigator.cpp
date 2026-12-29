@@ -90,6 +90,31 @@ bool IsVisible(Actor actor)
   return actor.GetProperty<bool>(Actor::Property::VISIBLE);
 }
 
+// A page that is ready to take focus itself from the moment that it is made insensitive.
+class EagerPageImpl : public ViewImpl
+{
+public:
+  static View New()
+  {
+    IntrusivePtr<EagerPageImpl> impl = new EagerPageImpl();
+    View                        view = View(*impl);
+    impl->Initialize();
+    return view;
+  }
+
+protected:
+  EagerPageImpl()
+  : ViewImpl()
+  {
+  }
+
+  void OnPropertySet(Property::Index index, const Property::Value& value) override
+  {
+    ViewImpl::OnPropertySet(index, value);
+    if(index == Actor::Property::SENSITIVE && !value.Get<bool>()) Self().SetProperty(Actor::Property::FOCUSABLE, true);
+  }
+};
+
 bool IsExecutionKeyOfTest(const Dali::String& keyName)
 {
   return keyName == "Return" || keyName == "XF86Select";
@@ -928,7 +953,6 @@ int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
   DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(!IsSensitive(pageA));
   DALI_TEST_CHECK(!IsSensitive(pageB));
-  DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
   DALI_TEST_CHECK(IsSensitive(navigator));
 
   RenderMidTransition(application);
@@ -942,7 +966,6 @@ int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(pageA));
   DALI_TEST_CHECK(IsSensitive(pageB));
-  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
 
@@ -1050,15 +1073,58 @@ int UtcDaliNavigatorTransitionBlocksTouchP(void)
   TestGenerateTap(application, 100.0f, 100.0f, 100u);
   DALI_TEST_EQUALS(pageAClicks, 0u, TEST_LOCATION);
   DALI_TEST_EQUALS(backgroundClicks, 0u, TEST_LOCATION);
-  DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
 
   // After the transition the covered page is hidden and the boundary is gone, so the tap reaches the background.
   Advance(application);
   TestGenerateTap(application, 100.0f, 100.0f, 300u);
   DALI_TEST_EQUALS(pageAClicks, 0u, TEST_LOCATION);
   DALI_TEST_EQUALS(backgroundClicks, 1u, TEST_LOCATION);
-  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   DALI_TEST_CHECK(IsSensitive(pageA));
+  END_TEST;
+}
+
+// The touch setting of the Navigator itself belongs to the application: a transition neither changes nor needs it. A value
+// that is written before or during the transition is in force afterwards.
+int UtcDaliNavigatorTransitionKeepsTouchPropagationP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  InteractiveView background = InteractiveView::New();
+  PlaceTopLeft(background);
+  application.GetScene().Add(background);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  unsigned clicks = 0u;
+  background.ClickedSignal().Connect(&tracker, [&clicks](View, InputEvent)
+  { ++clicks; });
+  navigator.Push(View::New(), false);
+  LayoutTopLeft(background);
+  LayoutTopLeft(navigator);
+  Advance(application);
+
+  uint32_t time = 100u;
+  for(bool before : {false, true})
+  {
+    for(bool meanwhile : {false, true})
+    {
+      navigator.SetTouchPropagationBlocked(before);
+      navigator.Push(View::New(), true);
+      LayoutTopLeft(navigator);
+      RenderMidTransition(application);
+      DALI_TEST_EQUALS(navigator.IsTouchPropagationBlocked(), before, TEST_LOCATION);
+      navigator.SetTouchPropagationBlocked(meanwhile);
+      clicks = 0u;
+      TestGenerateTap(application, 100.0f, 100.0f, time += 1000u);
+      DALI_TEST_EQUALS(clicks, 0u, TEST_LOCATION);
+
+      Advance(application);
+      DALI_TEST_EQUALS(navigator.IsTouchPropagationBlocked(), meanwhile, TEST_LOCATION);
+      TestGenerateTap(application, 100.0f, 100.0f, time += 1000u);
+      DALI_TEST_EQUALS(clicks, meanwhile ? 0u : 1u, TEST_LOCATION);
+    }
+  }
   END_TEST;
 }
 
@@ -1215,7 +1281,6 @@ int UtcDaliNavigatorSettleFinishesCallbackTransitionP(void)
     Advance(application);
     DALI_TEST_EQUALS(started.GetCurrentProperty<float>(Actor::Property::OPACITY), 1.0f, TEST_LOCATION);
     DALI_TEST_CHECK(IsSensitive(started));
-    DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
     application.GetScene().Remove(navigator);
   }
   END_TEST;
@@ -1301,7 +1366,6 @@ int UtcDaliNavigatorTransitionRemoveRestoresInputP(void)
 
   Advance(application);
   DALI_TEST_CHECK(IsSensitive(pageB));
-  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
 
@@ -1338,7 +1402,6 @@ int UtcDaliNavigatorPoppedPageMovesToOtherNavigatorP(void)
   DALI_TEST_CHECK(page.GetParent() == second);
   DALI_TEST_CHECK(IsSensitive(page));
   DALI_TEST_CHECK(IsSensitive(base));
-  DALI_TEST_CHECK(!first.IsTouchPropagationBlocked());
 
   // With a transition in both: after both have finished, the page takes input in the second Navigator.
   View page2 = View::New();
@@ -1350,7 +1413,6 @@ int UtcDaliNavigatorPoppedPageMovesToOtherNavigatorP(void)
   DALI_TEST_CHECK(IsSensitive(page2));
   DALI_TEST_CHECK(page2.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(second.GetCurrentView() == page2);
-  DALI_TEST_CHECK(!second.IsTouchPropagationBlocked());
   END_TEST;
 }
 
@@ -1385,7 +1447,6 @@ int UtcDaliNavigatorTransitionInputReentrantP(void)
   DALI_TEST_CHECK(IsSensitive(pageA));
   DALI_TEST_CHECK(IsSensitive(pageB));
   DALI_TEST_CHECK(IsSensitive(pageC));
-  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
 
   // A Push started by a restoring write blocks every child again until its own transition finishes.
   bool restoreArmed = true;
@@ -1407,7 +1468,6 @@ int UtcDaliNavigatorTransitionInputReentrantP(void)
   DALI_TEST_CHECK(!IsSensitive(pageC));
   DALI_TEST_CHECK(!IsSensitive(pageD));
   DALI_TEST_CHECK(!IsSensitive(pageE));
-  DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
 
   Advance(application);
   DALI_TEST_CHECK(IsSensitive(pageA));
@@ -1415,7 +1475,6 @@ int UtcDaliNavigatorTransitionInputReentrantP(void)
   DALI_TEST_CHECK(IsSensitive(pageC));
   DALI_TEST_CHECK(IsSensitive(pageD));
   DALI_TEST_CHECK(IsSensitive(pageE));
-  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
 
@@ -1466,7 +1525,6 @@ int UtcDaliNavigatorTransitionBlockedChildLeavesP(void)
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(pageC));
   DALI_TEST_CHECK(IsSensitive(pageB));
-  DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
 
@@ -2194,5 +2252,161 @@ int UtcDaliNavigatorKeepsDispatchKeyEventsP(void)
   DALI_TEST_EQUALS(keys, 8u, TEST_LOCATION);
   Advance(application);
   DALI_TEST_EQUALS(writes, 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+// A value that the application writes to SENSITIVE while a transition holds it is the value afterwards, whether it is
+// written with SetProperty() or with SetSensitive().
+int UtcDaliNavigatorKeepsApplicationSensitiveP(void)
+{
+  UiTestApplication application;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  View pageC = View::New();
+  navigator.Push(pageA, false);
+  navigator.Push(pageB, false);
+
+  navigator.Push(pageC, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+  pageC.SetProperty(Actor::Property::SENSITIVE, false);
+  pageB.SetSensitive(false);
+  // A write of true is the application's value as well, and it is in effect at once.
+  pageA.SetSensitive(true);
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  Advance(application);
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(!IsSensitive(pageB));
+  DALI_TEST_CHECK(!IsSensitive(pageC));
+
+  // The next transition holds the property again and gives the application's value back.
+  navigator.Pop(true);
+  RenderMidTransition(application);
+  Advance(application);
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(!IsSensitive(pageB));
+  END_TEST;
+}
+
+// A write that a callback of Navigator's own write makes to another object, or to another property, is the application's:
+// its value stays.
+int UtcDaliNavigatorWriteCallbackWriteIsApplicationsP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+  View pageC = View::New();
+  navigator.Push(pageA, false);
+  navigator.Push(pageB, false);
+
+  // Page A is blocked first. When page B is blocked, the application turns page A off for good.
+  pageB.PropertySetSignal().Connect(&tracker, [&](Dali::Handle, Dali::Property::Index index, const Dali::Property::Value& value)
+  {
+    if(index == Actor::Property::SENSITIVE && !value.Get<bool>()) pageA.SetProperty(Actor::Property::SENSITIVE, false);
+  });
+  navigator.Push(pageC, true);
+  RenderMidTransition(application);
+  Advance(application);
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(IsSensitive(pageC));
+
+  // So is a write to another property of the same page, which Navigator holds as well while the page is covered.
+  View eager = EagerPageImpl::New();
+  navigator.Push(eager, false);
+  DALI_TEST_CHECK(!eager.IsFocusable());
+  navigator.Push(View::New(), true);
+  RenderMidTransition(application);
+  Advance(application);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == eager);
+  DALI_TEST_CHECK(eager.IsFocusable());
+  END_TEST;
+}
+
+// A child that a callback moves out of the Navigator while the children are being blocked is not blocked.
+int UtcDaliNavigatorTransitionChildRemovedByWriteP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View other = View::New();
+  application.GetScene().Add(other);
+  View pageA = View::New();
+  View pageB = View::New();
+  View pageC = View::New();
+  View pageD = View::New();
+  navigator.Push(pageA, false);
+  navigator.Push(pageB, false);
+  navigator.Push(pageC, false);
+
+  bool armed = true;
+  pageA.PropertySetSignal().Connect(&tracker, [&](Dali::Handle, Dali::Property::Index index, const Dali::Property::Value& value)
+  {
+    if(armed && index == Actor::Property::SENSITIVE && !value.Get<bool>())
+    {
+      armed = false;
+      other.Add(pageB);
+    }
+  });
+  navigator.Push(pageD, true);
+  DALI_TEST_CHECK(!armed);
+  DALI_TEST_CHECK(pageB.GetParent() == other);
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(pageB.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!IsSensitive(pageA));
+  DALI_TEST_CHECK(!IsSensitive(pageD));
+
+  Advance(application);
+  DALI_TEST_CHECK(IsSensitive(pageB));
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(IsSensitive(pageD));
+  END_TEST;
+}
+
+// A Navigator that is destroyed gives back every value that it holds, and what the application wrote meanwhile stays.
+int UtcDaliNavigatorDestroyGivesBackHeldPropertiesP(void)
+{
+  UiTestApplication application;
+  auto              focus     = FocusManager::Get();
+  View              pageA     = View::New();
+  View              pageB     = View::New();
+  View              pageC     = View::New();
+  auto              container = DialogContainer::New();
+  focus.SetAsFocusGroup(container, true);
+  {
+    Navigator navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    navigator.Push(pageA, false);
+    navigator.PushModal(container, false);
+    navigator.Push(pageB, false);
+    navigator.Push(pageC, true);
+    RenderMidTransition(application);
+    DALI_TEST_CHECK(!IsSensitive(pageA));
+    DALI_TEST_CHECK(!IsSensitive(container));
+    DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
+    DALI_TEST_CHECK(!pageC.IsAllowDescendantFocusEnabled());
+    pageB.SetSensitive(false);
+    pageC.SetFocusable(true);
+    focus.SetAsFocusGroup(container, false);
+    application.GetScene().Remove(navigator);
+  }
+  DALI_TEST_CHECK(!container.GetParent());
+  DALI_TEST_CHECK(IsSensitive(pageA));
+  DALI_TEST_CHECK(!IsSensitive(pageB));
+  DALI_TEST_CHECK(IsSensitive(pageC));
+  DALI_TEST_CHECK(IsSensitive(container));
+  DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(pageB.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(pageC.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!pageA.IsFocusable());
+  DALI_TEST_CHECK(pageC.IsFocusable());
+  DALI_TEST_CHECK(!focus.IsFocusGroup(container));
   END_TEST;
 }
