@@ -27,6 +27,7 @@
 #include <dali/integration-api/adaptor-framework/accessibility/accessibility-bridge.h>
 #include <dali/integration-api/events/key-event-integ.h>
 #include <test-gesture-generator.h>
+#include <functional>
 
 using namespace Dali;
 using namespace Dali::Ui;
@@ -84,6 +85,16 @@ void PressEscape(UiTestApplication& application)
   application.ProcessEvent(keyUp);
 }
 
+// Presses and releases a key; text is the string that the key types.
+void PressKey(UiTestApplication& application, const char* name, const char* text = "")
+{
+  for(auto state : {Dali::Integration::KeyEvent::DOWN, Dali::Integration::KeyEvent::UP})
+  {
+    Dali::Integration::KeyEvent key(name, "", text, 0, 0, 100, state, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+    application.ProcessEvent(key);
+  }
+}
+
 // Focuses view and indicates it, which is the state FocusManager gives focus that keys move.
 bool FocusByKey(View view)
 {
@@ -98,6 +109,22 @@ bool FocusWithoutIndication(View view)
   if(!FocusManager::Get().SetCurrentFocusView(view)) return false;
   Dali::Ui::Extension::View::SetState(GetImpl(view), ViewState::FOCUS_INDICATED, false);
   return true;
+}
+
+bool IsIndicated(View view)
+{
+  return view.GetState().Contains(ViewState::FOCUS_INDICATED);
+}
+
+// Focuses view and presses a key that moves or starts focus: Navigator and FocusManager take the user for one who
+// works with keys, so the focus is indicated, and so is focus that code gives after a focus gap.
+bool FocusAsKeyUser(UiTestApplication& application, View view)
+{
+  if(!FocusManager::Get().SetCurrentFocusView(view)) return false;
+  Dali::Integration::KeyEvent keyDown(
+    "space", "", " ", 0, 0, 100, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+  application.ProcessEvent(keyDown);
+  return IsIndicated(view);
 }
 
 // A focus navigation fallback that pushes page onto navigator once and keeps the focus where it is.
@@ -115,6 +142,22 @@ struct PushFallback
   Navigator navigator;
   View      page;
   bool      done{false};
+};
+
+// A focus navigation fallback that runs action once and keeps the focus where it is.
+struct ActionFallback
+{
+  void Navigate(View, FocusNavigationContext, FocusNavigationResult& result)
+  {
+    if(action)
+    {
+      std::function<void()> once = std::move(action);
+      action                     = {};
+      once();
+    }
+    result.Stay();
+  }
+  std::function<void()> action;
 };
 
 Dali::Accessibility::Accessible* RootAccessible(UiTestApplication& application)
@@ -506,6 +549,69 @@ int UtcDaliNavigatorFocusClearedFocusReturnsIndicatedByPolicyP(void)
     navigator.Pop(false);
     DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
     DALI_TEST_CHECK(a1.GetState().Contains(ViewState::FOCUS_INDICATED));
+  }
+  END_TEST;
+}
+
+// The callback of a View that loses the focus with its page, because Navigator takes the page out, asks for the same page
+// again. The page does not come back before it has left, and can be pushed as usual afterwards.
+int UtcDaliNavigatorFocusLostSlotCannotPushLeavingPageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  enum Operation
+  {
+    CLEAR,
+    REMOVE,
+    POP_IN_CALLBACK,
+    POP_MODAL_IN_CALLBACK
+  };
+  for(auto operation : {CLEAR, REMOVE, POP_IN_CALLBACK, POP_MODAL_IN_CALLBACK})
+  {
+    ConnectionTracker tracker;
+    auto              navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    const bool modal = operation == POP_MODAL_IN_CALLBACK;
+    View       home  = NewPage();
+    View       page  = NewPage();
+    TextButton p1    = AddButton(page);
+    AddButton(home);
+    auto push = [&]()
+    { modal ? navigator.PushModal(page, false) : navigator.Push(page, false); };
+    navigator.Push(home, false);
+    push();
+    DALI_TEST_CHECK(FocusAsKeyUser(application, p1));
+    unsigned lost = 0u;
+    p1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+    {
+      if(gained || lost++) return;
+      push();
+    });
+    // FocusManager changes no focus while a FocusNavigationCallback runs, so the View loses it with its page.
+    ActionFallback fallback;
+    if(operation == POP_IN_CALLBACK) fallback.action = [&]()
+    { navigator.Pop(false); };
+    if(operation == POP_MODAL_IN_CALLBACK) fallback.action = [&]()
+    { navigator.PopModal(false); };
+    if(operation == CLEAR) navigator.Clear();
+    if(operation == REMOVE) navigator.Remove(page);
+    if(fallback.action)
+    {
+      focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+      PressKey(application, "Right");
+      focus.SetFocusNavigationFallback({});
+    }
+    DALI_TEST_CHECK(lost > 0u);
+    Advance(application);
+    if(navigator.GetCurrentView() != page)
+    {
+      DALI_TEST_CHECK(!page.GetParent());
+      push();
+    }
+    DALI_TEST_CHECK(navigator.GetCurrentView() == page);
+    DALI_TEST_CHECK(page.IsOnSceneVisible());
+    application.GetScene().Remove(navigator);
+    Advance(application);
   }
   END_TEST;
 }

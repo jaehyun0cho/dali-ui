@@ -345,7 +345,7 @@ void NavigatorImpl::OnInitialize()
 
 void NavigatorImpl::Push(Ui::View page, bool animated)
 {
-  if(mInvokingTransitionCallback || mModalData->destroying || !page || InAnyStack(page))
+  if(mInvokingTransitionCallback || mModalData->destroying || !CanEnter(page))
   {
     return;
   }
@@ -445,7 +445,7 @@ Ui::View NavigatorImpl::Pop(bool animated)
 
 void NavigatorImpl::InsertBefore(Ui::View page, Ui::View before)
 {
-  if(mInvokingTransitionCallback || !page || InAnyStack(page))
+  if(mInvokingTransitionCallback || !CanEnter(page))
   {
     return;
   }
@@ -551,14 +551,12 @@ void NavigatorImpl::Clear()
   }
   ++mModalData->revision;
   SyncPageAccessibilityRoot();
-  for(auto& v : modals)
+  auto removed = modals;
+  removed.insert(removed.end(), pages.begin(), pages.end());
+  for(auto& v : removed)
   {
-    ReleaseItemState(v);
-    DetachChild(v);
-    RemovePageSpec(v);
-  }
-  for(auto& v : pages)
-  {
+    // A callback of an earlier round can have pushed v again: it stays then.
+    if(InAnyStack(v)) continue;
     ReleaseItemState(v);
     DetachChild(v);
     RemovePageSpec(v);
@@ -580,7 +578,7 @@ void NavigatorImpl::PushModal(Ui::View modal, bool animated)
 
 bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared_ptr<DialogPresentationSession> session)
 {
-  if(mInvokingTransitionCallback || mModalData->destroying || !modal || InAnyStack(modal))
+  if(mInvokingTransitionCallback || mModalData->destroying || !CanEnter(modal))
   {
     return false;
   }
@@ -1777,6 +1775,17 @@ void NavigatorImpl::RemovePageSpec(Ui::View page)
 {
   ClearPageSpec(mPageSpecs, page);
   ClearPageSpec(mModalPageSpecs, page);
+}
+
+bool NavigatorImpl::CanEnter(Ui::View view) const
+{
+  // A view is in one stack at most. One that Navigator is just taking out cannot come back before that is done: a callback
+  // of its removal, such as the loss of its focus, runs while core changes its parent.
+  auto&      removing = mModalData->removing;
+  const bool leaving  = view && std::any_of(removing.begin(), removing.end(), [&view](const auto& removal)
+   { return removal.target == view.GetObjectPtr(); });
+  if(leaving) DALI_LOG_WARNING("Navigator: a view that is just being removed is ignored\n");
+  return view && !leaving && !InAnyStack(view);
 }
 
 bool NavigatorImpl::InStack(const std::vector<Ui::View>& stack, Ui::View view)

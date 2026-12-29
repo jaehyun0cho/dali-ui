@@ -205,6 +205,9 @@ private:
   void                     ClearPageSpec(std::vector<std::pair<Ui::View, NavigationTransitionSpec>>& specs, Ui::View page);
   void                     RemovePageSpec(Ui::View page);
 
+  // True if the view can enter a stack.
+  bool CanEnter(Ui::View view) const;
+
   static bool InStack(const std::vector<Ui::View>& stack, Ui::View view);
   // True if the view is already in either the navigation or the modal stack.
   bool InAnyStack(Ui::View view) const;
