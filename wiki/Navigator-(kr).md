@@ -61,9 +61,10 @@ dialog.Dismiss();
 - Navigator가 숨기는 View는 포커스를 받지 않는다. 최상위가 아닌 페이지, 최상위가 아닌 모달 항목, 그리고 DialogContainer가 모달 스택에 있는 동안에는 그 아래의 모든 View가 해당한다. Navigator는 이들의 `ALLOW_DESCENDANT_FOCUS`와 `FOCUSABLE`을 false로 두고, 다시 현재 View가 되거나 Navigator에서 빠질 때 이전 값을 되돌리므로, 포커스 요청은 숨겨진 페이지에 닿지 않는다. 그사이 앱이 쓴 값은 그대로 남는다. 가려지는 중인 View는 `PageWillDisappearSignal`과 `PageWillAppearSignal` 안에서는 아직 포커스를 받으므로, 콜백에서 그 View가 나중에 돌려받을 View를 고를 수 있다. 다시 드러나는 페이지의 View를 고르려면 `PageWillAppearSignal`이나 `Pop()` 다음에 포커스를 준다.
 - DialogContainer는 모달 스택에 있는 동안 Focus Group이므로, 포커스를 가진 View가 없을 때에도 방향키, 터치, 포커스 요청은 Container와 그 위에 넣은 View 안에 머문다. Navigator 밖의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 아무것도 가두지 않으므로, 그 아래 페이지는 계속 터치와 포커스를 받는다.
 
-### 콜백
+### 콜백과 Window
 
 - `FocusNavigationCallback`이 실행되는 동안에는 포커스를 바꿀 수 없으므로, 그 안에서 호출한 Navigator 동작은 바로 뒤에, 그 차례의 이벤트 처리가 끝날 때 포커스를 옮긴다.
+- 백그라운드에 있는 Window에는 포커스를 가진 View가 없다. 그동안에도, Window가 최소화되어 있어도, 포커스는 View를 따라 움직이며, Window가 다시 활성화되면 이 규칙들로 정해진 View가 포커스를 받는다. 그사이 추가되거나 다시 표시된 Navigator는 어느 View가 포커스를 가졌는지도, 사용자가 키로 조작하는지도 알지 못하므로, 그곳에서 보여 주는 View에 포커스를 주지 않는다.
 
 ### 키
 

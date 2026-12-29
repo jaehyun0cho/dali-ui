@@ -217,10 +217,15 @@ away from a view that it hides or removes, so key presses do not reach it.
   has focus. Views outside the Navigator stay reachable. A plain View pushed with
   `PushModal()` contains nothing: the page below it can still be touched and focused.
 
-### Callbacks
+### Callbacks and Windows
 
 - Focus cannot change while a `FocusNavigationCallback` runs: a Navigator operation called
   from one moves the focus right after it, when the events of that round are processed.
+- A Window in the background has no focused View. The focus still moves with the views
+  there, also while the Window is minimized: when the Window is active again, the View that
+  these rules chose is focused. A Navigator that is added or shown again meanwhile knows
+  neither which View had the focus nor that the user works with keys, so the views that it
+  shows there get no focus.
 
 ### Keys
 

@@ -201,7 +201,9 @@ focus를 가졌던 View와 그 View를 둘러싼 Navigator들이 남는다. 되�
 화면에 표시되지 않는 Navigator는 focus를 주지 않는다.
 
 focus를 되돌리면 그 View의 focus callback이 다시 실행된다.
-Navigator가 준 focus를 표시할지는 FocusManager가 정한다. 가려지거나 제거되는 항목
+Navigator가 준 focus를 표시할지는 FocusManager가 정한다. 입력 focus가 없는 Window에서는
+`Window::FocusChangedSignal()`에서 적어 둔 View를 그 Window의 focus로 보고 같은 규칙을 적용하며,
+FocusManager가 저장한 대상에 Window가 다시 활성화될 때 focus를 준다. 가려지거나 제거되는 항목
 안에서 진행 중인 touch의 focus는 `Extension::FocusManager::CancelTouchFocus()`로
 취소한다. 그 항목이나 DialogContainer 아래에 보이는 항목 안에 focus 없이 남은
 key-input target은 `Extension::FocusManager::IsKeyInputTarget()`으로 찾아
