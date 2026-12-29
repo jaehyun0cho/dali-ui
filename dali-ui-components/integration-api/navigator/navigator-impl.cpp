@@ -36,6 +36,7 @@
 #include <dali/integration-api/debug.h>
 #include <dali/integration-api/scene.h>
 #include <dali/public-api/actors/actor.h>
+#include <dali/public-api/actors/layer.h>
 #include <dali/public-api/adaptor-framework/key.h>
 #include <dali/public-api/adaptor-framework/window.h>
 #include <dali/public-api/common/unique-ptr.h>
@@ -95,6 +96,28 @@ public:
 private:
   bool& mActive;
   bool  mPrevious;
+};
+
+// The Window in which a Navigator is giving the focus or the keys back to a View at this moment, or null. The View and the
+// listeners of FocusManager are told meanwhile, see TakesFocusGivenBack(). An operation that they start ends it.
+thread_local const Dali::Window* gGivingBackIn = nullptr;
+
+class ScopedGivingBack
+{
+public:
+  explicit ScopedGivingBack(const Dali::Window& window)
+  : mPrevious(gGivingBackIn)
+  {
+    gGivingBackIn = &window;
+  }
+
+  ~ScopedGivingBack()
+  {
+    gGivingBackIn = mPrevious;
+  }
+
+private:
+  const Dali::Window* mPrevious;
 };
 
 using FocusMove    = Internal::NavigatorFocusMove;
@@ -384,6 +407,13 @@ Ui::View FindKeyHandler(Ui::View item, Ui::View current, Ui::View remembered, Ui
   return target || !IsCurrentWithin(remembered, item) ? target : remembered;
 }
 
+// Makes view, which can be empty, the key-input target of window again. Returns true if it is that.
+bool GiveBackKeys(const Dali::Window& window, Ui::View view)
+{
+  ScopedGivingBack givingBack(window);
+  return Dali::Ui::Extension::FocusManager::SetKeyInputTarget(view);
+}
+
 // A View that is only the key-input target, without the navigation focus, would keep receiving keys inside the view
 // that stops being current, inside below, the page under modal Views of which a new one is shown, or inside a visible
 // item that takes no focus any more: it loses that role, and its view remembers it unless that view leaves the Navigator
@@ -538,7 +568,7 @@ void NavigatorImpl::OnInitialize()
 
 void NavigatorImpl::Push(Ui::View page, bool animated)
 {
-  if(mInvokingTransitionCallback || mModalData->destroying || !CanEnter(page))
+  if(mInvokingTransitionCallback || mModalData->destroying || !CanEnter(page) || TakesFocusGivenBack(NavTop()))
   {
     return;
   }
@@ -729,6 +759,7 @@ void NavigatorImpl::Clear()
     return;
   }
 
+  gGivingBackIn = nullptr;
   auto handle   = GetHandle();
   auto modals   = mModalStack;
   auto pages    = mNavStack;
@@ -813,6 +844,11 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   {
     return false;
   }
+  // A modal View takes the focus from the views of this Navigator, a DialogContainer also from outside.
+  Dali::Window window  = Dali::Window::Get(Self());
+  Dali::Actor  covered = Self();
+  if(window && Ui::DialogContainer::DownCast(modal)) covered = window.GetRootLayer();
+  if(TakesFocusGivenBack(covered)) return false;
   Ui::Navigator handle = GetHandle();
   SettleAllPendingTransitions();
   if(InAnyStack(modal) || (session && session->state != DialogPresentationSession::State::PREPARING)) return false;
@@ -1224,6 +1260,7 @@ void NavigatorImpl::BeginFocusHandOver(Ui::View covered)
   if(IsIndicated(focused) && IsShown(Self())) LearnUser(data, true);
   // The operation hands over the focus in TransferFocus(), or in FinishTransition() if a callback finishes it first.
   data.handOverPending = true;
+  gGivingBackIn        = nullptr;
   // The current view remembers something only if the focus was in another Navigator when it became current, see
   // TransferFocus(). That ends now, unless the focus is still elsewhere.
   TakeSavedFocus(data, {});
@@ -1308,7 +1345,7 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
     // The focus is elsewhere: a Will callback placed it, or it never was in a view that Navigator takes away. It is
     // kept. A View that handles the keys of incoming itself has that role again, unless the focused View has got it.
     if(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(focused) &&
-       Dali::Ui::Extension::FocusManager::SetKeyInputTarget(FindKeyHandler(incoming, GetCurrentView(), keyTarget, focused)))
+       GiveBackKeys(window, FindKeyHandler(incoming, GetCurrentView(), keyTarget, focused)))
       move.keyTarget.Reset();
     // A view of another Navigator can have the focus only for a while, like a page that covers this Navigator, or a Dialog
     // that was opened from here. incoming keeps what it was to get until then, see ReceiveFocus().
@@ -1325,7 +1362,7 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
   // the new view, is not cleared on purpose.
   if(!focused && atStart && atStart.IsEnabled() && atStart.IsConnectedToScene() && !IsWithin(atStart, incoming))
   {
-    Dali::Ui::Extension::FocusManager::SetKeyInputTarget(FindKeyHandler(incoming, GetCurrentView(), keyTarget, focused));
+    GiveBackKeys(window, FindKeyHandler(incoming, GetCurrentView(), keyTarget, focused));
     return;
   }
   // A View outside the Navigator, or in the page below, has the focus again when the new modal item leaves. So has a
@@ -1355,7 +1392,7 @@ void NavigatorImpl::MoveFocus(const Internal::NavigatorFocusMove& move)
   Ui::View focused = Ui::FocusManager::Get().GetCurrentFocusView(window);
   if(focused && focused != move.opener.view.GetHandle() && !IsWithin(focused, item)) return;
   // A Window in the background takes no new key-input target: this is tried again until the Window is active.
-  if(!Dali::Ui::Extension::FocusManager::SetKeyInputTarget(handler) && !window.IsFocused()) SetPendingFocus({item, {}, handler, {}, {}});
+  if(!GiveBackKeys(window, handler) && !window.IsFocused()) SetPendingFocus({item, {}, handler, {}, {}});
 }
 
 void NavigatorImpl::DoMoveFocus(const Internal::NavigatorFocusMove& move, bool handlesKeys)
@@ -1414,7 +1451,11 @@ bool NavigatorImpl::GiveBack(const Internal::NavigatorFocusPlace& place, Ui::Vie
   const auto   isThere      = [&window, &item](Dali::Actor actor)
   { return IsShown(actor) && Dali::Window::Get(actor) == window && (!item || IsWithin(actor, item)); };
   Ui::View view = place.view.GetHandle();
-  if(isThere(view) && Ui::FocusManager::Get().SetCurrentFocusView(view)) return true;
+  if(isThere(view))
+  {
+    ScopedGivingBack givingBack(window);
+    if(Ui::FocusManager::Get().SetCurrentFocusView(view)) return true;
+  }
   Ui::Navigator other = FindShownNavigator(place, item);
   if(transitionId != mModalData->transitionId || other == Self() || !isThere(other)) return false;
   return GetImpl(other).ReceiveFocus(view, mModalData->keyUser);
@@ -1484,7 +1525,7 @@ void NavigatorImpl::TryPendingFocus()
     ClearPendingFocus();
     // The View that handles the keys of item itself has that role again also while another View of item has the focus.
     if(manager && CanHaveFocus(item) && IsWithin(focused, item))
-      Dali::Ui::Extension::FocusManager::SetKeyInputTarget(FindKeyHandler(item, GetCurrentView(), move.keyTarget.GetHandle(), focused));
+      GiveBackKeys(window, FindKeyHandler(item, GetCurrentView(), move.keyTarget.GetHandle(), focused));
     return;
   }
   if(!focused) move.from.Reset();
@@ -2336,6 +2377,26 @@ bool NavigatorImpl::CanEnter(Ui::View view) const
    { return removal.target == view.GetObjectPtr(); });
   if(leaving) DALI_LOG_WARNING("Navigator: a view that is just being removed is ignored\n");
   return view && !leaving && !InAnyStack(view);
+}
+
+bool NavigatorImpl::TakesFocusGivenBack(Dali::Actor covered) const
+{
+  // A View can open a view over itself when it gets the focus, like a field that opens a picker. When the picker leaves,
+  // the field has the focus again and is told so: it would open the next picker, and the user could never leave it. So
+  // a view that is asked for while a View is told of the focus that it gets back does not open over that View. While
+  // the View that had the focus is told that it loses it, no View has it yet, and views open as usual.
+  const auto&  data   = *mModalData;
+  Dali::Window window = Dali::Window::Get(Self());
+  bool         taken  = gGivingBackIn && *gGivingBackIn == window && FindKeyInputTarget(covered);
+  // A text field that the user taps takes the keys twice. If it has opened a view when it was told the first time, the
+  // second time would open one more, see ReleaseLateKeyInputTarget().
+  if(!taken && data.targetCheckPending)
+  {
+    Ui::View told = FindKeyInputTarget(Self());
+    taken         = told && told != GetWindowFocus(data, Self()) && FindInertItem(data, told);
+  }
+  if(taken) DALI_LOG_WARNING("Navigator: a view that a View opens over itself when it gets the focus back is ignored\n");
+  return taken;
 }
 
 bool NavigatorImpl::InStack(const std::vector<Ui::View>& stack, Ui::View view)

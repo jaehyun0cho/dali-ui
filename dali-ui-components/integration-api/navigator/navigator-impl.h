@@ -231,6 +231,8 @@ private:
 
   // True if the view can enter a stack.
   bool CanEnter(Ui::View view) const;
+  // True if a new view over covered would take the focus from the View to which a Navigator is just giving it back.
+  bool TakesFocusGivenBack(Dali::Actor covered) const;
 
   static bool InStack(const std::vector<Ui::View>& stack, Ui::View view);
   // True if the view is already in either the navigation or the modal stack.

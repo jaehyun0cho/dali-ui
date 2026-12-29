@@ -165,7 +165,13 @@ away from a view that it hides or removes, so key presses do not reach it.
 - **A covered view gets its focus back.** A view that is covered or removed gives up the
   focus. The View that had it is focused again when its view is current again, indicated or
   not: after a notice Dialog the user types on in the same field, whose input method opens.
-  The focus callbacks of that View run again then.
+  The focus callbacks of that View run again then. A date field that opens a picker in such a
+  callback does not open it again: an operation that would cover the View which is just
+  getting its focus back is ignored, so the user can leave the picker. Navigator does not
+  recognize an operation that the callback only starts later, from a timer or when data has
+  come. Such a field has to remember that its picker is open, from the moment it is shown
+  until the `HiddenSignal()` of the Dialog, or `PageDidDisappearSignal()`, and to open
+  nothing meanwhile.
 - **A key user gets focus in every new view.** The user works with keys from the first
   key that moves the focus or presses a View (direction keys, Tab, Page Up, Page Down, Home,
   End, Space, the execution key) until the next touch in the Window. Meanwhile the view that

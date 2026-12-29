@@ -2218,49 +2218,348 @@ int UtcDaliNavigatorFocusLossCallbackNavigatesP(void)
 
 // A text field makes itself the key-input target at the end of its tap handling, after its focus callback has run. If
 // that callback covers the field with a Dialog, as a date field that opens a picker does, the field does not keep the
-// keys behind the Dialog, and it has the focus again when the Dialog is dismissed.
+// keys behind the Dialog, and it has the focus again when the Dialog is dismissed. One tap opens one Dialog, although the
+// field is told of the focus at the tap, once more when it takes the keys, and when it has the focus again.
 int UtcDaliNavigatorFocusTappedFieldOpensDialogP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
   auto              focus = FocusManager::Get();
   for(bool animated : {false, true})
   {
-    ConnectionTracker tracker;
-    auto              navigator = NewPlacedNavigator(application);
-    View              page      = NewPage();
-    InputField        field     = InputField::New();
-    field.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 150.0f, 40.0f)));
-    page.Add(field);
-    auto dialog = Dialog::New();
-    View body   = NewPage();
-    AddButton(body);
-    dialog.SetBodyView(body);
-    DialogPostOptions options;
-    options.SetAnimated(animated);
-    bool armed = true;
-    focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+    for(bool ownSignal : {false, true})
     {
-      if(!armed || current != field) return;
-      armed = false;
-      dialog.Post(navigator, options);
-    });
+      ConnectionTracker tracker;
+      auto              navigator = NewPlacedNavigator(application);
+      View              page      = NewPage();
+      InputField        field     = InputField::New();
+      field.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 150.0f, 40.0f)));
+      page.Add(field);
+      Dialog   dialog;
+      unsigned opened = 0u;
+      auto     open   = [&]()
+      {
+        Dialog next = Dialog::New();
+        View   body = NewPage();
+        AddButton(body);
+        next.SetBodyView(body);
+        DialogPostOptions options;
+        options.SetAnimated(animated);
+        if(!next.Post(navigator, options)) return;
+        dialog = next;
+        ++opened;
+      };
+      if(ownSignal)
+      {
+        field.FocusChangedSignal().Connect(&tracker, [&open](View, bool gained)
+        {
+          if(gained) open();
+        });
+      }
+      else
+      {
+        focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+        {
+          if(current == field) open();
+        });
+      }
+      navigator.Push(page, false);
+
+      Tap(application, navigator, 20.0f, 20.0f);
+      DALI_TEST_EQUALS(opened, 1u, TEST_LOCATION);
+      DALI_TEST_EQUALS(navigator.GetModalStackCount(), 1u, TEST_LOCATION);
+      DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(field));
+      DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+      Advance(application);
+      PressKey(application, "a", "a");
+      DALI_TEST_CHECK(std::string(field.GetText().CStr()).empty());
+      DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(field));
+
+      dialog.Dismiss(animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == field);
+      DALI_TEST_CHECK(navigator.GetCurrentView() == page);
+      DALI_TEST_EQUALS(opened, 1u, TEST_LOCATION);
+      application.GetScene().Remove(navigator);
+    }
+  }
+  END_TEST;
+}
+
+// A View that opens a view over itself whenever it gets the focus, like a date field that opens a picker, opens one each
+// time the user goes there. When the picker leaves, the field has the focus again and is told so, but opens no new one,
+// so the user can go on. The picker can be a Dialog or a page, and the field can be outside the Navigator.
+int UtcDaliNavigatorFocusGivenBackOpensNothingP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  enum Picker
+  {
+    DIALOG,
+    PAGE,
+    DIALOG_FROM_OUTSIDE
+  };
+  for(auto picker : {DIALOG, PAGE, DIALOG_FROM_OUTSIDE})
+  {
+    for(bool ownSignal : {false, true})
+    {
+      ConnectionTracker tracker;
+      View              root = NewPage();
+      application.GetScene().Add(root);
+      auto navigator = Navigator::New();
+      root.Add(navigator);
+      View       home  = NewPage();
+      View       form  = NewPage();
+      TextButton h1    = AddButton(home);
+      TextButton date  = AddButton(picker == DIALOG_FROM_OUTSIDE ? root : form);
+      TextButton other = AddButton(form);
+      unsigned   told  = 0u;
+      auto       open  = [&]()
+      {
+        ++told;
+        View content = NewPage();
+        AddButton(content);
+        if(picker == PAGE)
+        {
+          navigator.Push(content, false);
+          return;
+        }
+        Dialog dialog = Dialog::New();
+        dialog.SetBodyView(content);
+        DialogPostOptions options;
+        options.SetAnimated(false);
+        dialog.Post(navigator, options);
+      };
+      auto close = [&]()
+      { return picker == PAGE ? navigator.Pop(false) : navigator.PopModal(false); };
+      if(ownSignal)
+      {
+        date.FocusChangedSignal().Connect(&tracker, [&open](View, bool gained)
+        {
+          if(gained) open();
+        });
+      }
+      else
+      {
+        focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+        {
+          if(current == date) open();
+        });
+      }
+      navigator.Push(home, false);
+      DALI_TEST_CHECK(FocusAsKeyUser(application, h1));
+      navigator.Push(form, false);
+      if(picker == DIALOG_FROM_OUTSIDE)
+      {
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+      }
+      else
+      {
+        // The date field is the first View of the form: it gets the focus with the form, and opens the picker.
+        DALI_TEST_EQUALS(told, 1u, TEST_LOCATION);
+        DALI_TEST_CHECK(navigator.GetCurrentView() != form);
+        DALI_TEST_CHECK(close());
+        DALI_TEST_CHECK(navigator.GetCurrentView() == form);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == date);
+      }
+
+      for(int visit = 0; visit < 2; ++visit)
+      {
+        DALI_TEST_CHECK(focus.SetCurrentFocusView(other));
+        told = 0u;
+        focus.SetCurrentFocusView(date);
+        DALI_TEST_EQUALS(told, 1u, TEST_LOCATION);
+        DALI_TEST_CHECK(navigator.GetCurrentView() != form);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() != date);
+        DALI_TEST_CHECK(close());
+        DALI_TEST_EQUALS(told, 2u, TEST_LOCATION);
+        DALI_TEST_CHECK(navigator.GetCurrentView() == form);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == date);
+        DALI_TEST_CHECK(IsIndicated(date));
+      }
+      application.GetScene().Remove(root);
+    }
+  }
+  END_TEST;
+}
+
+// A page that handles its keys itself opens a Dialog when it becomes the key-input target. When the Dialog leaves, the page
+// has the keys again and is told so, but opens no new Dialog.
+int UtcDaliNavigatorFocusKeysGivenBackOpenNothingP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              focus     = FocusManager::Get();
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View     player = NewPage();
+  unsigned told   = 0u;
+  navigator.Push(player, false);
+  player.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(!gained) return;
+    ++told;
+    Dialog dialog = Dialog::New();
+    dialog.SetBodyView(NewPage());
+    DialogPostOptions options;
+    options.SetAnimated(false);
+    dialog.Post(navigator, options);
+  });
+  for(unsigned visit = 0u; visit < 2u; ++visit)
+  {
+    told = 0u;
+    Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player);
+    DALI_TEST_EQUALS(told, 1u, TEST_LOCATION);
+    DALI_TEST_EQUALS(navigator.GetModalStackCount(), 1u, TEST_LOCATION);
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+    DALI_TEST_CHECK(navigator.PopModal(false));
+    DALI_TEST_EQUALS(told, 2u, TEST_LOCATION);
+    DALI_TEST_EQUALS(navigator.GetModalStackCount(), 0u, TEST_LOCATION);
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::ClearKeyInputTarget(player));
+  }
+
+  // A button of such a page has the focus as well. When the page has the keys back, the button gets the focus first and
+  // loses the keys to the page then. It opens a Dialog whenever it loses them, but none over the page that is just back.
+  View       page    = NewPage();
+  TextButton p1      = AddButton(page);
+  auto       cover   = Dialog::New();
+  unsigned   asked   = 0u;
+  cover.SetBodyView(NewPage());
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(p1));
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(page));
+  p1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(gained) return;
+    ++asked;
+    Dialog dialog = Dialog::New();
+    dialog.SetBodyView(NewPage());
+    dialog.Post(navigator, options);
+  });
+  DALI_TEST_CHECK(cover.Post(navigator, options));
+  cover.Dismiss(false);
+  DALI_TEST_EQUALS(asked, 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(page));
+  END_TEST;
+}
+
+// While a View is told that it has the focus again, only what that View opens over itself is ignored. Other views open as
+// usual: a Dialog that the View which loses the focus opens, one that another callback opens after the View has left its
+// page or closed all Dialogs, and one in another Window with independent focus.
+int UtcDaliNavigatorFocusGivenBackOpensOthersP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  enum Opener
+  {
+    LOSES_FOCUS,
+    AFTER_POP,
+    OTHER_WINDOW
+  };
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  auto newDialog = [](TextButton& button)
+  {
+    Dialog dialog = Dialog::New();
+    View   body   = NewPage();
+    button        = AddButton(body);
+    dialog.SetBodyView(body);
+    return dialog;
+  };
+  for(auto opener : {LOSES_FOCUS, AFTER_POP, OTHER_WINDOW})
+  {
+    ConnectionTracker tracker;
+    auto              navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    View home = NewPage();
+    View page = NewPage();
+    AddButton(home);
+    TextButton p1 = AddButton(page);
+    navigator.Push(home, false);
     navigator.Push(page, false);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, p1));
+    Window    sub;
+    Navigator host = navigator;
+    if(opener == OTHER_WINDOW)
+    {
+      sub = Window::New(PositionSize(0, 0, 480, 800), "navigator-other-window");
+      sub.Show();
+      host = Navigator::New();
+      sub.Add(host);
+      DALI_TEST_CHECK(focus.SetIndependentFocusEnabled(sub, true));
+      View       other = NewPage();
+      TextButton o1    = AddButton(other);
+      host.Push(other, false);
+      DALI_TEST_CHECK(focus.SetCurrentFocusView(o1));
+    }
 
-    Tap(application, navigator, 20.0f, 20.0f);
-    DALI_TEST_CHECK(!armed);
-    DALI_TEST_CHECK(dialog.IsPosted());
-    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(field));
-    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
-    Advance(application);
-    PressKey(application, "a", "a");
-    DALI_TEST_CHECK(std::string(field.GetText().CStr()).empty());
-    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(field));
-
-    dialog.Dismiss(animated);
-    Advance(application);
-    DALI_TEST_CHECK(focus.GetCurrentFocusView() == field);
+    TextButton first1;
+    TextButton second1;
+    Dialog     first  = newDialog(first1);
+    Dialog     second = newDialog(second1);
+    DALI_TEST_CHECK(first.Post(navigator, options));
+    DALI_TEST_CHECK(focus.GetCurrentFocusView(application.GetWindow()) == first1);
+    unsigned asked = 0u;
+    bool     shown = false;
+    auto     open  = [&]()
+    {
+      ++asked;
+      shown = second.Post(host, options);
+    };
+    first1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+    {
+      if(!gained && opener == LOSES_FOCUS) open();
+    });
+    p1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+    {
+      if(!gained) return;
+      if(opener == AFTER_POP) navigator.Pop(false);
+      if(opener == OTHER_WINDOW) open();
+    });
+    navigator.PageWillAppearSignal().Connect(&tracker, [&](Navigator, View appearing, bool)
+    {
+      if(opener == AFTER_POP && appearing == home) open();
+    });
+    first.Dismiss(false);
+    DALI_TEST_EQUALS(asked, 1u, TEST_LOCATION);
+    DALI_TEST_CHECK(shown);
+    DALI_TEST_EQUALS(host.GetModalStackCount(), 1u, TEST_LOCATION);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView(sub ? sub : application.GetWindow()) == second1);
+    second.Dismiss(false);
     application.GetScene().Remove(navigator);
   }
+
+  ConnectionTracker tracker;
+  auto              navigator = Navigator::New();
+  TextButton        outside   = TextButton::New("Outside");
+  TextButton        edit1;
+  TextButton        confirm1;
+  TextButton        result1;
+  Dialog            edit    = newDialog(edit1);
+  Dialog            confirm = newDialog(confirm1);
+  Dialog            result  = newDialog(result1);
+  bool              shown   = false;
+  application.GetScene().Add(navigator);
+  application.GetScene().Add(outside);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(edit.Post(navigator, options));
+  DALI_TEST_CHECK(confirm.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == confirm1);
+  edit1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(gained) navigator.Clear();
+  });
+  edit.HiddenSignal().Connect(&tracker, [&](Dialog, DialogDismissReason)
+  { shown = result.Post(navigator, options); });
+  confirm.Dismiss(false);
+  DALI_TEST_CHECK(shown);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == result1);
+  result.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
   END_TEST;
 }
 
@@ -6546,26 +6845,28 @@ int UtcDaliNavigatorFocusReentrantPopP(void)
   navigator.Push(pageA, false);
   DALI_TEST_CHECK(FocusByKey(a1));
   navigator.Push(pageB, false);
-  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  navigator.Push(pageC, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
   finished  = 0u;
   bool done = false;
   focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
   {
-    if(!done && current == a1)
+    if(!done && current == b1)
     {
       done = true;
-      navigator.Push(pageC, false);
+      navigator.Pop(false);
     }
   });
 
+  // The Pop started by the focus that page B gets back owns the transition; the outer Pop stops.
   navigator.Pop(false);
   DALI_TEST_CHECK(done);
-  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 2u, TEST_LOCATION);
-  DALI_TEST_CHECK(navigator.GetNavigationStackItem(0u) == pageA);
-  DALI_TEST_CHECK(navigator.GetNavigationStackItem(1u) == pageC);
-  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageA);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
   DALI_TEST_EQUALS(finished, 2u, TEST_LOCATION);
   DALI_TEST_CHECK(!pageB.GetParent());
+  DALI_TEST_CHECK(!pageC.GetParent());
   END_TEST;
 }
 
@@ -6631,26 +6932,28 @@ int UtcDaliNavigatorFocusReentrantPopModalP(void)
   navigator.Push(page, false);
   DALI_TEST_CHECK(FocusByKey(p1));
   navigator.PushModal(container1, false);
-  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  navigator.PushModal(container2, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d2);
   finished  = 0u;
   bool done = false;
   focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
   {
-    if(!done && current == p1)
+    if(!done && current == d1)
     {
       done = true;
-      navigator.PushModal(container2, false);
+      navigator.PopModal(false);
     }
   });
 
   navigator.PopModal(false);
   DALI_TEST_CHECK(done);
-  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 1u, TEST_LOCATION);
-  DALI_TEST_CHECK(navigator.GetModalStackItem(0u) == container2);
-  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d2);
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
   DALI_TEST_EQUALS(finished, 2u, TEST_LOCATION);
-  DALI_TEST_CHECK(focus.IsFocusGroup(container2));
+  DALI_TEST_CHECK(!focus.IsFocusGroup(container2));
   DALI_TEST_CHECK(!focus.IsFocusGroup(container1));
+  DALI_TEST_CHECK(!container1.GetParent());
+  DALI_TEST_CHECK(!container2.GetParent());
   END_TEST;
 }
 

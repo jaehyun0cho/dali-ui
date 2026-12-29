@@ -206,7 +206,10 @@ DialogContainer는 키로 조작하는 사용자의 focus를 Navigator 밖의 Vi
 View를 보여 주는 Navigator가 자신의 현재 View에 focus를 준다.
 화면에 표시되지 않는 Navigator는 focus를 주지 않는다.
 
-focus를 되돌리면 그 View의 focus callback이 다시 실행된다.
+focus를 되돌리면 그 View의 focus callback이 다시 실행된다. 그 callback이 자신을 가리게 될
+`Push()`·`PushModal()`·`Post()`를 호출하면 무시한다. focus를 받을 때마다 선택 화면을 여는 필드가
+선택 화면을 닫을 때마다 다시 여는 것을 막기 위해서다. callback이 나중에 시작하는 동작(타이머,
+데이터 도착)은 구별할 수 없으므로 application이 막아야 한다.
 Navigator가 준 focus를 표시할지는 FocusManager가 정한다. 입력 focus가 없는 Window에서는
 `Window::FocusChangedSignal()`에서 적어 둔 View를 그 Window의 focus로 보고 같은 규칙을 적용하며,
 FocusManager가 저장한 대상에 Window가 다시 활성화될 때 focus를 준다. 가려지거나 제거되는 항목

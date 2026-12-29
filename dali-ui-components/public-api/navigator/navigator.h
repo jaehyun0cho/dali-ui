@@ -50,7 +50,8 @@ class NavigatorImpl;
  *
  * Keyboard focus follows the current view:
  * - A view that is covered or removed gives up the focus. The View that had it is focused again when its view is
- *   current again.
+ *   current again. An operation that would cover the View which is just getting its focus back is ignored, so a field
+ *   that opens a picker in its focus callback opens it once.
  * - While the user works with keys, every view that becomes current gets the focus as soon as it has a View that
  *   takes it. The user works with keys from the first key that moves the focus or presses a View until the next
  *   touch. A user who touches gets no focus in a new view.
@@ -93,7 +94,8 @@ public: // Navigation stack
    * The covered view gives up the keyboard focus as described in the class description,
    * and its focused View is focused again when it is current again. With the default
    * transition, @p page fades in over the covered view; the covered view is hidden when
-   * the transition finishes.
+   * the transition finishes. The call is ignored, with a warning in the log, if it would
+   * cover the View which is just getting its focus back.
    * @SINCE_3_0.0
    * @param[in] page     The page view to show
    * @param[in] animated Whether to fade the transition (default true)
@@ -148,12 +150,13 @@ public: // Modal stack
   /**
    * @brief Pushes modal content (shown above the navigation stack).
    *
-   * Keyboard focus moves as for Push(). A DialogContainer is a focus group while it is
-   * in the modal stack, and the views it covers take no focus. It also takes the focus of
-   * a key user from a View outside the Navigator, and gives it back when it leaves. When
-   * animated, the content of a DialogContainer is reported to the screen reader as showing
-   * when the transition finishes. A plain View does not become the screen reader's
-   * navigation root; the content of a DialogContainer does.
+   * Keyboard focus moves as for Push(), and the call is ignored in the same case. A
+   * DialogContainer is a focus group while it is in the modal stack, and the views it
+   * covers take no focus. It also takes the focus of a key user from a View outside the
+   * Navigator, and gives it back when it leaves. When animated, the content of a
+   * DialogContainer is reported to the screen reader as showing when the transition
+   * finishes. A plain View does not become the screen reader's navigation root; the content
+   * of a DialogContainer does.
    * @SINCE_3_0.0
    * @param[in] modal    The modal content (e.g. a DialogContainer)
    * @param[in] animated Whether to fade the transition (default true)
