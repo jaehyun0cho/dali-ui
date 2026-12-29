@@ -1294,6 +1294,84 @@ int UtcDaliNavigatorSettleFinishesCallbackTransitionP(void)
   END_TEST;
 }
 
+// A callback that starts an animated navigation at every finish cannot keep an operation from returning. The operation
+// finishes the running transition and 16 more that callbacks start; the callbacks of the last finish can start none,
+// also after a callback of a transition specification has run in it.
+int UtcDaliNavigatorSettleBoundP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  NavigationTransitionSpec spec = NavigationTransitionSpec::New();
+  spec.SnapIncomingSignal().Connect(&tracker, [](View) {});
+  navigator.SetTransitionSpec(spec);
+  navigator.Push(View::New(), false);
+  navigator.Push(View::New(), false);
+  bool     armed    = false;
+  unsigned finished = 0u;
+  unsigned pushed   = 0u;
+  navigator.TransitionFinishedSignal().Connect(&tracker, [&](Navigator)
+  {
+    if(!armed) return;
+    ++finished;
+    if(finished > 100u) return;
+    const uint32_t before = navigator.GetNavigationStackCount();
+    navigator.Push(View::New(), true);
+    if(navigator.GetNavigationStackCount() > before) ++pushed;
+  });
+  navigator.Push(View::New(), true);
+  RenderMidTransition(application);
+  armed = true;
+
+  // Back finishes the running transition and those of 16 pages that the slot pushes, and then pops the top page.
+  DALI_TEST_CHECK(navigator.NavigateBack());
+  armed = false;
+  DALI_TEST_EQUALS(finished, 17u, TEST_LOCATION);
+  DALI_TEST_EQUALS(pushed, 16u, TEST_LOCATION);
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 18u, TEST_LOCATION);
+
+  // Navigation works again right away.
+  View extra = View::New();
+  navigator.Push(extra, false);
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 19u, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == extra);
+  END_TEST;
+}
+
+// A screen that closes itself: a slot of the finished transition takes the Navigator out of the Window and drops the
+// last handle, while Push() of that Navigator finishes the transition. Push() goes on with a Navigator that is still
+// alive, and returns.
+int UtcDaliNavigatorPushFromClosingScreenP(void)
+{
+  UiTestApplication application;
+  ConnectionTracker tracker;
+  Navigator         screen = Navigator::New();
+  application.GetScene().Add(screen);
+  View first  = View::New();
+  View second = View::New();
+  View third  = View::New();
+  screen.Push(first, false);
+  unsigned closed = 0u;
+  screen.TransitionFinishedSignal().Connect(&tracker, [&](Navigator)
+  {
+    if(!screen) return;
+    ++closed;
+    screen.Unparent();
+    screen.Reset();
+  });
+  screen.Push(second, true);
+  RenderMidTransition(application);
+
+  Navigator* handle = &screen;
+  handle->Push(third, true);
+  DALI_TEST_EQUALS(closed, 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(!screen);
+  application.SendNotification();
+  application.Render();
+  END_TEST;
+}
+
 // The key filter looks at the View that gets the key. A page that handles the keys itself makes itself the key-input
 // target when it appears, while the focus stays on a View outside the Navigator: during its transition it gets
 // neither Return nor Down, Back is delivered, and after the transition it gets the keys.

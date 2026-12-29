@@ -305,8 +305,10 @@ first, and so does removing the modal item that a running modal transition cover
 that finish, such as a `PageDidAppearSignal()` handler that posts a Dialog, starts another
 animated navigation, `Push()`, `Pop()`, `PushModal()`, `PopModal()` and `NavigateBack()`
 finish it as well before they go on. `NavigateBack()` then acts on the view that is current,
-so the Dialog takes the Back by its dismiss policy. A callback that starts an animated
-navigation every time a transition finishes keeps these operations from returning.
+so the Dialog takes the Back by its dismiss policy. An operation finishes at most 16
+transitions that such callbacks start in a row; the navigation that the callbacks of the
+last finish ask for, also `Post()` and `Dismiss()` of a Dialog, is ignored, and an error is
+logged.
 
 ---
 

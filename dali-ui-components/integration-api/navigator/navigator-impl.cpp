@@ -31,6 +31,7 @@
 #include <dali/devel-api/object/type-registry-helper.h>
 #include <dali/devel-api/object/type-registry.h>
 #include <dali/integration-api/adaptor-framework/adaptor.h>
+#include <dali/integration-api/debug.h>
 #include <dali/integration-api/scene.h>
 #include <dali/public-api/actors/actor.h>
 #include <dali/public-api/adaptor-framework/key.h>
@@ -54,6 +55,10 @@ namespace
 {
 constexpr float TRANSITION_DURATION = 0.25f; // seconds
 
+// How many transitions that callbacks start, each in the finish of the one before, an operation finishes before it
+// goes on.
+constexpr uint32_t MAX_SETTLED_TRANSITIONS = 16u;
+
 NavigationTransitionSpec::AnimatorSignalType& SelectAnimatorSignal(NavigationTransitionSpec& spec, bool byPop, bool isIncoming)
 {
   if(isIncoming)
@@ -68,22 +73,26 @@ NavigationTransitionSpec::SnapSignalType& SelectSnapSignal(NavigationTransitionS
   return isIncoming ? spec.SnapIncomingSignal() : spec.SnapOutgoingSignal();
 }
 
+// Navigation is refused while a scope with refuse set exists. A scope ends with the value from before it, so one
+// inside another leaves the outer one in force.
 class ScopedTransitionCallback
 {
 public:
-  explicit ScopedTransitionCallback(bool& active)
-  : mActive(active)
+  explicit ScopedTransitionCallback(bool& active, bool refuse = true)
+  : mActive(active),
+    mPrevious(active)
   {
-    mActive = true;
+    if(refuse) mActive = true;
   }
 
   ~ScopedTransitionCallback()
   {
-    mActive = false;
+    mActive = mPrevious;
   }
 
 private:
   bool& mActive;
+  bool  mPrevious;
 };
 
 using SavedFocus  = Internal::NavigatorModalData::SavedFocus;
@@ -340,12 +349,13 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
   {
     return;
   }
+  // A callback of a finish below may release the caller's last Navigator handle.
+  Ui::Navigator handle = GetHandle();
   SettleAllPendingTransitions();
 
   if(InAnyStack(page)) return;
 
-  Ui::Navigator handle = GetHandle();
-  Ui::View      prev   = NavTop();
+  Ui::View prev = NavTop();
   SaveCoveredFocus(*mModalData, Self(), prev);
   Dali::Ui::Extension::FocusManager::CancelTouchFocus(prev);
 
@@ -1312,11 +1322,20 @@ void NavigatorImpl::SettlePendingTransition()
 void NavigatorImpl::SettleAllPendingTransitions()
 {
   // A callback of the finish can start an animated navigation. The caller is about to start its own transition, which
-  // would stop that animation half-way, so it is finished too. This returns when no callback has started another one.
+  // would stop that animation half-way, so it is finished too. Callbacks that start one at every finish would keep
+  // this from returning: after MAX_SETTLED_TRANSITIONS of them the next finish runs with navigation refused, as inside
+  // a transition callback, so that its callbacks start none.
+  uint32_t finished = 0u;
   while(mTransition || mTxIncoming || mTxOutgoing)
   {
+    const bool               last = ++finished > MAX_SETTLED_TRANSITIONS;
+    ScopedTransitionCallback refuse(mInvokingTransitionCallback, last);
     AbortTransition();
     FinishTransition();
+    if(last)
+    {
+      DALI_LOG_ERROR("Navigator: callbacks started %u transitions in a row; the navigation that the callbacks of the last one asked for is ignored\n", MAX_SETTLED_TRANSITIONS);
+    }
   }
 }
 

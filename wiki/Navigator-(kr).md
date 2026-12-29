@@ -68,7 +68,7 @@ navigator.SetPageAccessibilityRootEnabled(false);
 - 터치 경계와 키 필터에는 `UiConfig`가 켜는 geometry hit-test가 필요하다.
 - 가려지는 View는 전환이 끝날 때까지 보이므로 기본 페이지 전환은 새 페이지가 그 위로 나타나는 fade이다. 가려지거나 제거되는 View는 그동안 포커스를 받지 않는다.
 
-`Push`, `Pop`, `PushModal`, `PopModal`, `Clear`는 진행 중인 전환을 먼저 끝내고, 진행 중인 모달 전환이 가리는 모달 항목을 제거할 때도 그 전환을 먼저 끝낸다. `InsertBefore`와 `Remove`로 최상위가 아닌 그 밖의 항목을 제거하는 것은 전환을 끝내지 않는다. 그 전환이 끝나면서 호출된 콜백(예: Dialog를 Post하는 `PageDidAppearSignal` 처리)이 또 다른 애니메이션 전환을 시작하면, `Push`, `Pop`, `PushModal`, `PopModal`, `NavigateBack`은 그 전환도 끝낸 뒤에 진행한다. `NavigateBack()`은 그 뒤의 현재 View에 적용되므로, 그렇게 Post된 Dialog가 닫기 정책에 따라 Back을 받는다. 전환이 끝날 때마다 애니메이션 전환을 새로 시작하는 콜백이 있으면 이 동작들은 반환하지 않는다.
+`Push`, `Pop`, `PushModal`, `PopModal`, `Clear`는 진행 중인 전환을 먼저 끝내고, 진행 중인 모달 전환이 가리는 모달 항목을 제거할 때도 그 전환을 먼저 끝낸다. `InsertBefore`와 `Remove`로 최상위가 아닌 그 밖의 항목을 제거하는 것은 전환을 끝내지 않는다. 그 전환이 끝나면서 호출된 콜백(예: Dialog를 Post하는 `PageDidAppearSignal` 처리)이 또 다른 애니메이션 전환을 시작하면, `Push`, `Pop`, `PushModal`, `PopModal`, `NavigateBack`은 그 전환도 끝낸 뒤에 진행한다. `NavigateBack()`은 그 뒤의 현재 View에 적용되므로, 그렇게 Post된 Dialog가 닫기 정책에 따라 Back을 받는다. 한 동작은 그런 콜백이 연달아 시작한 전환을 최대 16개까지 끝낸다. 마지막 전환이 끝날 때의 콜백이 요청한 탐색(Dialog의 `Post()`와 `Dismiss()` 포함)은 무시되고 오류 로그가 남는다.
 
 DialogContainer의 전환·snap 콜백 대상은 **콘텐츠 View**다. spec 등록 키와 페이지 신호 대상은 계속 Container이며, Container 자체의 위치·크기는 전환하지 않는다. scrim은 같은 Animation에서 독립적인 linear fade를 사용한다. duration 설정을 따르며 기본 시간은 0.25초다. 콜백이 더 긴 속성 애니메이션을 추가하면 전체 완료는 그 종료까지 기다린다. 일반 페이지와 Container가 아닌 모달의 대상은 변경하지 않는다. 기존 콜백 형식과 keyframe은 유지하며 ViewAnimationSpec API는 추가하지 않는다.
 
