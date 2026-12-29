@@ -448,6 +448,10 @@ view.ClickedSignal().Connect(&tracker, [](View v, const InputEvent& event) {
 });
 ```
 
+누름은 View가 포커스를 가진 동안 키를 누를 때 시작됩니다. 키로 페이지를 연 경우처럼 실행 키를
+누르고 있는 동안 포커스가 다른 View로 옮겨지면, 그 키를 뗄 때까지 반복 이벤트는 그 View를 누르지
+않습니다. 반복 이벤트를 구별해 주는 플랫폼(`KeyEvent::IsRepeat()`)이 필요합니다.
+
 롱프레스 처리는 기본적으로 활성화됩니다. Signal handler 연결을 유지한 채 touch와 key
 `LongPressedSignal` 전달을 모두 일시 중지하려면 `SetLongPressEnabled(false)`를 사용합니다.
 Tap/click은 `SetClickable()`로 독립적으로 제어합니다.

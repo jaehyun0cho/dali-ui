@@ -466,6 +466,11 @@ view.ClickedSignal().Connect(&tracker, [](View v, const InputEvent& event) {
 });
 ```
 
+A press starts with a key that goes down while the View has the focus. If the focus moves to a
+View while the execution key is held down, for example because the key opened a page, the
+repeated events of that key press nothing there until the key has been released. This needs a
+platform that marks repeated events (`KeyEvent::IsRepeat()`).
+
 Long-press handling is enabled by default. Use `SetLongPressEnabled(false)` to pause both touch
 and key `LongPressedSignal` delivery without disconnecting handlers; `SetClickable()` continues to
 control tap/click independently.

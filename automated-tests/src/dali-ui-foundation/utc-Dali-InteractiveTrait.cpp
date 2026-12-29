@@ -1733,6 +1733,46 @@ int UtcDaliInteractiveTraitKeyEventOnPressPolicyReleasesPressedStateP(void)
   END_TEST;
 }
 
+// A key that went down while another View got the keys and is still held presses nothing: its repeats neither press the
+// View nor click it, and its release clicks nothing. A repeat of a key that pressed the View changes nothing, as before.
+int UtcDaliInteractiveTraitKeyRepeatWithoutPressP(void)
+{
+  UiTestApplication application;
+  View              view        = CreateInteractiveView(application);
+  InteractiveTrait  interactive = view.AsInteractive();
+  unsigned          clicks      = 0u;
+  interactive.ClickedSignal().Connect(&application, [&clicks](View, InputEvent)
+  { ++clicks; });
+  FocusManager::Get().SetCurrentFocusView(view);
+  application.SendNotification();
+  application.Render();
+
+  Dali::Integration::KeyEvent down(
+    "Return", "", "", 0, 0, 100, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::NONE, Device::Subclass::NONE);
+  Dali::Integration::KeyEvent repeat = down;
+  repeat.isRepeat                    = true;
+  Dali::Integration::KeyEvent up(
+    "Return", "", "", 0, 0, 120, Dali::Integration::KeyEvent::UP, "", "", Device::Class::NONE, Device::Subclass::NONE);
+  for(auto policy : {KeyClickPolicy::ON_PRESS, KeyClickPolicy::ON_RELEASE})
+  {
+    interactive.SetKeyClickPolicy(policy);
+    clicks = 0u;
+    application.ProcessEvent(repeat);
+    application.ProcessEvent(repeat);
+    DALI_TEST_CHECK(!interactive.IsPressed());
+    application.ProcessEvent(up);
+    DALI_TEST_EQUALS(clicks, 0u, TEST_LOCATION);
+
+    application.ProcessEvent(down);
+    application.ProcessEvent(repeat);
+    DALI_TEST_CHECK(interactive.IsPressed());
+    application.ProcessEvent(up);
+    DALI_TEST_CHECK(!interactive.IsPressed());
+    DALI_TEST_EQUALS(clicks, 1u, TEST_LOCATION);
+  }
+  END_TEST;
+}
+
 int UtcDaliInteractiveTraitKeyEventDisabledPolicyP(void)
 {
   UiTestApplication application;

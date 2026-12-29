@@ -299,6 +299,9 @@ bool InteractiveTraitImpl::HandleKeyPressed(View view, InputEvent event)
   const Dali::String& keyName = event.GetKeyEvent().GetKeyName();
   if(IsExecutionKey(keyName))
   {
+    // The key went down while another View got the keys, and is still held: it presses nothing here.
+    if(event.GetKeyEvent().IsRepeat() && !mPressedExecutionKey) return true;
+
     RecordPressedExecutionKey(keyName);
     SetPressedInternal(true, event);
 

@@ -19,9 +19,12 @@
 #include <iostream>
 #include <dali.h>
 #include <dali-ui-foundation/dali-ui-foundation.h>
+#include <dali-ui-foundation/extension-api/view.h>
+#include <dali-ui-components/dali-ui-components.h>
 #include <dali-ui-components/public-api/dialog/dialog-container.h>
 #include <dali-ui-components/public-api/navigator/navigator.h>
 #include <dali-ui-test-suite-utils.h>
+#include <dali/integration-api/events/key-event-integ.h>
 #include <test-gesture-generator.h>
 
 using namespace Dali;
@@ -83,6 +86,41 @@ bool DispatchesKeys(View view)
 bool IsVisible(Actor actor)
 {
   return actor.GetProperty<bool>(Actor::Property::VISIBLE);
+}
+
+// A button of 60x40 at (0, y), so that the direction keys move between the buttons of a page.
+TextButton AddButton(View page, float y)
+{
+  TextButton button = TextButton::New("Button");
+  button.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, y, 60.0f, 40.0f)));
+  page.Add(button);
+  return button;
+}
+
+// One key event; text is the string that the key types.
+Dali::Integration::KeyEvent MakeKey(const char* name, Dali::Integration::KeyEvent::State state, const char* text = "")
+{
+  return Dali::Integration::KeyEvent(name, "", text, 0, 0, 100, state, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+}
+
+// Presses and releases a key.
+void PressKey(UiTestApplication& application, const char* name, const char* text = "")
+{
+  application.ProcessEvent(MakeKey(name, Dali::Integration::KeyEvent::DOWN, text));
+  application.ProcessEvent(MakeKey(name, Dali::Integration::KeyEvent::UP, text));
+}
+
+// Focuses view and indicates it, which is the state FocusManager gives focus that keys move.
+bool FocusByKey(View view)
+{
+  if(!FocusManager::Get().SetCurrentFocusView(view)) return false;
+  Dali::Ui::Extension::View::SetState(GetImpl(view), ViewState::FOCUS_INDICATED, true);
+  return true;
+}
+
+bool IsPressed(View view)
+{
+  return view.GetState().Contains(ViewState::PRESSED);
 }
 } // namespace
 
@@ -1377,5 +1415,56 @@ int UtcDaliNavigatorTransitionBlockedChildLeavesP(void)
   DALI_TEST_CHECK(IsSensitive(pageB));
   DALI_TEST_CHECK(DispatchesKeys(pageB));
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+  END_TEST;
+}
+
+// A key that stays down while the focus goes on to the next view presses nothing there: a View that was opened by a press
+// is not operated by that same press.
+int UtcDaliNavigatorHeldKeyPressesNothingInNextViewP(void)
+{
+  UiConfig config = Components::UiConfig::New();
+  config.SetKeyClickPolicy(KeyClickPolicy::ON_PRESS);
+  UiTestApplication application(config);
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    View       page         = AbsoluteLayout::New();
+    TextButton remove       = AddButton(page, 0.0f);
+    auto       dialog       = Dialog::New();
+    View       body         = AbsoluteLayout::New();
+    TextButton confirm      = AddButton(body, 0.0f);
+    unsigned   confirmed    = 0u;
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    dialog.SetBodyView(body);
+    remove.ClickedSignal().Connect(&tracker, [&](View, InputEvent)
+    { dialog.Post(navigator, options); });
+    confirm.ClickedSignal().Connect(&tracker, [&confirmed](View, InputEvent)
+    { ++confirmed; });
+    navigator.Push(page, false);
+    DALI_TEST_CHECK(FocusByKey(remove));
+
+    auto held = MakeKey("Return", Dali::Integration::KeyEvent::DOWN);
+    application.ProcessEvent(held);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == confirm);
+    held.isRepeat = true;
+    application.ProcessEvent(held);
+    Advance(application);
+    application.ProcessEvent(held);
+    DALI_TEST_CHECK(!IsPressed(confirm));
+    application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::UP));
+    DALI_TEST_EQUALS(confirmed, 0u, TEST_LOCATION);
+    DALI_TEST_CHECK(dialog.IsPosted());
+
+    PressKey(application, "Return");
+    DALI_TEST_EQUALS(confirmed, 1u, TEST_LOCATION);
+    navigator.Clear();
+    tracker.DisconnectAll();
+  }
   END_TEST;
 }
