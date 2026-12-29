@@ -268,25 +268,36 @@ navigator.SetPageTransitionAnimationEnabled(false);   // Affects Push/Pop.
 navigator.SetModalTransitionAnimationEnabled(false);  // Affects PushModal/PopModal.
 ```
 
-While an animated transition plays, the Views inside the Navigator take no touch or key
-input. Navigator turns off the `SENSITIVE` and `DISPATCH_KEY_EVENTS` properties of its
-children and takes their touches itself, so Views behind the Navigator do not receive them
-either (with geometry hit-testing, which `UiConfig` enables); the saved values return when
-the transition finishes or the child leaves the Navigator. While the focused View is inside
-the Navigator, no View receives a key event, not even the Navigator or the Views around it;
-only the Window's `KeyEventSignal` does. A Back handler connected there can call
-`NavigateBack()` during a transition: the running transition finishes at once and the next
-one starts. `Push()`, `Pop()`, `PushModal()`, `PopModal()` and `Clear()` also finish it at
-once, and so does removing the modal item that a running modal transition covers;
+While an animated transition plays:
+
+- The Views in the Navigator take no touch. Navigator sets `SENSITIVE` of its children to
+  false and takes their touches itself, so the Views behind it get none either. The previous
+  values come back when the transition finishes or the child leaves the Navigator. A touch
+  that began before the transition goes on to its View.
+- Keys that move focus or operate a View do nothing: the direction keys, Tab, Page Up,
+  Page Down, Home, End, Space and the execution key, and in an `InputField` or `InputEditor`
+  also the keys that type or erase text. No highlight appears or moves. An execution key
+  that is still held down when the transition finishes presses no View of the new view (see
+  [Focus & Key](Focus-&-Key.md#interactiveview-clicked--longpressed-signals-from-keys)).
+- Back and all other keys are delivered as usual: to the focused View, its ancestors, then
+  the Window. A Back handler at any of them can call `NavigateBack()`; the running
+  transition finishes at once and the next one starts.
+- While the View that gets the keys is outside the Navigator, for example a focused tab bar
+  next to it, every key works as usual. An arrow key pressed there can move the focus into
+  the view that is becoming current.
+- The touch boundary and the key filter need geometry hit-testing, which `UiConfig` enables.
+- A covered view stays visible until the transition finishes, so the default page
+  transition fades the new page in over it. The view that is covered or removed takes no
+  focus meanwhile.
+
+`Push()`, `Pop()`, `PushModal()`, `PopModal()` and `Clear()` finish a running transition
+first, and so does removing the modal item that a running modal transition covers;
 `InsertBefore()` and `Remove()` of any other item below the top do not. If a callback of
 that finish, such as a `PageDidAppearSignal()` handler that posts a Dialog, starts another
 animated navigation, `Push()`, `Pop()`, `PushModal()`, `PopModal()` and `NavigateBack()`
 finish it as well before they go on. `NavigateBack()` then acts on the view that is current,
 so the Dialog takes the Back by its dismiss policy. A callback that starts an animated
-navigation every time a transition finishes keeps these operations from returning. A covered
-view stays visible until the transition finishes, so the default page transition fades the
-new page in over it, and the view that is covered or removed takes no focus while the
-transition plays.
+navigation every time a transition finishes keeps these operations from returning.
 
 ---
 

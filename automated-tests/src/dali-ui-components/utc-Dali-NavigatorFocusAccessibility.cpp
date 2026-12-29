@@ -84,13 +84,6 @@ void PressEscape(UiTestApplication& application)
   application.ProcessEvent(keyUp);
 }
 
-void PressRight(UiTestApplication& application)
-{
-  Dali::Integration::KeyEvent keyDown(
-    "Right", "", "", 0, 0, 100, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::NONE, Device::Subclass::NONE);
-  application.ProcessEvent(keyDown);
-}
-
 // Focuses view and indicates it, which is the state FocusManager gives focus that keys move.
 bool FocusByKey(View view)
 {
@@ -2134,7 +2127,7 @@ int UtcDaliNavigatorPageAccessibilityRootPlainModalP(void)
   END_TEST;
 }
 
-// During a transition the Views inside the Navigator get no keys, but the Window does: a Back handler navigates, and
+// An application that handles Back only at the Window keeps working during a transition: its handler navigates, and
 // a second Back during the Pop transition finishes it and pops again.
 int UtcDaliNavigatorFocusTransitionKeysReachWindowP(void)
 {
@@ -2193,7 +2186,8 @@ int UtcDaliNavigatorFocusTransitionKeysReachWindowP(void)
   END_TEST;
 }
 
-// The covered page stays visible during the transition, but a direction key does not move focus into it.
+// The covered page stays visible during the transition, but takes no focus: a request from code is refused, and a
+// direction key pressed outside the Navigator passes it by.
 int UtcDaliNavigatorFocusLeavingPageTakesNoFocusP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
@@ -2203,6 +2197,10 @@ int UtcDaliNavigatorFocusLeavingPageTakesNoFocusP(void)
   navigator.SetRequestedWidth(200.0f);
   navigator.SetRequestedHeight(200.0f);
   application.GetScene().Add(navigator);
+  TextButton outside = TextButton::New("Outside");
+  outside.SetPivot(Pivot::TOP_LEFT);
+  outside.SetParentOrigin(ParentOrigin::TOP_LEFT);
+  application.GetScene().Add(outside);
   auto       focus = FocusManager::Get();
   View       pageA = NewPage();
   View       pageB = NewPage();
@@ -2210,22 +2208,33 @@ int UtcDaliNavigatorFocusLeavingPageTakesNoFocusP(void)
   TextButton b1    = AddButton(pageB);
   a1.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(120.0f, 0.0f, 60.0f, 40.0f)));
   b1.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 60.0f, 40.0f)));
+  auto layout = [&]()
+  {
+    navigator.Measure(200, 200);
+    navigator.Arrange(LayoutRect(0, 0, 200, 200));
+    outside.Measure(60, 40);
+    outside.Arrange(LayoutRect(220, 0, 60, 40));
+  };
   navigator.Push(pageA, false);
-  navigator.Measure(200, 200);
-  navigator.Arrange(LayoutRect(0, 0, 200, 200));
+  layout();
   Advance(application);
   DALI_TEST_CHECK(FocusByKey(a1));
 
   navigator.Push(pageB, true);
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
-  navigator.Measure(200, 200);
-  navigator.Arrange(LayoutRect(0, 0, 200, 200));
+  layout();
   application.SendNotification();
   application.Render(16);
   application.SendNotification();
   DALI_TEST_CHECK(pageA.IsVisible());
   DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
-  PressRight(application);
+  DALI_TEST_CHECK(!focus.SetCurrentFocusView(a1));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  // The button of the covered page is the nearest one on the left, and is passed by.
+  DALI_TEST_CHECK(FocusByKey(outside));
+  Dali::Integration::KeyEvent keyDown(
+    "Left", "", "", 0, 0, 100, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::NONE, Device::Subclass::NONE);
+  application.ProcessEvent(keyDown);
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
 
   Advance(application);
@@ -2381,9 +2390,6 @@ int UtcDaliNavigatorTransitionDestroyRestoresInputP(void)
   DALI_TEST_CHECK(pageA.GetProperty<bool>(Actor::Property::SENSITIVE));
   DALI_TEST_CHECK(pageB.GetProperty<bool>(Actor::Property::SENSITIVE));
   DALI_TEST_CHECK(container.GetProperty<bool>(Actor::Property::SENSITIVE));
-  DALI_TEST_CHECK(pageA.GetProperty<bool>(View::Property::DISPATCH_KEY_EVENTS));
-  DALI_TEST_CHECK(pageB.GetProperty<bool>(View::Property::DISPATCH_KEY_EVENTS));
-  DALI_TEST_CHECK(container.GetProperty<bool>(View::Property::DISPATCH_KEY_EVENTS));
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(pageB.IsAllowDescendantFocusEnabled());
 

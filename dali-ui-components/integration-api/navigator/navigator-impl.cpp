@@ -22,13 +22,18 @@
 // EXTERNAL INCLUDES
 #include <dali-ui-foundation/extension-api/focus-manager.h>
 #include <dali-ui-foundation/extension-api/view.h>
+#include <dali-ui-foundation/public-api/configuration/ui-config.h>
 #include <dali-ui-foundation/public-api/focus-manager/focus-manager.h>
 #include <dali-ui-foundation/public-api/layouts/absolute-layout-manager.h>
 #include <dali-ui-foundation/public-api/layouts/layout-types.h>
+#include <dali-ui-foundation/public-api/views/text-controls/input-editor.h>
+#include <dali-ui-foundation/public-api/views/text-controls/input-field.h>
 #include <dali/devel-api/object/type-registry-helper.h>
 #include <dali/devel-api/object/type-registry.h>
 #include <dali/integration-api/adaptor-framework/adaptor.h>
+#include <dali/integration-api/scene.h>
 #include <dali/public-api/actors/actor.h>
+#include <dali/public-api/adaptor-framework/key.h>
 #include <dali/public-api/adaptor-framework/window.h>
 #include <dali/public-api/common/unique-ptr.h>
 #include <dali/public-api/object/property.h>
@@ -286,6 +291,33 @@ void RestoreInertItem(Internal::NavigatorModalData& data, Ui::View item)
   records.erase(std::remove_if(records.begin(), records.end(), [&item](const InertItem& inert)
   { return inert.item.GetHandle() == item; }),
                 records.end());
+}
+
+// True for a key that moves or starts focus (the keys that FocusManager acts on, and those with which ScrollView and
+// RecyclerView scroll) or that presses a View.
+bool IsFocusOrPressKey(const Dali::KeyEvent& event)
+{
+  const Dali::String& name    = event.GetKeyName();
+  const Dali::String& logical = event.GetLogicalKey();
+  for(const char* key : {"Left", "Right", "Up", "Down", "Prior", "Next", "Page_Up", "Page_Down", "Home", "End", "Tab", "space", "", "Return"})
+  {
+    if(name == key) return true;
+  }
+  for(const char* key : {"KP_Left", "KP_Right", "KP_Up", "KP_Down", "KP_Prior", "KP_Next", "KP_Enter"})
+  {
+    if(logical == key) return true;
+  }
+  return Ui::UiConfig::HasCurrent() && Ui::UiConfig::GetCurrent().GetExecutionKeyPredicate()(name);
+}
+
+// True for a key that types or erases text in a text field. Elsewhere digits and letters are keys that the
+// application handles, as hot keys for example.
+bool IsTextKey(const Dali::KeyEvent& event)
+{
+  const Dali::String& text = event.GetKeyString();
+  const auto          code = event.GetKeyCode();
+  return code == Dali::DALI_KEY_BACKSPACE || code == Dali::DALI_KEY_DELETE ||
+         (!text.Empty() && static_cast<unsigned char>(text[0u]) >= 0x20u && text[0u] != 0x7f);
 }
 
 // A held DialogContainer that is leaving stays held until it has left the Navigator.
@@ -992,6 +1024,56 @@ void NavigatorImpl::SyncPageAccessibilityRoot()
 void NavigatorImpl::OnNavigatorSceneVisibilityChanged(Actor, bool)
 {
   SyncPageAccessibilityRoot();
+  SyncSceneConnections();
+}
+
+void NavigatorImpl::SyncSceneConnections()
+{
+  // The slots on the Scene exist only while they are needed and the Navigator is shown there. They have a tracker of
+  // their own, so they can be dropped without the Scene, which cannot be reached once the Navigator has left it.
+  auto& data = *mModalData;
+  data.sceneTracker.DisconnectAll();
+  // Self() is never used while the Navigator is being destroyed.
+  if(data.destroying) return;
+  Dali::Actor self  = Self();
+  auto        scene = self.IsOnSceneVisible() ? Dali::Integration::Scene::Get(self) : Dali::Integration::Scene();
+  // Without geometry hit-testing the last slot of the signal decides alone, so Navigator's answer would undo a key
+  // that another slot consumed: the keys are not filtered then.
+  if(scene && data.inputBlocked && scene.IsGeometryHittestEnabled())
+  {
+    scene.InterceptKeyEventSignal().Connect(&data.sceneTracker, [this](Dali::KeyEvent event)
+    { return OnSceneKeyEvent(event); });
+  }
+  else
+  {
+    data.droppedKeys.clear();
+  }
+}
+
+bool NavigatorImpl::OnSceneKeyEvent(Dali::KeyEvent event)
+{
+  Dali::Window window  = Dali::Window::Get(Self());
+  auto         manager = window ? Ui::FocusManager::Get() : Ui::FocusManager();
+  if(!manager) return false;
+  // The View that gets the keys: the focused one, or, while the focus is not in the Navigator, a View in it that the
+  // application made the key-input target.
+  Ui::View receiver = manager.GetCurrentFocusView(window);
+  if(!IsWithin(receiver, Self()))
+  {
+    if(Ui::View target = FindKeyInputTarget(Self())) receiver = target;
+  }
+  // While an animated transition plays, a key that moves focus or operates the View that gets it does nothing. Back
+  // and every other key are delivered as usual, and so is every key that a View outside the Navigator gets.
+  if(receiver && !IsWithin(receiver, Self())) return false;
+  auto&      dropped = mModalData->droppedKeys;
+  const auto record  = std::find(dropped.begin(), dropped.end(), event.GetKeyName());
+  // A release is dropped only with its press, so no View stays pressed by a key that went down before the transition.
+  if(event.GetState() == Dali::KeyEvent::UP) return record != dropped.end();
+  const bool typing = Ui::InputField::DownCast(receiver) || Ui::InputEditor::DownCast(receiver);
+  if(!IsFocusOrPressKey(event) && !(typing && IsTextKey(event))) return false;
+  // A repeat can belong to such a key: it is dropped, and the release is still delivered.
+  if(!event.IsRepeat() && record == dropped.end()) dropped.push_back(event.GetKeyName());
+  return true;
 }
 
 NavigatorImpl::TransitionView NavigatorImpl::CaptureTransitionView(Ui::View view) const
@@ -1221,8 +1303,8 @@ void NavigatorImpl::SettleAllPendingTransitions()
 
 bool NavigatorImpl::BlockTransitionInput()
 {
-  // No child takes touch or key input while a transition plays. The Navigator takes their touches itself, so no View
-  // behind it gets them. A write can run callbacks; returns false if a navigation started there.
+  // No child takes touch while a transition plays. The Navigator takes their touches itself, so no View behind it
+  // gets them, and it filters the keys. A write can run callbacks; returns false if a navigation started there.
   auto&       data         = *mModalData;
   const auto  transitionId = data.transitionId;
   Dali::Actor self         = Self();
@@ -1232,6 +1314,7 @@ bool NavigatorImpl::BlockTransitionInput()
     data.touchPropagationBlocked = self.IsTouchPropagationBlocked();
     self.SetTouchPropagationBlocked(true);
   }
+  SyncSceneConnections();
   std::vector<Dali::Actor> children;
   for(uint32_t index = 0u; index < self.GetChildCount(); ++index)
   {
@@ -1239,23 +1322,12 @@ bool NavigatorImpl::BlockTransitionInput()
   }
   for(auto& child : children)
   {
-    Ui::View   childView = Ui::View::DownCast(child);
-    auto&      records   = data.blockedInput;
-    const bool saved     = std::any_of(records.begin(), records.end(), [&child](const BlockedInput& blocked)
-        { return blocked.child.GetHandle() == child; });
-    // A record left by a transition that a callback interrupted keeps the values from before that transition.
-    if(!saved)
-    {
-      records.push_back({child, child.GetProperty<bool>(Dali::Actor::Property::SENSITIVE),
-                         !childView || childView.GetProperty<bool>(Ui::View::Property::DISPATCH_KEY_EVENTS)});
-    }
+    auto&      records = data.blockedInput;
+    const bool saved   = std::any_of(records.begin(), records.end(), [&child](const BlockedInput& blocked)
+      { return blocked.child.GetHandle() == child; });
+    // A record left by a transition that a callback interrupted keeps the value from before that transition.
+    if(!saved) records.push_back({child, child.GetProperty<bool>(Dali::Actor::Property::SENSITIVE)});
     child.SetProperty(Dali::Actor::Property::SENSITIVE, false);
-    if(transitionId != data.transitionId) return false;
-    // A callback of that write can take the child out of the Navigator, which gives its settings back and ends its
-    // record. The second setting is turned off only while the record that restores it exists.
-    if(std::none_of(records.begin(), records.end(), [&child](const BlockedInput& blocked)
-    { return blocked.child.GetHandle() == child; })) continue;
-    if(childView) childView.SetProperty(Ui::View::Property::DISPATCH_KEY_EVENTS, false);
     if(transitionId != data.transitionId) return false;
   }
   return true;
@@ -1263,7 +1335,7 @@ bool NavigatorImpl::BlockTransitionInput()
 
 void NavigatorImpl::ReleaseTransitionInput()
 {
-  // Gives the children and the Navigator the input settings they had before the transition.
+  // Gives the children and the Navigator the input settings they had before the transition, and ends the key filter.
   auto&      data         = *mModalData;
   const auto transitionId = data.transitionId;
   if(data.inputBlocked)
@@ -1271,6 +1343,7 @@ void NavigatorImpl::ReleaseTransitionInput()
     data.inputBlocked = false;
     // Self() is never used while the Navigator is being destroyed.
     if(!data.destroying) Self().SetTouchPropagationBlocked(data.touchPropagationBlocked);
+    SyncSceneConnections();
   }
   auto records = data.blockedInput;
   for(auto& record : records)
@@ -1293,14 +1366,10 @@ void NavigatorImpl::RestoreChildInput(Dali::Actor child)
     { return blocked.child.GetHandle() == child; });
   if(record == records.end()) return;
   const bool sensitive    = record->sensitive;
-  const bool dispatch     = record->dispatchKeyEvents;
   const auto transitionId = data.transitionId;
-  // The record stays until both values are back: a navigation that a callback of a write starts restores this child
-  // itself and saves its values from before, so this one stops.
+  // The record stays until the value is back: a navigation that a callback of the write starts restores this child
+  // itself and saves its value from before, so this one stops.
   child.SetProperty(Dali::Actor::Property::SENSITIVE, sensitive);
-  if(transitionId != data.transitionId) return;
-  Ui::View childView = Ui::View::DownCast(child);
-  if(childView) childView.SetProperty(Ui::View::Property::DISPATCH_KEY_EVENTS, dispatch);
   if(transitionId != data.transitionId) return;
   records.erase(std::remove_if(records.begin(), records.end(), [&child](const BlockedInput& blocked)
   { return blocked.child.GetHandle() == child; }),
@@ -1420,6 +1489,7 @@ void NavigatorImpl::OnChildRemove(Actor& child)
 void NavigatorImpl::OnDestroy()
 {
   mModalData->destroying = true;
+  SyncSceneConnections(); // Drops the slots on the Scene.
   // Application-owned containers get their focus-group setting back.
   auto modals = mModalStack;
   for(auto& modal : modals)

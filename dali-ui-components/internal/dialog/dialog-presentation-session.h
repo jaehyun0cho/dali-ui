@@ -19,6 +19,7 @@
 #include <dali-ui-components/public-api/dialog/dialog-container.h>
 #include <dali-ui-components/public-api/dialog/dialog.h>
 #include <dali-ui-components/public-api/navigator/navigator.h>
+#include <dali/public-api/common/dali-string.h>
 #include <dali/public-api/object/weak-handle.h>
 #include <dali/public-api/signals/connection-tracker.h>
 #include <memory>
@@ -105,12 +106,11 @@ struct NavigatorModalData
     bool             allowDescendantFocus{true};
     bool             focusable{false};
   };
-  // A child's input settings from before an animated transition turned them off.
+  // A child's SENSITIVE setting from before an animated transition turned it off.
   struct BlockedInput
   {
     WeakHandle<Actor> child;
     bool              sensitive{true};
-    bool              dispatchKeyEvents{true};
   };
   // A DialogContainer whose content is reported as showing only when the transition that shows it finishes.
   struct HeldShowing
@@ -129,8 +129,10 @@ struct NavigatorModalData
   std::vector<BlockedInput>                               blockedInput;
   std::vector<HeldShowing>                                heldShowing;
   WeakHandle<View>                                        leavingItem;                    // The item a playing transition covers or removes; it takes no focus.
-  bool                                                    inputBlocked{false};            // Whether the Navigator takes the touches of its children.
+  bool                                                    inputBlocked{false};            // Whether an animated transition plays: the Navigator takes touches and filters keys.
   bool                                                    touchPropagationBlocked{false}; // The Navigator's own setting from before.
+  std::vector<Dali::String>                               droppedKeys;                    // The keys whose press the transition's key filter dropped.
+  ConnectionTracker                                       sceneTracker;                   // The slots on the Scene of the Navigator.
   WeakHandle<View>                                        accessibilityRoot;              // The page registered as the Window's default label.
   bool                                                    pageAccessibilityRootEnabled{true};
 };

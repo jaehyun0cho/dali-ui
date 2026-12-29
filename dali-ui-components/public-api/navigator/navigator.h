@@ -49,22 +49,11 @@ class NavigatorImpl;
  * shown above the navigation stack and dismissed via NavigateBack or by tapping
  * a DialogContainer's scrim.
  *
- * While an animated transition plays, the Views inside the Navigator take no touch or key input:
- * Navigator turns off the SENSITIVE and DISPATCH_KEY_EVENTS properties of its children, takes their
- * touches itself so that no View behind it receives them (with geometry hit-testing, which UiConfig
- * enables), and restores the saved values when the transition finishes or the child leaves the Navigator.
- * While the focused View is inside the Navigator, no View receives a key event, not even the Navigator or
- * the Views around it; only the Window's KeyEventSignal does, so a Back key handler connected there can
- * call NavigateBack() during a transition. Push(), Pop(), PushModal(), PopModal() and Clear(), and the
- * operations built on them such as NavigateBack(), finish the running transition at once, and so does
- * removing the modal item that a running modal transition covers; InsertBefore() and Remove() of any other
- * item below the top do not. If a callback of that finish starts another animated navigation, Push(),
- * Pop(), PushModal(), PopModal() and NavigateBack() finish it as well before they go on, so no transition
- * is left half-way; NavigateBack() then acts on the view that is current after that, for example a Dialog
- * that the callback posted. A callback that starts an animated navigation every time a transition finishes
- * therefore keeps these operations from returning. The view that a transition covers or removes takes no
- * focus while it plays, and a covered view is hidden only when the transition finishes, so the screen
- * reader moves to the new view after the transition.
+ * While an animated transition plays, the Views in the Navigator take no touch, and keys that move focus or
+ * operate a View do nothing. Back and all other keys are delivered as usual, so any key handler can call
+ * NavigateBack(). The view that is covered stays visible until the transition finishes. An operation that
+ * starts a transition finishes the running one first. For this, Navigator sets SENSITIVE of its children and
+ * writes the previous values back.
  *
  * Navigator moves keyboard focus when an operation covers or removes the current
  * view. If the focus of the Navigator's Window is inside that view and is indicated

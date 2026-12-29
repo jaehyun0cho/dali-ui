@@ -17,8 +17,10 @@
 
 #include <stdlib.h>
 #include <iostream>
+#include <string>
 #include <dali.h>
 #include <dali-ui-foundation/dali-ui-foundation.h>
+#include <dali-ui-foundation/extension-api/focus-manager.h>
 #include <dali-ui-foundation/extension-api/view.h>
 #include <dali-ui-components/dali-ui-components.h>
 #include <dali-ui-components/public-api/dialog/dialog-container.h>
@@ -88,6 +90,11 @@ bool IsVisible(Actor actor)
   return actor.GetProperty<bool>(Actor::Property::VISIBLE);
 }
 
+bool IsExecutionKeyOfTest(const Dali::String& keyName)
+{
+  return keyName == "Return" || keyName == "XF86Select";
+}
+
 // A button of 60x40 at (0, y), so that the direction keys move between the buttons of a page.
 TextButton AddButton(View page, float y)
 {
@@ -116,6 +123,11 @@ bool FocusByKey(View view)
   if(!FocusManager::Get().SetCurrentFocusView(view)) return false;
   Dali::Ui::Extension::View::SetState(GetImpl(view), ViewState::FOCUS_INDICATED, true);
   return true;
+}
+
+bool IsIndicated(View view)
+{
+  return view.GetState().Contains(ViewState::FOCUS_INDICATED);
 }
 
 bool IsPressed(View view)
@@ -916,8 +928,6 @@ int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
   DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(!IsSensitive(pageA));
   DALI_TEST_CHECK(!IsSensitive(pageB));
-  DALI_TEST_CHECK(!DispatchesKeys(pageA));
-  DALI_TEST_CHECK(!DispatchesKeys(pageB));
   DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
   DALI_TEST_CHECK(IsSensitive(navigator));
 
@@ -932,8 +942,6 @@ int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(pageA));
   DALI_TEST_CHECK(IsSensitive(pageB));
-  DALI_TEST_CHECK(DispatchesKeys(pageA));
-  DALI_TEST_CHECK(DispatchesKeys(pageB));
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
@@ -1010,7 +1018,7 @@ int UtcDaliNavigatorStackedPushModalKeepsCoveredModalVisibleP(void)
 }
 
 // While a transition plays, the Navigator takes the touches of its children, so neither they nor a View behind the
-// Navigator receive them. Values that the application set are restored.
+// Navigator receive them.
 int UtcDaliNavigatorTransitionBlocksTouchP(void)
 {
   UiTestApplication application;
@@ -1023,10 +1031,9 @@ int UtcDaliNavigatorTransitionBlocksTouchP(void)
   Navigator navigator = Navigator::New();
   PlaceTopLeft(navigator);
   application.GetScene().Add(navigator);
-  InteractiveView pageA = InteractiveView::New();
-  View            pageB = View::New();
-  pageB.SetProperty(View::Property::DISPATCH_KEY_EVENTS, false);
-  unsigned backgroundClicks = 0u;
+  InteractiveView pageA            = InteractiveView::New();
+  View            pageB            = View::New();
+  unsigned        backgroundClicks = 0u;
   unsigned pageAClicks      = 0u;
   background.ClickedSignal().Connect(&tracker, [&backgroundClicks](View, InputEvent)
   { ++backgroundClicks; });
@@ -1052,7 +1059,6 @@ int UtcDaliNavigatorTransitionBlocksTouchP(void)
   DALI_TEST_EQUALS(backgroundClicks, 1u, TEST_LOCATION);
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   DALI_TEST_CHECK(IsSensitive(pageA));
-  DALI_TEST_CHECK(!DispatchesKeys(pageB));
   END_TEST;
 }
 
@@ -1215,6 +1221,66 @@ int UtcDaliNavigatorSettleFinishesCallbackTransitionP(void)
   END_TEST;
 }
 
+// The key filter looks at the View that gets the key. A page that handles the keys itself makes itself the key-input
+// target when it appears, while the focus stays on a View outside the Navigator: during its transition it gets
+// neither Return nor Down, Back is delivered, and after the transition it gets the keys.
+int UtcDaliNavigatorTransitionKeysKeyInputTargetP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus   = FocusManager::Get();
+  TextButton outside = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  View pageA = AbsoluteLayout::New();
+  View pageB = AbsoluteLayout::New();
+  AddButton(pageA, 0.0f);
+  TextButton b1    = AddButton(pageB, 0.0f);
+  unsigned   keys  = 0u;
+  unsigned   backs = 0u;
+  unsigned   downs = 0u;
+  pageB.KeyEventSignal().Connect(&tracker, [&](View, KeyEvent event)
+  {
+    if(event.GetState() != KeyEvent::DOWN) return false;
+    ++keys;
+    backs += event.GetKeyName() == "XF86Back";
+    downs += event.GetKeyName() == "Down";
+    return true;
+  });
+  navigator.PageWillAppearSignal().Connect(&tracker, [&](Navigator, View page, bool)
+  {
+    if(page == pageB) Dali::Ui::Extension::FocusManager::SetKeyInputTarget(pageB);
+  });
+  navigator.Push(pageA, false);
+  LayoutTopLeft(navigator);
+  Advance(application);
+  DALI_TEST_CHECK(FocusByKey(outside));
+
+  navigator.Push(pageB, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(pageB));
+  for(const char* name : {"Down", "Return", "Left", "Tab"})
+  {
+    PressKey(application, name);
+  }
+  DALI_TEST_EQUALS(keys, 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() != b1);
+  PressKey(application, "XF86Back");
+  DALI_TEST_EQUALS(keys, 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(backs, 1u, TEST_LOCATION);
+
+  Advance(application);
+  PressKey(application, "Down");
+  DALI_TEST_EQUALS(keys, 2u, TEST_LOCATION);
+  DALI_TEST_EQUALS(downs, 1u, TEST_LOCATION);
+  END_TEST;
+}
+
 // A page removed while a transition plays gets its input and focus settings back at once.
 int UtcDaliNavigatorTransitionRemoveRestoresInputP(void)
 {
@@ -1230,13 +1296,11 @@ int UtcDaliNavigatorTransitionRemoveRestoresInputP(void)
   navigator.Remove(pageA);
   DALI_TEST_CHECK(!pageA.GetParent());
   DALI_TEST_CHECK(IsSensitive(pageA));
-  DALI_TEST_CHECK(DispatchesKeys(pageA));
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(!IsSensitive(pageB));
 
   Advance(application);
   DALI_TEST_CHECK(IsSensitive(pageB));
-  DALI_TEST_CHECK(DispatchesKeys(pageB));
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
@@ -1263,19 +1327,16 @@ int UtcDaliNavigatorPoppedPageMovesToOtherNavigatorP(void)
   DALI_TEST_CHECK(popped == page);
   DALI_TEST_CHECK(page.GetParent() == first);
   DALI_TEST_CHECK(!IsSensitive(page));
-  DALI_TEST_CHECK(!DispatchesKeys(page));
   DALI_TEST_CHECK(!page.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(!page.IsFocusable());
   second.Push(page, false);
   DALI_TEST_CHECK(page.GetParent() == second);
   DALI_TEST_CHECK(IsSensitive(page));
-  DALI_TEST_CHECK(DispatchesKeys(page));
   DALI_TEST_CHECK(page.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(page.IsFocusable());
   Advance(application);
   DALI_TEST_CHECK(page.GetParent() == second);
   DALI_TEST_CHECK(IsSensitive(page));
-  DALI_TEST_CHECK(DispatchesKeys(page));
   DALI_TEST_CHECK(IsSensitive(base));
   DALI_TEST_CHECK(!first.IsTouchPropagationBlocked());
 
@@ -1287,7 +1348,6 @@ int UtcDaliNavigatorPoppedPageMovesToOtherNavigatorP(void)
   DALI_TEST_CHECK(!IsSensitive(page2));
   Advance(application);
   DALI_TEST_CHECK(IsSensitive(page2));
-  DALI_TEST_CHECK(DispatchesKeys(page2));
   DALI_TEST_CHECK(page2.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(second.GetCurrentView() == page2);
   DALI_TEST_CHECK(!second.IsTouchPropagationBlocked());
@@ -1325,7 +1385,6 @@ int UtcDaliNavigatorTransitionInputReentrantP(void)
   DALI_TEST_CHECK(IsSensitive(pageA));
   DALI_TEST_CHECK(IsSensitive(pageB));
   DALI_TEST_CHECK(IsSensitive(pageC));
-  DALI_TEST_CHECK(DispatchesKeys(pageB));
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
 
   // A Push started by a restoring write blocks every child again until its own transition finishes.
@@ -1348,8 +1407,6 @@ int UtcDaliNavigatorTransitionInputReentrantP(void)
   DALI_TEST_CHECK(!IsSensitive(pageC));
   DALI_TEST_CHECK(!IsSensitive(pageD));
   DALI_TEST_CHECK(!IsSensitive(pageE));
-  DALI_TEST_CHECK(!DispatchesKeys(pageC));
-  DALI_TEST_CHECK(!DispatchesKeys(pageE));
   DALI_TEST_CHECK(navigator.IsTouchPropagationBlocked());
 
   Advance(application);
@@ -1358,13 +1415,11 @@ int UtcDaliNavigatorTransitionInputReentrantP(void)
   DALI_TEST_CHECK(IsSensitive(pageC));
   DALI_TEST_CHECK(IsSensitive(pageD));
   DALI_TEST_CHECK(IsSensitive(pageE));
-  DALI_TEST_CHECK(DispatchesKeys(pageC));
-  DALI_TEST_CHECK(DispatchesKeys(pageE));
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
   END_TEST;
 }
 
-// A child that a callback takes out of the Navigator between the two writes that block it keeps no blocked value.
+// A child that a callback takes out of the Navigator while it is being blocked keeps no blocked value.
 int UtcDaliNavigatorTransitionBlockedChildLeavesP(void)
 {
   UiTestApplication application;
@@ -1403,7 +1458,6 @@ int UtcDaliNavigatorTransitionBlockedChildLeavesP(void)
   DALI_TEST_CHECK(pageA.IsFocusable());
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(pageC));
-  DALI_TEST_CHECK(DispatchesKeys(pageC));
 
   Advance(application);
   DALI_TEST_CHECK(!pageA.GetParent());
@@ -1411,10 +1465,463 @@ int UtcDaliNavigatorTransitionBlockedChildLeavesP(void)
   DALI_TEST_CHECK(pageA.IsFocusable());
   DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(pageC));
-  DALI_TEST_CHECK(DispatchesKeys(pageC));
   DALI_TEST_CHECK(IsSensitive(pageB));
-  DALI_TEST_CHECK(DispatchesKeys(pageB));
   DALI_TEST_CHECK(!navigator.IsTouchPropagationBlocked());
+  END_TEST;
+}
+
+// While an animated transition plays, the keys that move focus do nothing: the focus and its indication stay where
+// the operation put them. They work again when the transition has finished.
+int UtcDaliNavigatorTransitionDropsFocusKeysP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus = FocusManager::Get();
+  View       pageA = AbsoluteLayout::New();
+  View       pageB = AbsoluteLayout::New();
+  TextButton a1    = AddButton(pageA, 0.0f);
+  TextButton a2    = AddButton(pageA, 60.0f);
+  TextButton b1    = AddButton(pageB, 0.0f);
+  TextButton b2    = AddButton(pageB, 60.0f);
+  navigator.Push(pageA, false);
+  LayoutTopLeft(navigator);
+  Advance(application);
+  DALI_TEST_CHECK(FocusByKey(a2));
+
+  navigator.Push(pageB, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  for(const char* name : {"Down", "Up", "Left", "Right", "Tab", "Next", "Prior", "Page_Down", "Page_Up", "End", "Home"})
+  {
+    PressKey(application, name);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  }
+  // The keypad keys are known by their logical key, and Shift+Tab by its modifier.
+  for(const char* logical : {"KP_Down", "KP_Up", "KP_Left", "KP_Right", "KP_Next", "KP_Prior"})
+  {
+    auto key       = MakeKey(logical, Dali::Integration::KeyEvent::DOWN);
+    key.logicalKey = logical;
+    application.ProcessEvent(key);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  }
+  auto shiftTab        = MakeKey("Tab", Dali::Integration::KeyEvent::DOWN);
+  shiftTab.keyModifier = Dali::KeyEvent::SHIFT;
+  application.ProcessEvent(shiftTab);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  // Space would indicate the focus, and so would the key without a name that FocusManager knows.
+  Dali::Ui::Extension::View::SetState(GetImpl(b1), ViewState::FOCUS_INDICATED, false);
+  for(const char* name : {"space", ""})
+  {
+    PressKey(application, name);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+    DALI_TEST_CHECK(!IsIndicated(b1));
+  }
+
+  Advance(application);
+  PressKey(application, "Down");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b2);
+  DALI_TEST_CHECK(IsIndicated(b2));
+
+  // The same while a Pop plays.
+  navigator.Pop(true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a2);
+  PressKey(application, "Up");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a2);
+  Advance(application);
+  PressKey(application, "Up");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  END_TEST;
+}
+
+// The keys with which a list moves the focus and scrolls do not reach it while the transition plays that shows it.
+int UtcDaliNavigatorTransitionDropsScrollKeysP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus = FocusManager::Get();
+  View       pageA = AbsoluteLayout::New();
+  TextButton a1    = AddButton(pageA, 0.0f);
+  ScrollView list  = ScrollView::New();
+  list.SetKeyScrollEnabled(true);
+  View content = AbsoluteLayout::New();
+  content.SetRequestedWidth(200.0f);
+  content.SetRequestedHeight(1000.0f);
+  TextButton first = AddButton(content, 0.0f);
+  TextButton last  = AddButton(content, 900.0f);
+  list.SetContent(content);
+  unsigned keys = 0u;
+  list.KeyEventSignal().Connect(&tracker, [&keys](View, KeyEvent)
+  {
+    ++keys;
+    return false;
+  });
+  navigator.Push(pageA, false);
+  LayoutTopLeft(navigator);
+  Advance(application);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  navigator.Push(list, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == first);
+  for(const char* name : {"End", "Home", "Page_Down", "Next", "Page_Up", "Prior", "Down"})
+  {
+    PressKey(application, name);
+    DALI_TEST_EQUALS(keys, 0u, TEST_LOCATION);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == first);
+  }
+  Advance(application);
+  DALI_TEST_EQUALS(list.GetScrollPosition().y, 0.0f, TEST_LOCATION);
+
+  PressKey(application, "End");
+  DALI_TEST_CHECK(keys > 0u);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == last);
+  END_TEST;
+}
+
+// While an animated transition plays, the keys that press a View click nothing, press nothing and do not reach the
+// Window either. A press during the transition whose release comes after it clicks nothing.
+int UtcDaliNavigatorTransitionDropsExecutionKeyP(void)
+{
+  UiConfig config = Components::UiConfig::New();
+  config.SetExecutionKeyPredicate(&IsExecutionKeyOfTest);
+  UiTestApplication application(config);
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus      = FocusManager::Get();
+  View       pageA      = AbsoluteLayout::New();
+  View       pageB      = AbsoluteLayout::New();
+  TextButton a1         = AddButton(pageA, 0.0f);
+  TextButton b1         = AddButton(pageB, 0.0f);
+  unsigned   b1Clicks   = 0u;
+  unsigned   windowKeys = 0u;
+  b1.ClickedSignal().Connect(&tracker, [&b1Clicks](View, InputEvent)
+  { ++b1Clicks; });
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&windowKeys](Window, KeyEvent)
+  { ++windowKeys; });
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  navigator.Push(pageB, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  // Return, a key that the application's execution-key predicate names, and the keypad Enter by its logical key.
+  for(const char* name : {"Return", "XF86Select", "KP_Enter"})
+  {
+    auto key = MakeKey(name, Dali::Integration::KeyEvent::DOWN);
+    if(std::string(name) == "KP_Enter") key.logicalKey = name;
+    application.ProcessEvent(key);
+    DALI_TEST_CHECK(!IsPressed(b1));
+    key.state = Dali::Integration::KeyEvent::UP;
+    application.ProcessEvent(key);
+  }
+  DALI_TEST_EQUALS(b1Clicks, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(windowKeys, 0u, TEST_LOCATION);
+
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::DOWN));
+  Advance(application);
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::UP));
+  DALI_TEST_EQUALS(b1Clicks, 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(!IsPressed(b1));
+
+  // After the transition the keys press the focused View again.
+  PressKey(application, "Return");
+  DALI_TEST_EQUALS(b1Clicks, 1u, TEST_LOCATION);
+  PressKey(application, "XF86Select");
+  DALI_TEST_EQUALS(b1Clicks, 2u, TEST_LOCATION);
+  END_TEST;
+}
+
+// In a text field, the keys that type or erase text do nothing while a transition plays. With another View focused
+// such keys are not for that View, so a digit reaches the page, the Navigator and the Window as at any other time.
+int UtcDaliNavigatorTransitionDropsTextP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus = FocusManager::Get();
+  View       pageA = AbsoluteLayout::New();
+  View       pageB = AbsoluteLayout::New();
+  View       pageC = AbsoluteLayout::New();
+  TextButton a1    = AddButton(pageA, 0.0f);
+  InputField field = InputField::New();
+  field.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 150.0f, 40.0f)));
+  field.SetText("ab");
+  pageB.Add(field);
+  TextButton c1            = AddButton(pageC, 0.0f);
+  unsigned   pageKeys      = 0u;
+  unsigned   navigatorKeys = 0u;
+  unsigned   windowKeys    = 0u;
+  pageC.KeyEventSignal().Connect(&tracker, [&pageKeys](View, KeyEvent event)
+  {
+    pageKeys += event.GetState() == KeyEvent::DOWN;
+    return false;
+  });
+  navigator.KeyEventSignal().Connect(&tracker, [&navigatorKeys](View, KeyEvent event)
+  {
+    navigatorKeys += event.GetState() == KeyEvent::DOWN;
+    return false;
+  });
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&windowKeys](Window, KeyEvent event)
+  { windowKeys += event.GetState() == KeyEvent::DOWN; });
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  navigator.Push(pageB, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == field);
+  PressKey(application, "x", "x");
+  DALI_TEST_EQUALS(std::string(field.GetText().CStr()), std::string("ab"), TEST_LOCATION);
+  for(auto state : {Dali::Integration::KeyEvent::DOWN, Dali::Integration::KeyEvent::UP})
+  {
+    auto erase    = MakeKey("BackSpace", state, "\b");
+    erase.keyCode = Dali::DALI_KEY_BACKSPACE;
+    application.ProcessEvent(erase);
+  }
+  DALI_TEST_EQUALS(std::string(field.GetText().CStr()), std::string("ab"), TEST_LOCATION);
+  DALI_TEST_EQUALS(windowKeys, 0u, TEST_LOCATION);
+
+  // After the transition the field takes the text.
+  Advance(application);
+  PressKey(application, "y", "y");
+  DALI_TEST_CHECK(std::string(field.GetText().CStr()) != "ab");
+
+  navigator.Push(pageC, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  windowKeys = 0u;
+  PressKey(application, "5", "5");
+  DALI_TEST_EQUALS(pageKeys, 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(navigatorKeys, 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(windowKeys, 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  END_TEST;
+}
+
+// Back and the other keys that Navigator does not drop are delivered during a transition as at any other time: to
+// the focused View, its ancestors and then the Window. A handler on that way can consume Back and navigate.
+int UtcDaliNavigatorTransitionBackReachesViewsP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  View outer = AbsoluteLayout::New();
+  application.GetScene().Add(outer);
+  Navigator navigator = Navigator::New();
+  outer.Add(navigator);
+  auto        focus = FocusManager::Get();
+  View        pageA = AbsoluteLayout::New();
+  View        pageB = AbsoluteLayout::New();
+  TextButton  a1    = AddButton(pageA, 0.0f);
+  TextButton  b1    = AddButton(pageB, 0.0f);
+  std::string order;
+  bool        popOnBack = false;
+  auto        note      = [&order](const char* who)
+  {
+    return [&order, who](View, KeyEvent event)
+    {
+      if(event.GetState() == KeyEvent::DOWN) order += who;
+      return false;
+    };
+  };
+  b1.KeyEventSignal().Connect(&tracker, note("b"));
+  pageB.KeyEventSignal().Connect(&tracker, [&](View, KeyEvent event)
+  {
+    if(event.GetState() != KeyEvent::DOWN) return false;
+    order += "p";
+    if(!popOnBack || event.GetKeyName() != "XF86Back") return false;
+    navigator.Pop(true);
+    return true;
+  });
+  navigator.KeyEventSignal().Connect(&tracker, note("n"));
+  outer.KeyEventSignal().Connect(&tracker, note("o"));
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&order](Window, KeyEvent event)
+  {
+    if(event.GetState() == KeyEvent::DOWN) order += "w";
+  });
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  navigator.Push(pageB, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  // Back, Escape, an application key and a modifier key.
+  for(const char* name : {"XF86Back", "Escape", "XF86Menu", "Shift_L"})
+  {
+    order.clear();
+    PressKey(application, name);
+    DALI_TEST_EQUALS(order, std::string("bpnow"), TEST_LOCATION);
+  }
+
+  // The page consumes Back and pops itself: the key stops there, and the focus is back in the first page.
+  popOnBack = true;
+  order.clear();
+  PressKey(application, "XF86Back");
+  DALI_TEST_EQUALS(order, std::string("bp"), TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageA);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  Advance(application);
+  DALI_TEST_CHECK(!pageB.GetParent());
+  END_TEST;
+}
+
+// With no View focused, the keys that would start focus are dropped too: no highlight appears during the transition
+// or because of it. Back still reaches the Window.
+int UtcDaliNavigatorTransitionKeysWithoutFocusP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto     focus = FocusManager::Get();
+  View     pageA = AbsoluteLayout::New();
+  View     pageB = AbsoluteLayout::New();
+  unsigned backs = 0u;
+  AddButton(pageA, 0.0f);
+  AddButton(pageB, 0.0f);
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&backs](Window, KeyEvent event)
+  { backs += event.GetState() == KeyEvent::DOWN && event.GetKeyName() == "XF86Back"; });
+  navigator.Push(pageA, false);
+  LayoutTopLeft(navigator);
+  Advance(application);
+
+  navigator.Push(pageB, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  for(const char* name : {"Down", "Tab", "space", "Return"})
+  {
+    PressKey(application, name);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  }
+  PressKey(application, "XF86Back");
+  DALI_TEST_EQUALS(backs, 1u, TEST_LOCATION);
+
+  Advance(application);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  // The first direction key afterwards starts focus in the page that is shown.
+  PressKey(application, "Down");
+  View focused = focus.GetCurrentFocusView();
+  DALI_TEST_CHECK(focused && focused.GetParent() == pageB);
+  END_TEST;
+}
+
+// Each Navigator filters for its own transition: while an inner Navigator plays one, keys do nothing with the focus
+// inside it, and work as usual with the focus in the page around it.
+int UtcDaliNavigatorTransitionKeysNestedP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator outer = Navigator::New();
+  PlaceTopLeft(outer);
+  application.GetScene().Add(outer);
+  auto      focus   = FocusManager::Get();
+  View      tabPage = AbsoluteLayout::New();
+  Navigator inner   = Navigator::New();
+  inner.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 200.0f, 120.0f)));
+  tabPage.Add(inner);
+  TextButton t1 = AddButton(tabPage, 140.0f);
+  TextButton t2 = AddButton(tabPage, 140.0f);
+  t2.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(100.0f, 140.0f, 60.0f, 40.0f)));
+  View       q1       = AbsoluteLayout::New();
+  View       q2       = AbsoluteLayout::New();
+  TextButton q1a      = AddButton(q1, 0.0f);
+  TextButton q2a      = AddButton(q2, 0.0f);
+  TextButton q2b      = AddButton(q2, 60.0f);
+  unsigned   t2Clicks = 0u;
+  t2.ClickedSignal().Connect(&tracker, [&t2Clicks](View, InputEvent)
+  { ++t2Clicks; });
+  inner.Push(q1, false);
+  outer.Push(tabPage, false);
+  LayoutTopLeft(outer);
+  Advance(application);
+  DALI_TEST_CHECK(FocusByKey(q1a));
+
+  inner.Push(q2, true);
+  LayoutTopLeft(outer);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == q2a);
+  PressKey(application, "Down");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == q2a);
+  Advance(application);
+  PressKey(application, "Down");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == q2b);
+
+  DALI_TEST_CHECK(FocusByKey(t1));
+  inner.Pop(true);
+  LayoutTopLeft(outer);
+  RenderMidTransition(application);
+  PressKey(application, "Right");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == t2);
+  PressKey(application, "Return");
+  DALI_TEST_EQUALS(t2Clicks, 1u, TEST_LOCATION);
+  Advance(application);
+  END_TEST;
+}
+
+// A key that went down before the transition started is released normally: its repeats are dropped, its release is
+// delivered, so the View that it pressed does not stay pressed.
+int UtcDaliNavigatorTransitionKeyHeldAcrossStartP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus = FocusManager::Get();
+  View       pageA = AbsoluteLayout::New();
+  View       pageB = AbsoluteLayout::New();
+  View       modal = AbsoluteLayout::New();
+  TextButton m1    = AddButton(modal, 0.0f);
+  navigator.Push(pageA, false);
+  navigator.PushModal(modal, false);
+  DALI_TEST_CHECK(FocusByKey(m1));
+
+  // A page pushed below the modal View starts a transition and leaves the focus where it is.
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::DOWN));
+  DALI_TEST_CHECK(IsPressed(m1));
+  navigator.Push(pageB, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == m1);
+  DALI_TEST_CHECK(IsPressed(m1));
+  auto repeat     = MakeKey("Return", Dali::Integration::KeyEvent::DOWN);
+  repeat.isRepeat = true;
+  application.ProcessEvent(repeat);
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::UP));
+  DALI_TEST_CHECK(!IsPressed(m1));
+
+  // A press that this transition drops is forgotten at its end: in the next transition the release of a later press of
+  // the same key is delivered.
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::DOWN));
+  DALI_TEST_CHECK(!IsPressed(m1));
+  Advance(application);
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::UP));
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::DOWN));
+  DALI_TEST_CHECK(IsPressed(m1));
+  navigator.Pop(true);
+  RenderMidTransition(application);
+  application.ProcessEvent(MakeKey("Return", Dali::Integration::KeyEvent::UP));
+  DALI_TEST_CHECK(!IsPressed(m1));
+  Advance(application);
   END_TEST;
 }
 
@@ -1466,5 +1973,226 @@ int UtcDaliNavigatorHeldKeyPressesNothingInNextViewP(void)
     navigator.Clear();
     tracker.DisconnectAll();
   }
+  END_TEST;
+}
+
+// The key filter follows the Navigator: a transition that started off the scene filters as soon as the Navigator is
+// shown in a Window, and a Navigator that leaves the scene, is hidden, cleared or destroyed in the middle of a
+// transition filters nothing any more.
+int UtcDaliNavigatorTransitionKeyFilterFollowsSceneP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  auto focus = FocusManager::Get();
+  // A focusable View next to the Navigators, which a direction key finds when nothing is focused.
+  TextButton outside = TextButton::New("Outside");
+  PlaceTopLeft(outside);
+  application.GetScene().Add(outside);
+  LayoutTopLeft(outside);
+
+  {
+    Navigator navigator = Navigator::New();
+    PlaceTopLeft(navigator);
+    View       pageA = AbsoluteLayout::New();
+    View       pageB = AbsoluteLayout::New();
+    TextButton b1    = AddButton(pageB, 0.0f);
+    TextButton b2    = AddButton(pageB, 60.0f);
+    navigator.Push(pageA, false);
+    navigator.Push(pageB, true);
+    application.GetScene().Add(navigator);
+    LayoutTopLeft(navigator);
+    RenderMidTransition(application);
+    DALI_TEST_CHECK(focus.SetCurrentFocusView(b1));
+    PressKey(application, "Down");
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+    Advance(application);
+    PressKey(application, "Down");
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == b2);
+    application.GetScene().Remove(navigator);
+  }
+
+  for(int mode = 0; mode < 4; ++mode)
+  {
+    Navigator navigator = Navigator::New();
+    PlaceTopLeft(navigator);
+    application.GetScene().Add(navigator);
+    navigator.Push(AbsoluteLayout::New(), false);
+    navigator.Push(AbsoluteLayout::New(), true);
+    RenderMidTransition(application);
+    focus.ClearFocus();
+    PressKey(application, "Down");
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+
+    if(mode == 0) navigator.Unparent();
+    if(mode == 1) navigator.SetProperty(Actor::Property::VISIBLE, false);
+    if(mode == 2) navigator.Clear();
+    if(mode == 3)
+    {
+      navigator.Unparent();
+      navigator.Reset();
+    }
+    PressKey(application, "Down");
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+    if(navigator) navigator.Unparent();
+    Advance(application);
+  }
+  END_TEST;
+}
+
+// A key that another slot of the Scene's intercept signal consumes stays consumed, whether that slot was connected
+// before Navigator's slot or after it: Navigator lets Back and Escape pass, which does not undo that.
+int UtcDaliNavigatorTransitionKeyFilterKeepsOtherConsumersP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  application.GetScene().InterceptKeyEventSignal().Connect(&tracker, [](Dali::KeyEvent event)
+  { return event.GetKeyName() == "XF86Back"; });
+  Navigator navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View       pageA      = AbsoluteLayout::New();
+  View       pageB      = AbsoluteLayout::New();
+  TextButton a1         = AddButton(pageA, 0.0f);
+  TextButton b1         = AddButton(pageB, 0.0f);
+  unsigned   viewKeys   = 0u;
+  unsigned   windowKeys = 0u;
+  for(View view : {View(b1), pageB, View(navigator)})
+  {
+    view.KeyEventSignal().Connect(&tracker, [&viewKeys](View, KeyEvent)
+    {
+      ++viewKeys;
+      return false;
+    });
+  }
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&windowKeys](Window, KeyEvent)
+  { ++windowKeys; });
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  navigator.Push(pageB, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(FocusManager::Get().GetCurrentFocusView() == b1);
+  application.GetScene().InterceptKeyEventSignal().Connect(&tracker, [](Dali::KeyEvent event)
+  { return event.GetKeyName() == "Escape"; });
+  PressKey(application, "XF86Back");
+  PressKey(application, "Escape");
+  DALI_TEST_EQUALS(viewKeys, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(windowKeys, 0u, TEST_LOCATION);
+  // A key that no slot consumes reaches the Window.
+  PressKey(application, "XF86Menu");
+  DALI_TEST_EQUALS(windowKeys, 2u, TEST_LOCATION);
+  Advance(application);
+  END_TEST;
+}
+
+// Without geometry hit-testing the last slot of the Scene's intercept signal decides alone, so Navigator connects no
+// filter: keys work during a transition, and the result of a slot that was connected before is not changed.
+int UtcDaliNavigatorTransitionKeyFilterNeedsGeometryHitTestP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(false);
+  application.GetScene().InterceptKeyEventSignal().Connect(&tracker, [](Dali::KeyEvent event)
+  { return event.GetKeyName() == "XF86Back"; });
+  Navigator navigator = Navigator::New();
+  PlaceTopLeft(navigator);
+  application.GetScene().Add(navigator);
+  auto       focus      = FocusManager::Get();
+  View       pageA      = AbsoluteLayout::New();
+  View       pageB      = AbsoluteLayout::New();
+  TextButton a1         = AddButton(pageA, 0.0f);
+  TextButton b1         = AddButton(pageB, 0.0f);
+  TextButton b2         = AddButton(pageB, 60.0f);
+  unsigned   windowKeys = 0u;
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&windowKeys](Window, KeyEvent)
+  { ++windowKeys; });
+  navigator.Push(pageA, false);
+  LayoutTopLeft(navigator);
+  Advance(application);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  navigator.Push(pageB, true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  PressKey(application, "XF86Back");
+  DALI_TEST_EQUALS(windowKeys, 0u, TEST_LOCATION);
+  PressKey(application, "Down");
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b2);
+  Advance(application);
+
+  // The same without any other slot.
+  tracker.DisconnectAll();
+  navigator.Pop(true);
+  LayoutTopLeft(navigator);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  Dali::Ui::Extension::View::SetState(GetImpl(a1), ViewState::FOCUS_INDICATED, false);
+  PressKey(application, "Down");
+  DALI_TEST_CHECK(IsIndicated(a1));
+  Advance(application);
+  END_TEST;
+}
+
+// Navigator does not use DISPATCH_KEY_EVENTS: it never writes the property, and a page that has it false gets no key
+// and passes none on, during a transition and after it.
+int UtcDaliNavigatorKeepsDispatchKeyEventsP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  application.GetScene().SetGeometryHittestEnabled(true);
+  Navigator navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto       focus = FocusManager::Get();
+  View       pageA = AbsoluteLayout::New();
+  View       pageB = AbsoluteLayout::New();
+  View       pageC = AbsoluteLayout::New();
+  TextButton a1    = AddButton(pageA, 0.0f);
+  TextButton b1    = AddButton(pageB, 0.0f);
+  TextButton c1    = AddButton(pageC, 0.0f);
+  unsigned   keys  = 0u;
+  for(View view : {View(b1), pageB, View(c1), pageC, View(navigator)})
+  {
+    view.KeyEventSignal().Connect(&tracker, [&keys](View, KeyEvent)
+    {
+      ++keys;
+      return false;
+    });
+  }
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&keys](Window, KeyEvent)
+  { ++keys; });
+  unsigned writes = 0u;
+  for(View page : {pageA, pageB, pageC})
+  {
+    page.PropertySetSignal().Connect(&tracker, [&writes](Handle, Property::Index index, const Property::Value&)
+    { writes += index == View::Property::DISPATCH_KEY_EVENTS; });
+  }
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusByKey(a1));
+
+  // A value that the application writes while the transition plays is the value afterwards.
+  navigator.Push(pageB, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(DispatchesKeys(pageA));
+  DALI_TEST_CHECK(DispatchesKeys(pageB));
+  pageB.SetProperty(View::Property::DISPATCH_KEY_EVENTS, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  PressKey(application, "XF86Menu");
+  DALI_TEST_EQUALS(keys, 0u, TEST_LOCATION);
+  Advance(application);
+  DALI_TEST_CHECK(!DispatchesKeys(pageB));
+  DALI_TEST_CHECK(DispatchesKeys(pageA));
+  PressKey(application, "XF86Menu");
+  DALI_TEST_EQUALS(keys, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(writes, 1u, TEST_LOCATION);
+
+  // A page that dispatches keys gets them during its transition.
+  navigator.Push(pageC, true);
+  RenderMidTransition(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  PressKey(application, "XF86Menu");
+  DALI_TEST_EQUALS(keys, 8u, TEST_LOCATION);
+  Advance(application);
+  DALI_TEST_EQUALS(writes, 1u, TEST_LOCATION);
   END_TEST;
 }
