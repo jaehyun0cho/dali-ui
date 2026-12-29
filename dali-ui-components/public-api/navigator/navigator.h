@@ -51,9 +51,9 @@ class NavigatorImpl;
  * Keyboard focus follows the current view:
  * - A view that is covered or removed gives up the focus. The View that had it is focused again when its view is
  *   current again.
- * - While the user works with keys, every view that becomes current gets the focus. The user works with keys from the
- *   first key that moves the focus or presses a View until the next touch. A user who touches gets no focus in a new
- *   view.
+ * - While the user works with keys, every view that becomes current gets the focus as soon as it has a View that
+ *   takes it. The user works with keys from the first key that moves the focus or presses a View until the next
+ *   touch. A user who touches gets no focus in a new view.
  * - Focus that the application places or clears itself is kept, and so is focus outside the Navigator.
  * - A view that Navigator hides, and every view below a DialogContainer, takes no focus. A plain View in the modal
  *   stack contains nothing: the page below it can still be touched and focused.

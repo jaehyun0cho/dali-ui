@@ -87,7 +87,9 @@ struct NavigatorFocusPlace
   std::vector<WeakHandle<Navigator>> navigators;
 };
 
-// What item, a view of Navigator, gets when it becomes current: Navigator remembers it for a view that it covers.
+// What item, a view of Navigator, gets when it becomes current: Navigator remembers it for a view that it covers. If the
+// move cannot be made at once, because no View takes the focus yet or because FocusManager refuses to change it, it is
+// tried again after every round of events.
 struct NavigatorFocusMove
 {
   WeakHandle<View>    item;
@@ -129,6 +131,7 @@ struct NavigatorModalData
   WeakHandle<View>                                        focusAtStart;             // The View that was focused when the running operation started.
   bool                                                    keyUser{false};           // The user works with keys: a key moved focus or pressed a View, and no touch came since.
   bool                                                    keyUndelivered{false};    // Whether keyUser comes from a key that has not been delivered yet.
+  NavigatorFocusMove                                      pendingFocus;             // A move of the focus that is still to be made.
   WeakHandle<View>                                        leavingItem;              // The item a playing transition covers or removes; it takes no focus.
   bool                                                    inputBlocked{false};      // Whether an animated transition plays: the Navigator takes touches and filters keys.
   ConnectionTracker                                       touchTracker;             // The slot that takes the touches of the Navigator meanwhile.

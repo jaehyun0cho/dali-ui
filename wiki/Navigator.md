@@ -174,6 +174,12 @@ away from a view that it hides or removes, so key presses do not reach it.
 - **It does not matter where the focus was.** The click handler may have disabled its
   button or removed the pressed item before it navigates, the page may have had no View
   that takes focus, or `Clear()` may have removed everything: the next view gets the focus.
+- **Content that appears later gets the focus.** If the new view has no View that takes
+  focus yet, like a list page that is still loading, Navigator looks again after every
+  round of events until a View takes it. A touch and focus that anybody gives end that. A
+  View that only becomes focusable is found at the next key, touch or change of the scene.
+  Disable the controls of a page that is still loading before you push the page: a View that
+  already has the focus loses it when it is disabled, and does not get it back.
 - **Typing is not key use.** Keys in an `InputField` or `InputEditor` do not count, also
   Return from an on-screen keyboard, and neither do keys that the application intercepts.
   Indicated focus (`ViewState::FOCUS_INDICATED`) when an operation starts counts: wheel
@@ -213,8 +219,8 @@ away from a view that it hides or removes, so key presses do not reach it.
 
 ### Callbacks
 
-- Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
-  called from one leaves the focus as it is.
+- Focus cannot change while a `FocusNavigationCallback` runs: a Navigator operation called
+  from one moves the focus right after it, when the events of that round are processed.
 
 ### Keys
 

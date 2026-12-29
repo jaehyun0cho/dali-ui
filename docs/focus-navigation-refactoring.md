@@ -187,7 +187,9 @@ Navigator는 이 결정과 별개로 자신의 page·modal 전환에 한해 publ
 API(`SetCurrentFocusView()`, `RequestFocus()`, `ClearFocus(Window)`)와 Focus Group으로
 focus를 옮기고 되돌린다. 가려지는 항목은 focus를 내놓고, focus를 가졌던 View는 그 항목이
 다시 현재 View가 될 때 표시 여부와 관계없이 다시 focus를 받는다. 사용자가 키로 조작하는
-동안에는 현재 View가 되는 항목에 focus를 주고, 받을 View가 없으면 해제한다. 키로 조작하는
+동안에는 현재 View가 되는 항목에 focus를 주고, 받을 View가 없으면 해제한 뒤
+`Scene::EventProcessingFinishedSignal()`마다 다시 찾아 받을 View가 생기는 대로 준다
+(`FocusNavigationCallback` 안에서 호출되어 옮기지 못한 focus도 그때 옮긴다). 키로 조작하는
 동안이란 focus를 옮기거나 View를 누르는 키를 처음 누른 때부터 그 Window를 다음에 터치할
 때까지이다. `Scene::InterceptKeyEventSignal()`에서 키를 판별해 바로 세고, 다른 곳이 가로채
 `Scene::KeyEventGeneratedSignal()`까지 오지 않은 키는 취소한다. 터치는 `Scene::TouchEventSignal()`로 알아낸다

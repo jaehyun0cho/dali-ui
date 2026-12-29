@@ -182,13 +182,18 @@ private:
   // Internal::NavigatorModalData so the class layout does not change.
   bool BlockTransitionInput();
   void ReleaseTransitionInput();
-  // The slots on the Scene that shows the Navigator. They tell whether the user works with keys or touches, and the key
-  // slot filters the keys of a transition.
+  // The slots on the Scene that shows the Navigator. They tell whether the user works with keys or touches, the key slot
+  // filters the keys of a transition, and pending focus is tried when a round of events has been processed.
   void SyncSceneConnections();
   bool OnSceneKeyEvent(Dali::KeyEvent event);
   void OnSceneKeyDelivered();
   void OnSceneTouched();
   void OnEventsProcessed();
+  // A move of the focus that could not be made at once: a View that appears later in the current view gets the focus.
+  void SetPendingFocus(const Internal::NavigatorFocusMove& move);
+  void ClearPendingFocus();
+  void TryPendingFocus();
+  void OnPendingItemLayoutFinished(Ui::View item, LayoutRect bounds);
   void SetLeavingItem(Ui::View item);
   // Properties that Navigator holds at a value of its own for a while, and gives back. A value that the application
   // writes meanwhile is the one that is given back.

@@ -180,6 +180,13 @@ Ui::Navigator FindShownNavigator(const FocusPlace& place, Dali::Actor item)
   return shown;
 }
 
+// True if somebody is to have the focus again: the View, or a view of a Navigator that was around it.
+bool IsSet(const FocusPlace& place)
+{
+  return place.view.GetHandle() || std::any_of(place.navigators.begin(), place.navigators.end(), [](const auto& navigator)
+  { return static_cast<bool>(navigator.GetHandle()); });
+}
+
 // Ends what item remembers from the time it was covered, and returns it.
 FocusMove TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item)
 {
@@ -632,6 +639,10 @@ void NavigatorImpl::Clear()
   // A container that a callback pushed meanwhile stays held until its own transition finishes.
   ReleaseHeldShowing(HeldRelease::LEFT);
   UpdateVisibility();
+  // A view that a callback has pushed meanwhile stays, and is current now that the others have left. It gets the focus
+  // like every view that becomes current, unless some View has it by then. Its own move, if still pending, goes on.
+  Ui::View current = GetCurrentView();
+  if(!current || mModalData->pendingFocus.item.GetHandle() != current) SetPendingFocus(TakeSavedFocus(*mModalData, current));
   for(auto& session : sessions) session->Complete(DialogDismissReason::PROGRAMMATIC);
 }
 
@@ -1080,13 +1091,31 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
     if(transitionId != data.transitionId) return;
     focused = GetWindowFocus(Self());
   }
+  // A move that is still pending ends here, unless it belongs to a view that stays current. The view itself, if it stays
+  // in the Navigator, remembers again what it was to get.
+  const FocusMove pending = data.pendingFocus;
+  Ui::View        waiting = pending.item.GetHandle();
+  const bool      stays   = waiting && waiting == GetCurrentView() && waiting != incoming;
+  // The current view, a plain modal View, is to get this focus: no page below it does.
+  if(stays && focused && focused == pending.from.GetHandle()) return;
+  if(!stays)
+  {
+    ClearPendingFocus();
+    if(InAnyStack(waiting))
+    {
+      FocusMove& record = SavedFocusOf(data, waiting);
+      if(!record.restored.view.GetHandle() && IsSet(pending.restored)) record.restored = pending.restored;
+    }
+  }
   const bool current = incoming == GetCurrentView();
   // Focus left in an item that takes no focus any more is handled like focus in the outgoing view.
-  Ui::View  holder  = IsWithin(focused, outgoing) ? outgoing : FindInertItem(data, focused);
-  FocusMove move    = current ? TakeSavedFocus(data, incoming) : FocusMove{incoming, {}, {}};
-  Ui::View  atStart = data.focusAtStart.GetHandle();
+  Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(data, focused);
+  // Focus that FocusManager has refused to move into outgoing so far counts as being there.
+  const bool refused = waiting && waiting == outgoing && focused && focused == pending.from.GetHandle();
+  FocusMove  move    = current ? TakeSavedFocus(data, incoming) : FocusMove{incoming, {}, {}};
+  Ui::View   atStart = data.focusAtStart.GetHandle();
   if(!Dali::Window::Get(Self()) || !Ui::FocusManager::Get()) return;
-  if(focused && !holder)
+  if(focused && !holder && !refused)
   {
     // The focus is elsewhere: a Will callback placed it, or it never was in a view that Navigator takes away. It is
     // kept. A view of another Navigator can have it only for a while, like a page that covers this Navigator. incoming keeps
@@ -1101,7 +1130,7 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
   // the new view, is not cleared on purpose.
   if(!focused && atStart && atStart.IsEnabled() && atStart.IsConnectedToScene() && !IsWithin(atStart, incoming)) return;
   // A page revealed under modal content waits until it is current, unless the page that leaves had the focus.
-  if(!current && !holder) return;
+  if(!current && !holder && !refused) return;
   move.from = focused;
   MoveFocus(move);
 }
@@ -1114,6 +1143,7 @@ void NavigatorImpl::MoveFocus(const Internal::NavigatorFocusMove& move)
   auto         manager      = Ui::FocusManager::Get();
   Ui::View     item         = move.item.GetHandle();
   Ui::View     from         = move.from.GetHandle();
+  const bool   current      = item && item == GetCurrentView();
   // A user who works with keys gets the focus in the view that becomes current, its remembered View first. A user who
   // touches gets only that View back: no other View is focused on its own. Each request can run focus callbacks. A
   // navigation started there owns the focus.
@@ -1123,8 +1153,27 @@ void NavigatorImpl::MoveFocus(const Internal::NavigatorFocusMove& move)
     Ui::View target = ContentOf(item);
     placed          = target && RequestFocusIn(data, manager, target);
   }
-  // If no View takes the focus, the Window has none from now on.
-  if(!placed && from && transitionId == data.transitionId) manager.ClearFocus(window);
+  if(transitionId != data.transitionId) return;
+  if(placed)
+  {
+    ClearPendingFocus();
+    return;
+  }
+  // No View takes the focus, so the Window has none from now on. A user who works with keys gets it as soon as a View
+  // appears that takes it. That is noted before the focus is cleared: a callback of the clear can start an operation.
+  // If another view is current, what is noted belongs to that view.
+  if(data.keyUser && current)
+    SetPendingFocus({item, move.restored, {}});
+  else if(current)
+    ClearPendingFocus();
+  if(from)
+  {
+    manager.ClearFocus(window);
+    if(transitionId != data.transitionId) return;
+    // FocusManager changes no focus while a FocusNavigationCallback runs. The focus is then still in a view that
+    // takes none: all of this is done again when the events of this round have been processed.
+    if(manager.GetCurrentFocusView(window) == from) SetPendingFocus(move);
+  }
 }
 
 bool NavigatorImpl::GiveBack(const Internal::NavigatorFocusPlace& place, Ui::View item)
@@ -1161,6 +1210,54 @@ bool NavigatorImpl::ReceiveFocus(Ui::View lost, bool keyUser)
   move.from        = focused;
   MoveFocus(move);
   return true;
+}
+
+void NavigatorImpl::SetPendingFocus(const Internal::NavigatorFocusMove& move)
+{
+  // No View takes the focus yet, as in a page that is still loading or a list that creates its items in a layout pass,
+  // or FocusManager refused the change. TryPendingFocus() runs at the end of every round of events.
+  auto&    pending = mModalData->pendingFocus;
+  Ui::View before  = pending.item.GetHandle();
+  Ui::View item    = move.item.GetHandle();
+  if(before != item)
+  {
+    if(before) before.LayoutFinishedSignal().Disconnect(this, &NavigatorImpl::OnPendingItemLayoutFinished);
+    if(item) item.LayoutFinishedSignal().Connect(this, &NavigatorImpl::OnPendingItemLayoutFinished);
+  }
+  pending = move;
+}
+
+void NavigatorImpl::ClearPendingFocus()
+{
+  SetPendingFocus({});
+}
+
+void NavigatorImpl::TryPendingFocus()
+{
+  auto&    data = *mModalData;
+  Ui::View item = data.pendingFocus.item.GetHandle();
+  if(!item && !data.pendingFocus.from.GetHandle()) return;
+  FocusMove move    = data.pendingFocus; // A copy: MoveFocus() writes the note.
+  auto      window  = Dali::Window::Get(Self());
+  auto      manager = window ? Ui::FocusManager::Get() : Ui::FocusManager();
+  Ui::View  focused = GetWindowFocus(Self());
+  // The move ends when somebody has focused another View meanwhile and, while no View has the focus, when another view is
+  // current. A touch ends it in OnSceneTouched().
+  const bool ended = focused ? focused != move.from.GetHandle() : item != GetCurrentView();
+  if(!manager || ended)
+  {
+    ClearPendingFocus();
+    return;
+  }
+  if(!focused) move.from.Reset();
+  MoveFocus(move);
+}
+
+void NavigatorImpl::OnPendingItemLayoutFinished(Ui::View, LayoutRect)
+{
+  // The layout pass can have created Views that take focus, such as the items of a list. They are tried in one more
+  // round of events: a slot of this signal must not change the tree, which giving focus does.
+  if(Dali::Adaptor::IsAvailable()) Dali::Adaptor::Get().RequestProcessEventsOnIdle();
 }
 
 void NavigatorImpl::SyncPageAccessibilityRoot()
@@ -1212,6 +1309,7 @@ void NavigatorImpl::SyncSceneConnections()
     // A Navigator that is not shown sees no input, so it knows nothing about its user.
     LearnUser(data, false);
     data.droppedKeys.clear();
+    ClearPendingFocus();
     return;
   }
   // Without geometry hit-testing the last slot of a key signal decides alone, so Navigator's answer would undo a key that
@@ -1226,21 +1324,26 @@ void NavigatorImpl::SyncSceneConnections()
   }
   scene.TouchEventSignal().Connect(&data.sceneTracker, [this](Dali::TouchEvent)
   { OnSceneTouched(); });
-  // Core emits this at the end of every round of events.
+  // Core emits this at the end of every round of events, before the layout pass of the round.
   scene.EventProcessingFinishedSignal().Connect(&data.sceneTracker, [this]()
   { OnEventsProcessed(); });
 }
 
 void NavigatorImpl::OnEventsProcessed()
 {
+  // The focus callbacks below may release the caller's last Navigator handle. They may also hide the Navigator, which
+  // ends the connection and with it the slot that called this function: the slot does nothing else.
+  Ui::Navigator handle = GetHandle();
   // A key that somebody took before it was delivered does not reach OnSceneKeyDelivered().
   ForgetUndeliveredKey(*mModalData);
+  TryPendingFocus();
 }
 
 void NavigatorImpl::OnSceneTouched()
 {
   // The user touches the screen, so no longer works with keys. FocusManager ends the focus indication likewise.
   LearnUser(*mModalData, false);
+  ClearPendingFocus();
 }
 
 void NavigatorImpl::OnSceneKeyDelivered()

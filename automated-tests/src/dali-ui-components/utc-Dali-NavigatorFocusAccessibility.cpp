@@ -21,6 +21,9 @@
 #include <dali-ui-foundation/extension-api/focus-manager.h>
 #include <dali-ui-foundation/extension-api/ui-config-impl.h>
 #include <dali-ui-foundation/extension-api/view.h>
+#include <dali-ui-foundation/integration-api/recycler/item-adapter.h>
+#include <dali-ui-foundation/integration-api/recycler/linear-items-layouter.h>
+#include <dali-ui-foundation/integration-api/recycler/recycler-view.h>
 #include <dali-ui-test-suite-utils.h>
 #include <dali.h>
 #include <dali/devel-api/atspi-interfaces/accessible.h>
@@ -153,7 +156,8 @@ bool FocusAsKeyUser(UiTestApplication& application, View view)
   return IsIndicated(view);
 }
 
-// A focus navigation fallback that pushes page onto navigator once and keeps the focus where it is.
+// A focus navigation fallback that, once, pushes page onto navigator, or posts dialog there, and keeps the focus where
+// it is.
 struct PushFallback
 {
   void Navigate(View, FocusNavigationContext, FocusNavigationResult& result)
@@ -161,12 +165,21 @@ struct PushFallback
     if(!done)
     {
       done = true;
-      navigator.Push(page, false);
+      if(dialog)
+      {
+        dialog.Post(navigator);
+      }
+      else
+      {
+        navigator.Push(page, animated);
+      }
     }
     result.Stay();
   }
   Navigator navigator;
   View      page;
+  Dialog    dialog;
+  bool      animated{false};
   bool      done{false};
 };
 
@@ -185,6 +198,28 @@ struct ActionFallback
   }
   std::function<void()> action;
 };
+
+// A list whose number of items the test sets; the first item that is bound is kept.
+uint32_t         gListItemCount = 0u;
+WeakHandle<View> gFirstListItem;
+
+uint32_t ListItemCount()
+{
+  return gListItemCount;
+}
+
+void CreateListItem(Dali::Ui::Integration::ItemViewHolder& holder)
+{
+  TextButton item = TextButton::New("Item");
+  item.SetRequestedWidth(200.0f);
+  item.SetRequestedHeight(40.0f);
+  holder.view = item;
+}
+
+void BindListItem(Dali::Ui::Integration::ItemViewHolder& holder)
+{
+  if(holder.position == 0u) gFirstListItem = holder.view;
+}
 
 Dali::Accessibility::Accessible* RootAccessible(UiTestApplication& application)
 {
@@ -555,35 +590,165 @@ int UtcDaliNavigatorFocusWillClearStaysClearedP(void)
   END_TEST;
 }
 
-// FocusManager changes no focus while a FocusNavigationCallback runs, so a Navigator operation called from one leaves
-// the focus where it is. The View is remembered for its page like any other.
+// FocusManager changes no focus while a FocusNavigationCallback runs. A Navigator operation called from one moves the
+// focus, and its indication, when the events of that round have been processed: for a key, right after the key.
 int UtcDaliNavigatorFocusFromNavigationCallbackP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  auto              window    = application.GetWindow();
+  View              pageA     = NewPage();
+  View              pageB     = NewPage();
+  View              pageC     = NewPage();
+  TextButton        a1        = AddButton(pageA);
+  TextButton        b1        = AddButton(pageB);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+  // A key whose callback pushes a page.
+  PushFallback byKey;
+  byKey.navigator = navigator;
+  byKey.page      = pageB;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&byKey, &PushFallback::Navigate));
+  PressKey(application, "Right");
+  DALI_TEST_CHECK(byKey.done);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageB);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  DALI_TEST_CHECK(IsIndicated(b1));
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+
+  // A navigation that code starts, with an animated Push(): Navigator can neither move nor release the focus inside
+  // the callback, and does it in the next round of events.
+  PushFallback byCode;
+  byCode.navigator = navigator;
+  byCode.page      = pageB;
+  byCode.animated  = true;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&byCode, &PushFallback::Navigate));
+  focus.MoveFocus(window, FocusDirection::RIGHT);
+  DALI_TEST_CHECK(byCode.done);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageB);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  DALI_TEST_CHECK(IsIndicated(b1));
+  Advance(application);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+
+  // A Dialog posted from the callback.
+  auto       dialog = Dialog::New();
+  View       body   = NewPage();
+  TextButton d1     = AddButton(body);
+  dialog.SetBodyView(body);
+  PushFallback byDialog;
+  byDialog.navigator = navigator;
+  byDialog.dialog    = dialog;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&byDialog, &PushFallback::Navigate));
+  PressKey(application, "Right");
+  DALI_TEST_CHECK(byDialog.done);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  DALI_TEST_CHECK(IsIndicated(d1));
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+
+  // A page without a View that takes focus: the focus is released after the key, and a View that appears later
+  // gets it.
+  PushFallback toEmpty;
+  toEmpty.navigator = navigator;
+  toEmpty.page      = pageC;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&toEmpty, &PushFallback::Navigate));
+  PressKey(application, "Right");
+  DALI_TEST_CHECK(toEmpty.done);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  TextButton c1 = AddButton(pageC);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+
+  // A user who touches: the focus is released, and the covered page gets its View back.
+  Tap(application, navigator, 150.0f, 150.0f);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  DALI_TEST_CHECK(!IsIndicated(a1));
+  PushFallback byTouchUser;
+  byTouchUser.navigator = navigator;
+  byTouchUser.page      = pageB;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&byTouchUser, &PushFallback::Navigate));
+  focus.MoveFocus(window, FocusDirection::RIGHT);
+  DALI_TEST_CHECK(byTouchUser.done);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  focus.SetFocusNavigationFallback({});
+  END_TEST;
+}
+
+// A page can be current for a moment only, too short to get its focus: a FocusNavigationCallback replaces a detail page
+// by the next one, where FocusManager moves no focus, or the page is still loading when it is covered again. The View
+// that the user left there has the focus again when the page is current later.
+int UtcDaliNavigatorFocusReplacedPageP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
   auto              navigator = Navigator::New();
   application.GetScene().Add(navigator);
-  auto       focus  = FocusManager::Get();
-  auto       window = application.GetWindow();
-  View       pageA  = NewPage();
-  View       pageB  = NewPage();
-  TextButton a1     = AddButton(pageA);
-  navigator.Push(pageA, false);
-  DALI_TEST_CHECK(FocusByKey(a1));
-  PushFallback fallback;
-  fallback.navigator = navigator;
-  fallback.page      = pageB;
-  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &PushFallback::Navigate));
-  focus.MoveFocus(window, FocusDirection::RIGHT);
-  focus.SetFocusNavigationFallback({});
+  auto           focus = FocusManager::Get();
+  ActionFallback fallback;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+  for(bool animated : {false, true})
+  {
+    for(bool loading : {false, true})
+    {
+      View       list   = NewPage();
+      View       first  = NewPage();
+      View       second = NewPage();
+      TextButton l1     = AddButton(list);
+      TextButton l2     = AddButton(list);
+      TextButton f1     = AddButton(first);
+      TextButton s1     = AddButton(second);
+      navigator.Push(list, false);
+      application.SendNotification();
+      application.Render();
+      DALI_TEST_CHECK(FocusAsKeyUser(application, l2));
+      navigator.Push(first, animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
 
-  // Navigator could neither move nor release the focus.
-  DALI_TEST_CHECK(fallback.done);
-  DALI_TEST_CHECK(navigator.GetCurrentView() == pageB);
-  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
-  // The page gets its View back, also when the application has cleared the focus meanwhile.
-  focus.ClearFocus(window);
-  navigator.Pop(false);
-  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+      if(loading)
+      {
+        l1.SetEnabled(false);
+        l2.SetEnabled(false);
+        navigator.Pop(animated);
+        Advance(application);
+        DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+        navigator.Push(second, animated);
+        l1.SetEnabled(true);
+        l2.SetEnabled(true);
+      }
+      else
+      {
+        fallback.action = [&]()
+        {
+          navigator.Pop(false);
+          navigator.Push(second, animated);
+        };
+        PressKey(application, "Right");
+        DALI_TEST_CHECK(!fallback.action);
+      }
+      DALI_TEST_CHECK(navigator.GetCurrentView() == second);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == s1);
+      Advance(application);
+      navigator.Pop(animated);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == l2);
+      DALI_TEST_CHECK(IsIndicated(l2));
+      Advance(application);
+      navigator.Clear();
+    }
+  }
+  focus.SetFocusNavigationFallback({});
   END_TEST;
 }
 
@@ -1679,6 +1844,307 @@ int UtcDaliNavigatorFocusSearchKeepsLayoutChoiceP(void)
   END_TEST;
 }
 
+// A page that has no View that takes focus when it becomes current gets the focus of a key user when such a View
+// appears: at the end of the round of events in which it appears, animated or not.
+int UtcDaliNavigatorFocusLateContentP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  View              pageA     = NewPage();
+  TextButton        a1        = AddButton(pageA);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+  for(bool animated : {false, true})
+  {
+    View page = NewPage();
+    navigator.Push(page, animated);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    // A round of events without such a View changes nothing.
+    application.SendNotification();
+    application.Render(16);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    TextButton late = AddButton(page);
+    // The View is not focused inside the call that adds it, but when the events of that round have been processed,
+    // also while the transition plays.
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    application.SendNotification();
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == late);
+    DALI_TEST_CHECK(IsIndicated(late));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == late);
+    navigator.Pop(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  }
+
+  // The View that the page remembers is tried first. Here no View of the page takes focus when it is current again.
+  View       pageB = NewPage();
+  TextButton b1    = AddButton(pageB);
+  TextButton b2    = AddButton(pageB);
+  View       pageC = NewPage();
+  TextButton c1    = AddButton(pageC);
+  navigator.Push(pageB, false);
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(b2));
+  navigator.Push(pageC, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  b1.SetEnabled(false);
+  b2.SetEnabled(false);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  b1.SetEnabled(true);
+  b2.SetEnabled(true);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b2);
+
+  // A navigation that a callback of the late focus starts owns the focus.
+  View       pageD = NewPage();
+  View       pageE = NewPage();
+  TextButton e1    = AddButton(pageE);
+  TextButton d1;
+  bool       done = false;
+  focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+  {
+    if(!done && d1 && current == d1)
+    {
+      done = true;
+      navigator.Push(pageE, false);
+    }
+  });
+  navigator.Push(pageD, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  d1 = AddButton(pageD);
+  application.SendNotification();
+  DALI_TEST_CHECK(done);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageE);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+  END_TEST;
+}
+
+// The usual loading page: its content is hidden, or its buttons are disabled, until the data has arrived. Showing or
+// enabling them starts no layout pass; a key user still gets the focus there, in a page and in a Dialog. A user who
+// touches gets none.
+int UtcDaliNavigatorFocusContentShownLaterP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  View              pageA     = NewPage();
+  TextButton        a1        = AddButton(pageA);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+  // Hidden content that is shown, in a page.
+  View       pageB   = NewPage();
+  View       content = NewPage();
+  TextButton b1      = AddButton(content);
+  content.SetVisible(false);
+  pageB.Add(content);
+  navigator.Push(pageB, true);
+  Advance(application);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  content.SetVisible(true);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  DALI_TEST_CHECK(IsIndicated(b1));
+
+  // A disabled button that is enabled, in a Dialog.
+  auto       dialog = Dialog::New();
+  View       body   = NewPage();
+  TextButton d1     = AddButton(body);
+  d1.SetEnabled(false);
+  dialog.SetBodyView(body);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  d1.SetEnabled(true);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+
+  // A View that is made focusable.
+  View       pageC = NewPage();
+  TextButton c1    = AddButton(pageC);
+  c1.SetFocusable(false);
+  navigator.Push(pageC, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  c1.SetFocusable(true);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+
+  // After a touch the same content takes no focus on its own.
+  Tap(application, navigator, 150.0f, 150.0f);
+  View       pageD  = NewPage();
+  View       hidden = NewPage();
+  TextButton e1     = AddButton(hidden);
+  hidden.SetVisible(false);
+  pageD.Add(hidden);
+  navigator.Push(pageD, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  hidden.SetVisible(true);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() != e1);
+  END_TEST;
+}
+
+// A list page whose data arrives later: the list creates its items in a layout pass, and the first item is focused in
+// the round of events after that pass. While the list is empty, the attempts start no layout pass, so they end. A user
+// who touches gets no focus.
+int UtcDaliNavigatorFocusListDataLaterP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  View              pageA     = NewPage();
+  TextButton        a1        = AddButton(pageA);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+  for(bool touch : {false, true})
+  {
+    gListItemCount = 0u;
+    gFirstListItem.Reset();
+    auto adapter = Dali::Ui::Integration::ItemAdapter::New();
+    adapter.GetItemCountSignal().Connect(&ListItemCount);
+    adapter.CreateViewHolderSignal().Connect(&CreateListItem);
+    adapter.BindViewHolderSignal().Connect(&BindListItem);
+    auto list = Dali::Ui::Integration::RecyclerView::New();
+    list.SetRequestedWidth(200.0f);
+    list.SetRequestedHeight(200.0f);
+    list.SetItemsLayouter(Dali::Ui::Integration::LinearItemsLayouter::New());
+    list.SetAdapter(adapter);
+    View page = NewPage();
+    page.Add(list);
+    unsigned passes = 0u;
+    page.LayoutFinishedSignal().Connect(&tracker, [&passes](View, LayoutRect)
+    { ++passes; });
+    navigator.Push(page, false);
+    Advance(application);
+    Advance(application);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    const unsigned before = passes;
+    for(int round = 0; round < 10; ++round)
+    {
+      application.SendNotification();
+      application.Render(16);
+    }
+    DALI_TEST_EQUALS(passes, before, TEST_LOCATION);
+
+    if(touch) Tap(application, navigator, 150.0f, 150.0f);
+    gListItemCount = 5u;
+    adapter.NotifyDataSetChanged();
+    Advance(application);
+    View first = gFirstListItem.GetHandle();
+    DALI_TEST_CHECK(first);
+    if(touch)
+    {
+      DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    }
+    else
+    {
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == first);
+    }
+    navigator.Pop(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+  }
+  gFirstListItem.Reset();
+  END_TEST;
+}
+
+// The wish for focus ends with a touch, with focus that somebody gives elsewhere, when another view covers the view,
+// and when the Navigator is no longer shown: a View that appears afterwards takes no focus on its own. Focus that
+// the application cleared is not a wish either.
+int UtcDaliNavigatorFocusLateContentEndsP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  auto              window    = application.GetWindow();
+  TextButton        outside   = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  View       pageA = NewPage();
+  TextButton a1    = AddButton(pageA);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+  // A touch.
+  View page = NewPage();
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  Tap(application, navigator, 150.0f, 150.0f);
+  AddButton(page);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+
+  // Focus that the application gives elsewhere.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+  page = NewPage();
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(outside));
+  AddButton(page);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  focus.ClearFocus(window);
+  AddButton(page);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+
+  // A view that covers the page. The page gets the focus when it is current again.
+  page             = NewPage();
+  View       cover = NewPage();
+  TextButton c1    = AddButton(cover);
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.Push(cover, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  TextButton p1 = AddButton(page);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == c1);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
+
+  // Focus that the application cleared: the page had a View, so nothing was pending.
+  focus.ClearFocus(window);
+  AddButton(page);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+
+  // A Navigator that is no longer shown.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, p1));
+  page = NewPage();
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.SetVisible(false);
+  TextButton late = AddButton(page);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  navigator.SetVisible(true);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+
+  // A Navigator that is destroyed while a page waits for focus leaves nothing behind.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, late));
+  navigator.Push(NewPage(), false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  application.GetScene().Remove(navigator);
+  navigator.Reset();
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  END_TEST;
+}
+
 int UtcDaliNavigatorFocusWillSignalPlacementWinsP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
@@ -2138,6 +2604,90 @@ int UtcDaliNavigatorFocusKeyInputTargetBeforeReturnedFocusP(void)
   application.Render();
   PressReturn(application);
   DALI_TEST_EQUALS(a1Clicks, 1u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Clear() finishes the transition of a Dialog, and a slot of that finish pushes a page below the Dialog. The page stays
+// and is current when the Dialog and the other page have left, so a key user has the focus in it.
+int UtcDaliNavigatorFocusClearMeetsPageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              focus     = FocusManager::Get();
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View       pageA  = NewPage();
+  View       pageB  = NewPage();
+  View       body   = NewPage();
+  TextButton a1     = AddButton(pageA);
+  TextButton b1     = AddButton(pageB);
+  TextButton d1     = AddButton(body);
+  auto       dialog = Dialog::New();
+  dialog.SetBodyView(body);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+  DialogPostOptions animated;
+  animated.SetAnimated(true);
+  bool armed = true;
+  navigator.PageDidAppearSignal().Connect(&tracker, [&](Navigator, View, bool)
+  {
+    if(!armed) return;
+    armed = false;
+    navigator.Push(pageB, false);
+  });
+  DALI_TEST_CHECK(dialog.Post(navigator, animated));
+  application.SendNotification();
+  application.Render(50);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+
+  navigator.Clear();
+  Advance(application);
+  DALI_TEST_CHECK(!armed);
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == pageB);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+  END_TEST;
+}
+
+// Clear() takes a Dialog with the focus out of the Navigator, and the button that loses the focus pushes the page again
+// that Clear() has just taken from the stack: the page stays, is shown, and has the focus of the key user.
+int UtcDaliNavigatorFocusClearMeetsSamePageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              focus     = FocusManager::Get();
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View       page   = NewPage();
+  View       body   = NewPage();
+  TextButton p1     = AddButton(page);
+  TextButton d1     = AddButton(body);
+  auto       dialog = Dialog::New();
+  dialog.SetBodyView(body);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, p1));
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  bool armed = true;
+  d1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(!armed || gained) return;
+    armed = false;
+    navigator.Push(page, false);
+  });
+
+  navigator.Clear();
+  Advance(application);
+  DALI_TEST_CHECK(!armed);
+  DALI_TEST_CHECK(!dialog.IsPosted());
+  DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == page);
+  DALI_TEST_CHECK(page.GetParent() == navigator);
+  DALI_TEST_CHECK(page.IsOnSceneVisible());
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
   END_TEST;
 }
 
