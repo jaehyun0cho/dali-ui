@@ -93,8 +93,9 @@ struct NavigatorFocusPlace
 struct NavigatorFocusMove
 {
   WeakHandle<View>    item;
-  NavigatorFocusPlace restored; // The View of item that had the focus, which is tried first.
-  WeakHandle<View>    from;     // The View that still has the focus.
+  NavigatorFocusPlace restored;  // The View of item that had the focus, which is tried first.
+  WeakHandle<View>    keyTarget; // The View of item that was the key-input target without having the focus; it is it again.
+  WeakHandle<View>    from;      // The View that still has the focus.
 };
 
 struct NavigatorModalData
@@ -128,19 +129,20 @@ struct NavigatorModalData
   const RefObject*                                        writing{nullptr};                      // The object and the property that Navigator itself is writing,
   Property::Index                                         writingIndex{Property::INVALID_INDEX}; // which tells its writes from those of the application.
   std::vector<HeldShowing>                                heldShowing;
-  bool                                                    handOverPending{false};   // Whether the running operation still has to hand over the focus.
-  WeakHandle<View>                                        focusAtStart;             // The View that was focused when the running operation started.
-  WeakHandle<View>                                        lostFocus;                // The View that was focused when the Window went to the background, where no View is.
-  bool                                                    keyUser{false};           // The user works with keys: a key moved focus or pressed a View, and no touch came since.
-  bool                                                    keyUndelivered{false};    // Whether keyUser comes from a key that has not been delivered yet.
-  NavigatorFocusMove                                      pendingFocus;             // A move of the focus that is still to be made.
-  WeakHandle<View>                                        leavingItem;              // The item a playing transition covers or removes; it takes no focus.
-  bool                                                    inputBlocked{false};      // Whether an animated transition plays: the Navigator takes touches and filters keys.
-  ConnectionTracker                                       touchTracker;             // The slot that takes the touches of the Navigator meanwhile.
-  std::vector<Dali::String>                               droppedKeys;              // The keys whose press the transition's key filter dropped.
-  ConnectionTracker                                       sceneTracker;             // The slots on the Scene and the Window of the Navigator.
-  WeakHandle<View>                                        accessibilityRoot;        // The page registered as the Window's default label.
-  WeakHandle<View>                                        accessibilityRootWatched; // The top page, whose visibility decides whether it is registered.
+  bool                                                    handOverPending{false};    // Whether the running operation still has to hand over the focus.
+  bool                                                    targetCheckPending{false}; // Whether a covered View can have become the key-input target since the last hand-over.
+  WeakHandle<View>                                        focusAtStart;              // The View that was focused when the running operation started.
+  WeakHandle<View>                                        lostFocus;                 // The View that was focused when the Window went to the background, where no View is.
+  bool                                                    keyUser{false};            // The user works with keys: a key moved focus or pressed a View, and no touch came since.
+  bool                                                    keyUndelivered{false};     // Whether keyUser comes from a key that has not been delivered yet.
+  NavigatorFocusMove                                      pendingFocus;              // A move of the focus that is still to be made.
+  WeakHandle<View>                                        leavingItem;               // The item a playing transition covers or removes; it takes no focus.
+  bool                                                    inputBlocked{false};       // Whether an animated transition plays: the Navigator takes touches and filters keys.
+  ConnectionTracker                                       touchTracker;              // The slot that takes the touches of the Navigator meanwhile.
+  std::vector<Dali::String>                               droppedKeys;               // The keys whose press the transition's key filter dropped.
+  ConnectionTracker                                       sceneTracker;              // The slots on the Scene and the Window of the Navigator.
+  WeakHandle<View>                                        accessibilityRoot;         // The page registered as the Window's default label.
+  WeakHandle<View>                                        accessibilityRootWatched;  // The top page, whose visibility decides whether it is registered.
   bool                                                    pageAccessibilityRootEnabled{false};
 };
 

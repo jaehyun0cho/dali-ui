@@ -144,6 +144,7 @@ private:
   void BeginFocusHandOver(Ui::View covered);
   void TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays);
   void MoveFocus(const Internal::NavigatorFocusMove& move);
+  void DoMoveFocus(const Internal::NavigatorFocusMove& move, bool handlesKeys);
   // Gives the focus back to a View inside item, or else to the view that another Navigator around that View shows by now.
   bool GiveBack(const Internal::NavigatorFocusPlace& place, Ui::View item);
   // Another Navigator gives the focus back to lost, a View inside this one that cannot have it any more.
@@ -195,6 +196,7 @@ private:
   void SetPendingFocus(const Internal::NavigatorFocusMove& move);
   void ClearPendingFocus();
   void TryPendingFocus();
+  void ReleaseLateKeyInputTarget();
   void OnPendingItemLayoutFinished(Ui::View item, LayoutRect bounds);
   void SetLeavingItem(Ui::View item);
   // Properties that Navigator holds at a value of its own for a while, and gives back. A value that the application

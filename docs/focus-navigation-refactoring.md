@@ -207,7 +207,9 @@ FocusManager가 저장한 대상에 Window가 다시 활성화될 때 focus를 �
 안에서 진행 중인 touch의 focus는 `Extension::FocusManager::CancelTouchFocus()`로
 취소한다. 그 항목이나 DialogContainer 아래에 보이는 항목 안에 focus 없이 남은
 key-input target은 `Extension::FocusManager::IsKeyInputTarget()`으로 찾아
-`ClearKeyInputTarget()`으로 해제한다.
+`ClearKeyInputTarget()`으로 해제하고, 그 항목이 다시 현재 View가 되면 기억한 focus를 먼저
+되돌린 뒤 `SetKeyInputTarget()`으로 되돌린다. 이런 target이 있는 항목은 키를 직접 처리하는
+것이므로, 기억한 View 말고는 그 안의 View에 focus를 주지 않는다.
 
 Navigator가 숨기는 모든 항목(최상위가 아닌
 page·modal)과, DialogContainer가 모달 스택에 있는 동안 그 아래의 모든 page·modal에는

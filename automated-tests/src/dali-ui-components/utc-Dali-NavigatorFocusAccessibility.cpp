@@ -689,7 +689,7 @@ int UtcDaliNavigatorFocusFromNavigationCallbackP(void)
 
 // A page can be current for a moment only, too short to get its focus: a FocusNavigationCallback replaces a detail page
 // by the next one, where FocusManager moves no focus, or the page is still loading when it is covered again. The View
-// that the user left there has the focus again when the page is current later.
+// that the user left there, and the View that handled its keys, have their role again when the page is current later.
 int UtcDaliNavigatorFocusReplacedPageP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
@@ -702,17 +702,23 @@ int UtcDaliNavigatorFocusReplacedPageP(void)
   {
     for(bool loading : {false, true})
     {
-      View       list   = NewPage();
-      View       first  = NewPage();
-      View       second = NewPage();
-      TextButton l1     = AddButton(list);
-      TextButton l2     = AddButton(list);
-      TextButton f1     = AddButton(first);
-      TextButton s1     = AddButton(second);
+      View       list    = NewPage();
+      View       first   = NewPage();
+      View       second  = NewPage();
+      TextButton l1      = AddButton(list);
+      TextButton l2      = AddButton(list);
+      TextButton f1      = AddButton(first);
+      TextButton s1      = AddButton(second);
+      View       handler = View::New();
+      list.Add(handler);
       navigator.Push(list, false);
       application.SendNotification();
       application.Render();
       DALI_TEST_CHECK(FocusAsKeyUser(application, l2));
+      if(!loading)
+      {
+        DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(handler));
+      }
       navigator.Push(first, animated);
       Advance(application);
       DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
@@ -743,7 +749,9 @@ int UtcDaliNavigatorFocusReplacedPageP(void)
       Advance(application);
       navigator.Pop(animated);
       DALI_TEST_CHECK(focus.GetCurrentFocusView() == l2);
-      DALI_TEST_CHECK(IsIndicated(l2));
+      // A focused View that does not get the keys is not indicated.
+      DALI_TEST_CHECK(IsIndicated(l2) == loading);
+      DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(loading ? View(l2) : handler));
       Advance(application);
       navigator.Clear();
     }
@@ -2018,6 +2026,135 @@ int UtcDaliNavigatorFocusLossCallbackNavigatesP(void)
   END_TEST;
 }
 
+// A text field makes itself the key-input target at the end of its tap handling, after its focus callback has run. If
+// that callback covers the field with a Dialog, as a date field that opens a picker does, the field does not keep the
+// keys behind the Dialog, and it has the focus again when the Dialog is dismissed.
+int UtcDaliNavigatorFocusTappedFieldOpensDialogP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    ConnectionTracker tracker;
+    auto              navigator = NewPlacedNavigator(application);
+    View              page      = NewPage();
+    InputField        field     = InputField::New();
+    field.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 150.0f, 40.0f)));
+    page.Add(field);
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    AddButton(body);
+    dialog.SetBodyView(body);
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    bool armed = true;
+    focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+    {
+      if(!armed || current != field) return;
+      armed = false;
+      dialog.Post(navigator, options);
+    });
+    navigator.Push(page, false);
+
+    Tap(application, navigator, 20.0f, 20.0f);
+    DALI_TEST_CHECK(!armed);
+    DALI_TEST_CHECK(dialog.IsPosted());
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(field));
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    Advance(application);
+    PressKey(application, "a", "a");
+    DALI_TEST_CHECK(std::string(field.GetText().CStr()).empty());
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(field));
+
+    dialog.Dismiss(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == field);
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
+// The text field that loses the keys behind the Dialog hides the Navigator, or takes it out of the Window: the slots that
+// Navigator has on the Scene end while one of them runs. The Navigator works as before when it is shown again. The
+// callback can also drop the last handle of the Navigator.
+int UtcDaliNavigatorFocusTappedFieldHidesNavigatorP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  enum Action
+  {
+    HIDE,
+    UNPARENT,
+    DROP
+  };
+  for(auto action : {HIDE, UNPARENT, DROP})
+  {
+    ConnectionTracker tracker;
+    auto              navigator = NewPlacedNavigator(application);
+    View              page      = NewPage();
+    InputField        field     = InputField::New();
+    field.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 150.0f, 40.0f)));
+    page.Add(field);
+    auto       dialog = Dialog::New();
+    View       body   = NewPage();
+    TextButton button = AddButton(body);
+    dialog.SetBodyView(body);
+    DialogPostOptions options;
+    options.SetAnimated(false);
+    bool armed = true;
+    focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+    {
+      if(!armed || current != field) return;
+      armed = false;
+      dialog.Post(navigator, options);
+    });
+    // The first loss is that of the focus, when the Dialog is posted. The second one ends the role that the field took
+    // again after its tap.
+    unsigned losses = 0u;
+    field.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+    {
+      if(gained || ++losses != 2u) return;
+      if(action == HIDE)
+        navigator.SetVisible(false);
+      else
+        navigator.Unparent();
+      if(action == DROP) navigator.Reset();
+    });
+    navigator.Push(page, false);
+    WeakHandle<Navigator> alive(navigator);
+
+    if(action == DROP)
+    {
+      // Tap() keeps a handle, so the parts of it that need the Navigator come first.
+      navigator.Measure(200, 200);
+      navigator.Arrange(LayoutRect(0, 0, 200, 200));
+      Advance(application);
+      TestGenerateTap(application, 20.0f, 20.0f, 100000u);
+      DALI_TEST_EQUALS(losses, 2u, TEST_LOCATION);
+      DALI_TEST_CHECK(!alive.GetHandle());
+      DALI_TEST_CHECK(!dialog.IsPosted());
+      Advance(application);
+      continue;
+    }
+    Tap(application, navigator, 20.0f, 20.0f);
+    DALI_TEST_EQUALS(losses, 2u, TEST_LOCATION);
+    DALI_TEST_CHECK(!navigator.IsOnSceneVisible());
+
+    if(action == UNPARENT)
+      application.GetScene().Add(navigator);
+    else
+      navigator.SetVisible(true);
+    Advance(application);
+    PressKey(application, "Down");
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == button);
+    dialog.Dismiss(false);
+    DALI_TEST_CHECK(navigator.GetCurrentView() == page);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == field);
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
 // A key user comes back to a page whose remembered View can no longer take the focus: the next View of the page that
 // takes it is focused. If none does, the Window stays without focus.
 int UtcDaliNavigatorFocusKeyUserSavedViewGoneP(void)
@@ -2560,6 +2697,44 @@ int UtcDaliNavigatorFocusLateContentEndsP(void)
   END_TEST;
 }
 
+// A page without a View that takes focus can handle the keys itself, as the key-input target: a player page. A View
+// that appears there later does not take the keys away.
+int UtcDaliNavigatorFocusLateContentKeepsKeyInputTargetP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto       focus = FocusManager::Get();
+  View       pageA = NewPage();
+  TextButton a1    = AddButton(pageA);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+  View     player = NewPage();
+  unsigned keys   = 0u;
+  player.KeyEventSignal().Connect(&tracker, [&keys](View, KeyEvent event)
+  {
+    if(event.GetState() == KeyEvent::DOWN) ++keys;
+    return true;
+  });
+  navigator.Push(player, false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player));
+  PressKey(application, "Return");
+  DALI_TEST_EQUALS(keys, 1u, TEST_LOCATION);
+
+  AddButton(player);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+  PressKey(application, "Return");
+  DALI_TEST_EQUALS(keys, 2u, TEST_LOCATION);
+  END_TEST;
+}
+
 int UtcDaliNavigatorFocusWillSignalPlacementWinsP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
@@ -3062,7 +3237,8 @@ int UtcDaliNavigatorFocusHiddenWhileMinimizedP(void)
   END_TEST;
 }
 
-// A View that is only the key-input target, without the navigation focus, gets no key after its page is covered.
+// A View that is only the key-input target, without the navigation focus, gets no key after its page is covered, and
+// has the role again when its page is current again.
 int UtcDaliNavigatorFocusKeyInputTargetCoveredP(void)
 {
   UiTestApplication application(Components::UiConfig::New());
@@ -3098,17 +3274,20 @@ int UtcDaliNavigatorFocusKeyInputTargetCoveredP(void)
   DALI_TEST_EQUALS(keys, 1u, TEST_LOCATION);
   DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
 
-  // The role does not come back with the page.
+  // The role comes back with the page.
   navigator.Pop(false);
-  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  application.ProcessEvent(keyDown);
+  DALI_TEST_EQUALS(keys, 2u, TEST_LOCATION);
 
-  // The target of a popped page is released when the pop starts.
+  // The target of a popped page is released when the pop starts, and the revealed page has its own again.
   navigator.Push(pageB, false);
   View targetB = View::New();
   pageB.Add(targetB);
   DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(targetB));
   navigator.Pop(true);
   DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(targetB));
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
   Advance(application);
 
   // A key-input target outside the Navigator keeps that role.
@@ -3154,6 +3333,12 @@ int UtcDaliNavigatorFocusKeyInputTargetUnderDialogP(void)
   // A DialogContainer pushed over the plain modal covers the page as well.
   navigator.PushModal(container, false);
   DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+
+  // The page gets the role back when it is the current view again.
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
   END_TEST;
 }
 
@@ -3264,6 +3449,342 @@ int UtcDaliNavigatorFocusKeyInputTargetReleaseCallbackMovesFocusP(void)
   });
   navigator.Pop(false);
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  END_TEST;
+}
+
+// A page that handles the keys itself, as the key-input target, gets no key while a page or a Dialog covers it, and is
+// the target again when it is current again.
+int UtcDaliNavigatorFocusKeyInputTargetGivenBackP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto     focus  = FocusManager::Get();
+  View     player = NewPage();
+  unsigned keys   = 0u;
+  player.KeyEventSignal().Connect(&tracker, [&keys](View, KeyEvent event)
+  {
+    if(event.GetState() == KeyEvent::DOWN) ++keys;
+    return true;
+  });
+  navigator.Push(player, false);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player));
+  PressKey(application, "a", "a");
+  DALI_TEST_EQUALS(keys, 1u, TEST_LOCATION);
+
+  // A page covers it: first for a user who touches, then for one who works with keys and has the focus in that page.
+  for(bool byKey : {false, true})
+  {
+    if(byKey) PressKey(application, "Return");
+    const unsigned before = keys;
+    View           page   = NewPage();
+    TextButton     p1     = AddButton(page);
+    navigator.Push(page, false);
+    DALI_TEST_CHECK(byKey ? focus.GetCurrentFocusView() == p1 : !focus.GetCurrentFocusView());
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+    PressKey(application, "a", "a");
+    DALI_TEST_EQUALS(keys, before, TEST_LOCATION);
+    navigator.Pop(false);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+    PressKey(application, "a", "a");
+    DALI_TEST_EQUALS(keys, before + 1u, TEST_LOCATION);
+  }
+
+  // A Dialog covers it and takes the focus of the key user.
+  auto       dialog = Dialog::New();
+  View       body   = NewPage();
+  TextButton d1     = AddButton(body);
+  dialog.SetBodyView(body);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+  const unsigned beforeDialog = keys;
+  PressKey(application, "a", "a");
+  DALI_TEST_EQUALS(keys, beforeDialog, TEST_LOCATION);
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+  PressKey(application, "a", "a");
+  DALI_TEST_EQUALS(keys, beforeDialog + 1u, TEST_LOCATION);
+
+  // A View of the page that is hidden meanwhile does not get the role back.
+  View target = View::New();
+  player.Add(target);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(target));
+  navigator.Push(NewPage(), false);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  target.SetVisible(false);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  END_TEST;
+}
+
+// A page that handles its keys itself can have buttons too, like a player page. None of them is focused unasked: not when
+// the page is opened and takes the keys in PageWillAppearSignal(), and not when a Dialog, a page or a plain View that
+// covered it leaves. The page has the keys then, whether the user works with keys or touches.
+int UtcDaliNavigatorFocusKeyHandlingPageWithButtonsP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    for(bool byKey : {false, true})
+    {
+      ConnectionTracker tracker;
+      auto              navigator = Navigator::New();
+      application.GetScene().Add(navigator);
+      View       home   = NewPage();
+      TextButton h1     = AddButton(home);
+      View       player = NewPage();
+      AddButton(player);
+      unsigned keys = 0u;
+      player.KeyEventSignal().Connect(&tracker, [&keys](View, KeyEvent event)
+      {
+        if(event.GetState() == KeyEvent::DOWN) ++keys;
+        return true;
+      });
+      bool armed = true;
+      navigator.PageWillAppearSignal().Connect(&tracker, [&](Navigator, View appearing, bool)
+      {
+        if(!armed || appearing != player) return;
+        armed = false;
+        Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player);
+      });
+      // Right seeks in the player and tells Navigator that the user works with keys; a letter does not.
+      auto playerHasKeys = [&]()
+      {
+        const unsigned before = keys;
+        PressKey(application, byKey ? "Right" : "a", byKey ? "" : "a");
+        return !focus.GetCurrentFocusView() && Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player) && keys == before + 1u;
+      };
+      navigator.Push(home, false);
+      if(byKey)
+      {
+        DALI_TEST_CHECK(FocusAsKeyUser(application, h1));
+      }
+
+      navigator.Push(player, animated);
+      DALI_TEST_CHECK(!armed);
+      DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+      Advance(application);
+      DALI_TEST_CHECK(playerHasKeys());
+      for(int cover : {0, 1, 2})
+      {
+        View              over   = NewPage();
+        TextButton        o1     = AddButton(over);
+        auto              dialog = Dialog::New();
+        DialogPostOptions options;
+        options.SetAnimated(animated);
+        if(cover == 0) dialog.SetBodyView(over);
+        if(cover == 0) dialog.Post(navigator, options);
+        if(cover == 1) navigator.Push(over, animated);
+        if(cover == 2) navigator.PushModal(over, animated);
+        DALI_TEST_CHECK(byKey ? focus.GetCurrentFocusView() == o1 : !focus.GetCurrentFocusView());
+        DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+        Advance(application);
+        if(cover == 0) dialog.Dismiss(animated);
+        if(cover == 1) navigator.Pop(animated);
+        if(cover == 2) navigator.PopModal(animated);
+        DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+        DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+        Advance(application);
+        DALI_TEST_CHECK(playerHasKeys());
+      }
+      application.GetScene().Remove(navigator);
+    }
+  }
+  END_TEST;
+}
+
+// The View that has the focus and the View that handles the keys can be different ones. Both have their role again when
+// their page is current again. What a Will callback decides wins: another View that it makes the key-input target, focus
+// that it places, which gets the keys, and focus that it clears.
+int UtcDaliNavigatorFocusKeyHandlerAndFocusReturnP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto       focus   = FocusManager::Get();
+  auto       window  = application.GetWindow();
+  View       pageA   = NewPage();
+  View       pageB   = NewPage();
+  TextButton a1      = AddButton(pageA);
+  TextButton a2      = AddButton(pageA);
+  TextButton b1      = AddButton(pageB);
+  View       handler = View::New();
+  View       other   = View::New();
+  pageA.Add(handler);
+  pageA.Add(other);
+  int step = 0;
+  navigator.PageWillAppearSignal().Connect(&tracker, [&](Navigator, View appearing, bool)
+  {
+    if(appearing != pageA) return;
+    if(step == 1) Dali::Ui::Extension::FocusManager::SetKeyInputTarget(other);
+    if(step == 2) focus.SetCurrentFocusView(a1);
+    if(step == 3) focus.ClearFocus(window);
+  });
+  navigator.Push(pageA, false);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(FocusAsKeyUser(application, a2));
+  for(step = 0; step < 4; ++step)
+  {
+    DALI_TEST_CHECK(focus.SetCurrentFocusView(a2));
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(handler));
+    navigator.Push(pageB, false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(b1));
+    navigator.Pop(false);
+    View focused = step == 2 ? View(a1) : (step == 3 ? View() : View(a2));
+    View target  = step == 1 ? other : (step == 2 ? View(a1) : handler);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == focused);
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  }
+  END_TEST;
+}
+
+// A page that handles its keys itself is revealed while its Window is in the background, which takes no new key-input
+// target. The page has the keys when the Window is active again, and none of its buttons is focused, unless one had the
+// focus before: that one has it again, and the page has the keys all the same.
+int UtcDaliNavigatorFocusBackgroundKeyHandlingPageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus  = FocusManager::Get();
+  auto              window = application.GetWindow();
+  for(bool byKey : {false, true})
+  {
+    auto navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    View       player = NewPage();
+    View       list   = NewPage();
+    TextButton l1     = AddButton(list);
+    TextButton button = AddButton(player);
+    navigator.Push(player, false);
+    application.SendNotification();
+    application.Render();
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player));
+    navigator.Push(list, false);
+    DALI_TEST_CHECK(byKey ? FocusAsKeyUser(application, l1) : FocusWithoutIndication(l1));
+
+    window.Lower();
+    navigator.Pop(false);
+    application.SendNotification();
+    window.Raise();
+    application.SendNotification();
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+
+    DALI_TEST_CHECK(focus.SetCurrentFocusView(button));
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player));
+    navigator.Push(list, false);
+    window.Lower();
+    navigator.Pop(false);
+    application.SendNotification();
+    window.Raise();
+    application.SendNotification();
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == button);
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
+// The View that loses the key-input target role hands it to another View of the covered page: that View loses it as
+// well, animated or not, and the first one gets it back. Two Views that hand the role to each other do not keep the
+// operation from returning.
+int UtcDaliNavigatorFocusKeyInputTargetRetargetReleasedP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View pageA  = NewPage();
+  View first  = View::New();
+  View second = View::New();
+  pageA.Add(first);
+  pageA.Add(second);
+  unsigned keys     = 0u;
+  bool     pingPong = false;
+  for(View view : {first, second})
+  {
+    view.KeyEventSignal().Connect(&tracker, [&keys](View, KeyEvent)
+    {
+      ++keys;
+      return true;
+    });
+  }
+  first.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(!gained) Dali::Ui::Extension::FocusManager::SetKeyInputTarget(second);
+  });
+  second.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(!gained && pingPong) Dali::Ui::Extension::FocusManager::SetKeyInputTarget(first);
+  });
+  navigator.Push(pageA, false);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(first));
+
+  for(bool animated : {false, true})
+  {
+    navigator.Push(NewPage(), animated);
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(first));
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(second));
+    PressKey(application, "a", "a");
+    DALI_TEST_EQUALS(keys, 0u, TEST_LOCATION);
+    Advance(application);
+    navigator.Pop(false);
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(first));
+  }
+
+  pingPong = true;
+  navigator.Push(NewPage(), false);
+  DALI_TEST_CHECK(navigator.GetNavigationStackCount() == 2u);
+  DALI_TEST_CHECK(!pageA.IsVisible());
+  END_TEST;
+}
+
+// The role is not given back while a View that the application has focused meanwhile has the focus, and Navigator does not
+// undo a key-input target that the application sets in a hidden page.
+int UtcDaliNavigatorFocusKeyInputTargetNotStolenP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  auto       focus   = FocusManager::Get();
+  TextButton outside = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  View pageA  = NewPage();
+  View target = View::New();
+  pageA.Add(target);
+  navigator.Push(pageA, false);
+  application.SendNotification();
+  application.Render();
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(target));
+
+  navigator.Push(NewPage(), false);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(outside));
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(outside));
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
+
+  // The application's own request for a View of a hidden page stands.
+  focus.ClearFocus(application.GetWindow());
+  navigator.Push(NewPage(), false);
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(target));
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(target));
   END_TEST;
 }
 

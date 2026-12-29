@@ -176,10 +176,11 @@ away from a view that it hides or removes, so key presses do not reach it.
   that takes focus, or `Clear()` may have removed everything: the next view gets the focus.
 - **Content that appears later gets the focus.** If the new view has no View that takes
   focus yet, like a list page that is still loading, Navigator looks again after every
-  round of events until a View takes it. A touch and focus that anybody gives end that. A
-  View that only becomes focusable is found at the next key, touch or change of the scene.
-  Disable the controls of a page that is still loading before you push the page: a View that
-  already has the focus loses it when it is disabled, and does not get it back.
+  round of events until a View takes it. A touch, focus that anybody gives, and a view that
+  handles the keys itself as the key-input target (a player page) end that. A View that only
+  becomes focusable is found at the next key, touch or change of the scene. Disable the
+  controls of a page that is still loading before you push the page: a View that already has
+  the focus loses it when it is disabled, and does not get it back.
 - **Typing is not key use.** Keys in an `InputField` or `InputEditor` do not count, also
   Return from an on-screen keyboard, and neither do keys that the application intercepts.
   Indicated focus (`ViewState::FOCUS_INDICATED`) when an operation starts counts: wheel
@@ -187,7 +188,8 @@ away from a view that it hides or removes, so key presses do not reach it.
   no input and gives no focus, and starts anew when it is shown again.
 - **A touch user gets no focus in a new view.** After a touch, the focus is released when
   its view is covered and no other View is focused, so no input method opens on its own. A
-  tap whose click handler covers or removes the tapped View gives that View no focus.
+  tap whose click handler covers or removes the tapped View gives that View no focus, and a
+  text field whose tap opens a Dialog gives up the keys as well.
 - **What the application does is kept.** Focus that a `PageWillDisappearSignal()` or
   `PageWillAppearSignal()` callback places in the new view or outside the Navigator, or
   clears, stays, and so does focus that code sets after the call and focus outside the
@@ -233,10 +235,16 @@ away from a view that it hides or removes, so key presses do not reach it.
 
 ### Keys
 
-- A View in a view that is covered or removed can be the key-input target
-  (`Extension::FocusManager::SetKeyInputTarget()`) without the focus, for example an input
-  field that code gave the key input. It loses that role with its view, so it gets no keys
-  either.
+- A view can handle its keys itself: one of its Views, such as the root of a player page, is
+  the key-input target (`Extension::FocusManager::SetKeyInputTarget()`) without the focus.
+  Then Navigator focuses no other View of it, also when a `PageWillAppearSignal()` callback
+  sets the target. The target loses that role when its view is covered or removed, and has
+  it again when its view is current again, together with the focus of the View that had it,
+  unless a View that has the focus elsewhere gets the keys by then. If it is not to handle
+  the keys any more, because the film has ended behind a Dialog, focus another View of the
+  page in `PageWillAppearSignal()`. Navigator does not stop the application from choosing a
+  hidden View: it gets the keys until the application clears the role or the next operation
+  of the Navigator releases it.
 
 ### Screen Reader
 
