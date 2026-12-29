@@ -41,9 +41,34 @@ dialog.Dismiss();
 
 ## 포커스와 접근성
 
-Navigator는 현재 View를 바꿀 때 키보드 포커스를 함께 옮겨, 가려지거나 제거된 페이지에 키 입력이 전달되지 않게 한다. `Push`, `Pop`, `PushModal`, `PopModal`과 이에 해당하는 `Remove`·`NavigateBack`이 현재 View를 가리거나 제거할 때 Navigator가 속한 Window의 포커스가 그 View 안에 있으면, `PageWillAppearSignal` 다음에 포커스를 새 현재 View로 옮긴다. 새 현재 View가 가려질 때 포커스를 가졌던 View가 아직 포커스를 받을 수 있으면 그 View로 복원하고, 아니면 새 현재 View(DialogContainer는 그 콘텐츠)에 `FocusManager::RequestFocus()`를 요청하며, 받을 대상이 없으면 Window의 포커스를 지운다. 이렇게 Navigator가 지운 포커스는, 가려졌던 View가 다시 현재 View가 될 때 Window에 포커스가 없으면 같은 규칙으로 되돌린다. 그사이 사용자가 화면을 터치했더라도 되돌리며, 되돌려 받은 입력 필드는 입력기를 연다. FocusManager는 이를 표시된 포커스가 없을 때 코드로 설정한 포커스처럼 다루므로 기본 설정에서는 표시되지 않으며, 그 뒤에는 다른 포커스와 같은 규칙이 적용된다. 즉 그 전에 키 조작으로 표시되지 않는 한, 다음 동작이 그 View를 가리거나 제거하면 지워지고 다시 되돌리지 않는다. `RequestFocus()`는 `Layout`이나 레이아웃 매니저가 있는 View 안을 찾으며, 일반 View 페이지는 자신이 포커스를 받을 수 있을 때만 포커스를 받는다.
+키보드 포커스는 현재 View를 따른다. 현재 View는 최상위 모달 항목이며, 모달 스택이 비어 있으면 최상위 페이지다. Navigator는 자신이 숨기거나 제거하는 View에서 포커스와 key-input target 역할을 거두므로 키 입력은 그 View에 전달되지 않는다.
 
-Navigator는 포커스가 표시된(`ViewState::FOCUS_INDICATED`) 동안에만 포커스를 옮긴다. FocusManager는 키로 옮긴 포커스를 표시하고, 코드로 포커스를 옮기면 표시 상태를 이어 주며, 기본 설정에서는 화면을 터치하면 표시를 지운다. 버튼을 탭해서 받은 포커스나 표시된 포커스가 없을 때 코드로 설정한 포커스처럼 표시되지 않은 포커스는 옮기지 않고 지운다. 따라서 Navigator가 되돌리는 포커스(위 참조)를 제외하면, 사용자가 터치로 조작하는 동안에는 어떤 View도 스스로 포커스를 받지 않고 입력기도 열리지 않는다. 탭의 클릭 처리에서 `Push`나 Dialog `Post` 등으로 탭한 View를 가리거나 제거하면, 손가락을 뗄 때 그 View는 포커스를 받지 않는다. Will 신호 콜백이 사라지는 View 밖에 두거나 지운 포커스는 그대로 둔다. Window에 포커스가 없었거나 사라지는 View 밖에 있었으면 포커스를 만들거나 옮기지 않는다(위에서 말한, Navigator가 직접 지운 포커스는 예외다). 단, 그 포커스를 가진 페이지나 모달 콘텐츠를 DialogContainer가 새로 가리게 되면 그 포커스는 사라지는 View 안의 포커스처럼 처리한다. 사라지는 View 안이나 DialogContainer 아래에 보이는 페이지·모달 콘텐츠 안에서 포커스 없이 key-input target(`Extension::FocusManager::SetKeyInputTarget()`)만 가진 View(예: 코드로 키 입력을 준 입력 필드)는 그 역할을 잃으므로 키도 받지 않는다. 독립 포커스 Window에서는 동작이 숨기는 사라지는 View 안의 포커스가 해제되며, Navigator는 다른 View에 포커스를 주지 않는다. `FocusNavigationCallback`이 실행되는 동안에는 포커스를 바꿀 수 없으므로 그 안에서 호출한 Navigator 동작은 포커스를 그대로 둔다. Navigator가 숨기는 View는 포커스를 받지 않는다. 최상위가 아닌 페이지, 최상위가 아닌 모달 항목, 그리고 DialogContainer가 모달 스택에 있는 동안에는 그 아래의 모든 View가 해당한다. Navigator가 이들에 `SetAllowDescendantFocusEnabled(false)`와 `SetFocusable(false)`를 적용하고, 다시 현재 View가 될 때, Navigator에서 빠질 때, Navigator가 소멸할 때 이전 값을 되돌린다. 따라서 `SetCurrentFocusView()`, `RequestFocus()`, `MoveFocusBackward()`로는 숨겨진 페이지 안으로 포커스를 옮길 수 없다. 가려지는 중인 View는 `PageWillDisappearSignal`과 `PageWillAppearSignal`이 발생하는 동안에는 아직 포커스를 받으므로, 콜백에서 그 View가 나중에 돌려받을 View에 포커스를 줄 수 있다. 동작이 반환된 뒤에는 포커스를 받지 않는다. 다시 드러나는 페이지의 View를 직접 고르려면 `PageWillAppearSignal`이나 `Pop()` 다음에 포커스를 주어야 하며, `Pop()` 전의 요청은 거부된다. 그사이 앱이 이 속성들이나 Container의 `FOCUS_GROUP`을 쓰면 앱이 쓴 값이 남으며, 가려진 View는 다음 동작에서 다시 꺼진다. DialogContainer는 모달 스택에 있는 동안 Focus Group이 되고, 스택에서 빠지면 원래 설정으로 돌아간다. 따라서 포커스를 가진 View가 없을 때에도 방향키, 터치, 코드의 포커스 요청은 Container와 그 위에 넣은 View 안에 머문다. Navigator 밖의 View는 영향을 받지 않으므로, 창 전체를 덮지 않는 Navigator 주변의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 아무것도 가두지 않으므로, 그 아래 페이지는 계속 터치와 포커스를 받는다. `InsertBefore`, 가려진 항목의 `Remove`, `Clear`는 포커스를 옮기지 않으며, 제거된 View 안의 포커스는 Window에서 빠질 때 지워진다.
+### 포커스가 가는 곳
+
+- **가려진 View는 포커스를 돌려받는다.** 가려지거나 제거되는 View는 포커스를 내놓는다. 포커스를 가졌던 View는 그 View가 속한 View가 다시 현재 View가 되면, 포커스가 표시되어 있었는지와 관계없이 다시 포커스를 받는다. 알림 Dialog를 닫은 사용자는 같은 필드에서 계속 입력하며, 그 필드의 입력기가 열린다. 이때 그 View의 포커스 콜백이 다시 실행된다.
+- **키 사용자는 새 View마다 포커스를 받는다.** 사용자는 포커스를 옮기거나 View를 누르는 키(방향키, Tab, Page Up, Page Down, Home, End, Space, 실행 키)를 처음 누른 때부터 그 Window를 다음에 터치할 때까지 키로 조작하는 것이다. 그동안에는 현재 View가 되는 View가 포커스를 받는다. 기억된 View가 있으면 그 View, 없으면 포커스를 받는 첫 View가 받으며, `View::New()`로 만든 페이지처럼 레이아웃이 없는 View 안도 찾는다.
+- **포커스가 어디에 있었는지는 상관없다.** 클릭 처리에서 탐색하기 전에 자기 버튼을 비활성화하거나 눌린 항목을 제거했을 수도, 포커스를 받을 View가 없는 페이지였을 수도, `Clear()`가 모두 제거했을 수도 있다. 그래도 다음 View가 포커스를 받는다.
+- **글자 입력은 키 조작이 아니다.** `InputField`나 `InputEditor` 안에서 누른 키는 세지 않으며, 화면 키보드가 보내는 Return과 앱이 가로챈 키도 마찬가지다. 동작을 시작할 때 포커스가 표시되어(`ViewState::FOCUS_INDICATED`) 있으면 키 조작으로 본다(휠 탐색, geometry hit-test를 끈 Window). 표시되지 않는 Navigator는 입력을 보지 못하고 포커스도 주지 않으며, 다시 표시되면 처음부터 다시 판단한다.
+- **터치 사용자는 새 View에서 포커스를 받지 않는다.** 터치한 뒤에는 포커스가 그 View가 가려질 때 해제되고 다른 View가 포커스를 받지 않으므로, 입력기가 저절로 열리지 않는다. 터치한 View의 클릭 처리에서 그 View를 가리거나 제거하면 그 View는 포커스를 받지 않는다.
+- **앱이 한 일은 그대로 둔다.** `PageWillDisappearSignal`이나 `PageWillAppearSignal` 콜백이 새 View 안이나 Navigator 밖에 두거나 지운 포커스는 그대로 두며, 호출 다음의 코드가 준 포커스와 Navigator 밖의 포커스도 그대로 둔다. 콜백이 포커스를 가진 View를 제거하거나 비활성화해서 사라진 포커스는 지운 것으로 보지 않으며, 새 View는 그래도 포커스를 받는다.
+- Navigator가 준 포커스를 표시할지는 FocusManager가 정한다. 독립 포커스 Window에도 같은 규칙이 적용된다.
+- `InsertBefore`와 가려진 항목의 `Remove`는 포커스를 옮기지 않는다. `Clear()`는 제거하는 View와 함께 포커스를 없애며, 키 사용자는 다음에 Push하는 View에서 포커스를 다시 받는다.
+
+### Dialog와 다른 Navigator
+
+- **여러 Navigator가 함께 동작한다.** Dialog가 가리는 페이지 안에 다른 Navigator가 있으면, Dialog가 그 Navigator 안 View의 포커스를 가져간 상태일 수 있다. Dialog가 빠질 때 그 다른 Navigator가 이미 다른 View를 보여 주고 있으면 그 View가 포커스를 받고, 가려진 View는 자신의 View를 계속 기억한다. 클릭 처리에서 `Pop()`과 `Dismiss()`를 어느 순서로 호출해도 된다.
+- Navigator가 숨기는 View는 포커스를 받지 않는다. 최상위가 아닌 페이지, 최상위가 아닌 모달 항목, 그리고 DialogContainer가 모달 스택에 있는 동안에는 그 아래의 모든 View가 해당한다. Navigator는 이들의 `ALLOW_DESCENDANT_FOCUS`와 `FOCUSABLE`을 false로 두고, 다시 현재 View가 되거나 Navigator에서 빠질 때 이전 값을 되돌리므로, 포커스 요청은 숨겨진 페이지에 닿지 않는다. 그사이 앱이 쓴 값은 그대로 남는다. 가려지는 중인 View는 `PageWillDisappearSignal`과 `PageWillAppearSignal` 안에서는 아직 포커스를 받으므로, 콜백에서 그 View가 나중에 돌려받을 View를 고를 수 있다. 다시 드러나는 페이지의 View를 고르려면 `PageWillAppearSignal`이나 `Pop()` 다음에 포커스를 준다.
+- DialogContainer는 모달 스택에 있는 동안 Focus Group이므로, 포커스를 가진 View가 없을 때에도 방향키, 터치, 포커스 요청은 Container와 그 위에 넣은 View 안에 머문다. Navigator 밖의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 아무것도 가두지 않으므로, 그 아래 페이지는 계속 터치와 포커스를 받는다.
+
+### 콜백
+
+- `FocusNavigationCallback`이 실행되는 동안에는 포커스를 바꿀 수 없으므로, 그 안에서 호출한 Navigator 동작은 포커스를 그대로 둔다.
+
+### 키
+
+- 가려지거나 제거되는 View 안의 View 하나가 포커스 없이 key-input target(`Extension::FocusManager::SetKeyInputTarget()`)일 수 있다(예: 코드가 키 입력을 준 입력 필드). 그 View도 이때 그 역할을 잃으므로 키를 받지 않는다.
+
+### 스크린 리더
 
 스크린 리더에게는 표시 중으로 알려진 DialogContainer 콘텐츠(Post한 Dialog 포함)가 탐색 root(Window의 접근성 default label)가 되며, `PushModal`로 넣은 일반 View는 되지 않는다. Navigator는 가려진 View를 전환이 끝날 때 숨기고 DialogContainer는 그때 콘텐츠를 표시 중으로 알리며, 스크린 리더는 그 뒤 새 root에서 context를 다시 구성한다.
 

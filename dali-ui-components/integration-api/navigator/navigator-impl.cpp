@@ -22,6 +22,7 @@
 // EXTERNAL INCLUDES
 #include <dali-ui-foundation/extension-api/focus-manager.h>
 #include <dali-ui-foundation/extension-api/view.h>
+#include <dali-ui-foundation/integration-api/view-integ.h>
 #include <dali-ui-foundation/public-api/configuration/ui-config.h>
 #include <dali-ui-foundation/public-api/focus-manager/focus-manager.h>
 #include <dali-ui-foundation/public-api/layouts/absolute-layout-manager.h>
@@ -95,7 +96,8 @@ private:
   bool  mPrevious;
 };
 
-using SavedFocus  = Internal::NavigatorModalData::SavedFocus;
+using FocusMove   = Internal::NavigatorFocusMove;
+using FocusPlace  = Internal::NavigatorFocusPlace;
 using Override    = Internal::NavigatorModalData::Override;
 using HeldShowing = Internal::NavigatorModalData::HeldShowing;
 
@@ -112,15 +114,11 @@ bool IsWithin(Dali::Actor view, Dali::Actor item)
   return static_cast<bool>(view);
 }
 
-// True if view is inside item and visible there, so focus can return to it.
-bool IsShownWithin(Dali::Actor view, Dali::Actor item)
+// True if actor is in a Window, and neither hidden itself nor inside a hidden View. A Window that is minimized hides its
+// Scene, but the user comes back to the same Views, so that does not count.
+bool IsShown(Dali::Actor actor)
 {
-  while(view && view != item)
-  {
-    if(!view.IsVisible()) return false;
-    view = view.GetParent();
-  }
-  return static_cast<bool>(view);
+  return actor && actor.IsConnectedToScene() && actor.IsEffectivelyVisible();
 }
 
 // The actual keyboard focus of the Window that holds actor; empty off-scene.
@@ -131,40 +129,78 @@ Ui::View GetWindowFocus(Dali::Actor actor)
   return manager ? manager.GetCurrentFocusView(window) : Ui::View();
 }
 
-// Removes and returns the View saved for item when it was covered. cleared, if given, receives whether Navigator
-// cleared that focus itself because the view that covered item could take none.
-Ui::View TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item, bool* cleared = nullptr)
+bool IsIndicated(Ui::View view)
 {
-  auto& records = data.savedFocus;
-  auto  record  = std::find_if(records.begin(), records.end(), [&item](const SavedFocus& saved)
-    { return saved.item.GetHandle() == item; });
-  if(record == records.end()) return Ui::View();
-  Ui::View focused = record->focused.GetHandle();
-  if(cleared) *cleared = record->cleared;
-  records.erase(record);
-  return focused;
+  return view && view.GetState().Contains(Ui::ViewState::FOCUS_INDICATED);
 }
 
-void SaveFocus(Internal::NavigatorModalData& data, Ui::View item, Ui::View focused)
+// Notes whether the user works with keys, or touches the screen.
+void LearnUser(Internal::NavigatorModalData& data, bool keyUser)
 {
-  TakeSavedFocus(data, item);
-  data.savedFocus.push_back({item, focused, false});
+  data.keyUser        = keyUser;
+  data.keyUndelivered = false;
 }
 
-// Saves the focus inside item, which is about to stop being current.
-void SaveCoveredFocus(Internal::NavigatorModalData& data, Dali::Actor self, Ui::View item)
+// A key tells of a user who works with keys as soon as it comes, because its handler can start an operation. If the key
+// was never delivered, as an application or the transition of another Navigator took it, that ends.
+void ForgetUndeliveredKey(Internal::NavigatorModalData& data)
 {
-  Ui::View focused = GetWindowFocus(self);
-  if(IsWithin(focused, item)) SaveFocus(data, item, focused);
+  if(data.keyUndelivered) LearnUser(data, false);
 }
 
-// Sets whether the focus saved for item was cleared by Navigator; such focus is given back when item is current again.
-void SetSavedFocusCleared(Internal::NavigatorModalData& data, Ui::View item, bool cleared)
+// view, and the Navigators around it.
+FocusPlace PlaceOf(Ui::View view)
 {
-  for(auto& saved : data.savedFocus)
+  FocusPlace place;
+  place.view = view;
+  for(Dali::Actor actor = view; actor; actor = actor.GetParent())
   {
-    if(saved.item.GetHandle() == item) saved.cleared = cleared;
+    Ui::Navigator navigator = Ui::Navigator::DownCast(actor);
+    if(navigator && navigator != view) place.navigators.push_back(navigator);
   }
+  return place;
+}
+
+// The Navigator whose current view is shown where the View of place was: the innermost one that is still in the Window, or
+// the outermost one around it that shows another view by now, inside item if there is one. Empty if none is left.
+Ui::Navigator FindShownNavigator(const FocusPlace& place, Dali::Actor item)
+{
+  Ui::Navigator shown;
+  for(auto& navigator : place.navigators)
+  {
+    shown = navigator.GetHandle();
+    if(IsShown(shown)) break;
+    shown.Reset();
+  }
+  for(Dali::Actor actor = shown; actor && actor != item; actor = actor.GetParent())
+  {
+    Ui::Navigator around = Ui::Navigator::DownCast(actor.GetParent());
+    if(around && around.GetCurrentView() != actor) shown = around;
+  }
+  return shown;
+}
+
+// Ends what item remembers from the time it was covered, and returns it.
+FocusMove TakeSavedFocus(Internal::NavigatorModalData& data, Ui::View item)
+{
+  FocusMove saved;
+  auto&     records = data.savedFocus;
+  auto      record  = std::find_if(records.begin(), records.end(), [&item](const FocusMove& other)
+        { return other.item.GetHandle() == item; });
+  if(record != records.end())
+  {
+    saved = *record;
+    records.erase(record);
+  }
+  saved.item = item;
+  return saved;
+}
+
+// What item remembers; the record is created if there is none.
+FocusMove& SavedFocusOf(Internal::NavigatorModalData& data, Ui::View item)
+{
+  data.savedFocus.push_back(TakeSavedFocus(data, item));
+  return data.savedFocus.back();
 }
 
 // The record of a property that Navigator holds, or the end of the records.
@@ -237,6 +273,13 @@ Ui::View FindKeyInputTarget(Dali::Actor root)
   return Ui::View();
 }
 
+// What the application shows in item: the modal content of a DialogContainer, or item itself.
+Ui::View ContentOf(Ui::View item)
+{
+  auto container = Ui::DialogContainer::DownCast(item);
+  return container ? container.GetModalContent() : item;
+}
+
 // A View that is only the key-input target, without the navigation focus, would keep receiving keys inside the view
 // that stops being current, or inside a visible item that takes no focus any more: it loses that role. Returns true
 // if a target was released, which notifies that View.
@@ -280,6 +323,25 @@ bool IsTextKey(const Dali::KeyEvent& event)
   const auto          code = event.GetKeyCode();
   return code == Dali::DALI_KEY_BACKSPACE || code == Dali::DALI_KEY_DELETE ||
          (!text.Empty() && static_cast<unsigned char>(text[0u]) >= 0x20u && text[0u] != 0x7f);
+}
+
+// Requests focus on view, and then on the Views inside it. FocusManager::RequestFocus() hands a request on to the
+// children of a layout only; a View without layout answers for itself alone, so its children are asked here, in child
+// order. asked: the request on the parent has asked view already. A request can run callbacks; the search ends if a
+// navigation started there.
+bool RequestFocusIn(const Internal::NavigatorModalData& data, Ui::FocusManager manager, Ui::View view, bool asked = false)
+{
+  const auto transitionId = data.transitionId;
+  if(!asked && manager.RequestFocus(view)) return true;
+  if(transitionId != data.transitionId || !view.IsEnabled() || !view.IsAllowDescendantFocusEnabled()) return false;
+  const bool delegates = Integration::View::HasLayoutCapability(GetImpl(view));
+  for(uint32_t index = 0u; index < view.GetChildCount(); ++index)
+  {
+    Ui::View child = Ui::View::DownCast(view.GetChildAt(index));
+    if(child && child.IsVisible() && RequestFocusIn(data, manager, child, delegates)) return true;
+    if(transitionId != data.transitionId) return false;
+  }
+  return false;
 }
 
 // A held DialogContainer that is leaving stays held until it has left the Navigator.
@@ -335,8 +397,10 @@ void NavigatorImpl::OnInitialize()
   // Absolute layout so pushed pages (MATCH_PARENT) fill the navigator.
   AttachLayoutManager(Dali::MakeUnique<AbsoluteLayoutManager>());
 
-  // Keep the screen reader's navigation root in step with the Navigator's own on-scene visibility.
-  Self().OnSceneVisibilityChangedSignal().Connect(this, &NavigatorImpl::OnNavigatorSceneVisibilityChanged);
+  // Keep the screen reader's navigation root and the slots on the Scene in step with the Navigator's own visibility.
+  // While the Window is minimized, only the second signal tells that the Navigator is hidden or shown.
+  Self().OnSceneVisibilityChangedSignal().Connect(this, &NavigatorImpl::OnNavigatorVisibilityChanged);
+  Self().EffectiveVisibilityChangedSignal().Connect(this, &NavigatorImpl::OnNavigatorVisibilityChanged);
 }
 
 // =============================================================================
@@ -356,7 +420,7 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
   if(InAnyStack(page)) return;
 
   Ui::View prev = NavTop();
-  SaveCoveredFocus(*mModalData, Self(), prev);
+  BeginFocusHandOver(prev);
   Dali::Ui::Extension::FocusManager::CancelTouchFocus(prev);
 
   mNavStack.push_back(page);
@@ -408,6 +472,7 @@ Ui::View NavigatorImpl::Pop(bool animated)
     Remove(top);
     return top;
   }
+  BeginFocusHandOver(Ui::View());
   Dali::Ui::Extension::FocusManager::CancelTouchFocus(top);
   mNavStack.pop_back();
   ++mModalData->revision;
@@ -541,6 +606,9 @@ void NavigatorImpl::Clear()
   for(auto& session : sessions) session->BeginClose(DialogDismissReason::PROGRAMMATIC);
   for(auto& held : mModalData->heldShowing) held.leaving = true;
   SettlePendingTransition();
+  // The focus inside the removed views leaves the Window with them. If it is indicated, the user works with keys. A
+  // Navigator that is not shown learns nothing: no touch could tell it there that the key use has ended.
+  if(IsShown(Self()) && IsIndicated(GetWindowFocus(Self()))) LearnUser(*mModalData, true);
   for(auto& v : modals)
   {
     mModalStack.erase(std::remove(mModalStack.begin(), mModalStack.end(), v), mModalStack.end());
@@ -588,7 +656,7 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
 
   Ui::View prevModal    = ModalTop();
   Ui::View disappearing = prevModal ? prevModal : NavTop();
-  SaveCoveredFocus(*mModalData, Self(), disappearing);
+  BeginFocusHandOver(disappearing);
   Dali::Ui::Extension::FocusManager::CancelTouchFocus(disappearing);
 
   mModalStack.push_back(modal);
@@ -663,6 +731,7 @@ Ui::View NavigatorImpl::PopModal(bool animated)
     Remove(top);
     return top;
   }
+  BeginFocusHandOver(Ui::View());
   Dali::Ui::Extension::FocusManager::CancelTouchFocus(top);
   mModalStack.pop_back();
   ++mModalData->revision;
@@ -973,68 +1042,125 @@ void NavigatorImpl::RestackModals()
   }
 }
 
+void NavigatorImpl::BeginFocusHandOver(Ui::View covered)
+{
+  // Called before an operation changes the stacks; covered is the view that a push is about to cover. What the Will
+  // callbacks do to the focus afterwards is told apart from this state.
+  auto&    data     = *mModalData;
+  Ui::View focused  = GetWindowFocus(Self());
+  data.focusAtStart = focused;
+  // Indicated focus tells of key use that the key slot does not see, such as wheel navigation. A Navigator that is not
+  // shown learns nothing: no touch could tell it there that the key use has ended.
+  if(IsIndicated(focused) && IsShown(Self())) LearnUser(data, true);
+  // The current view remembers something only if the focus was in another Navigator when it became current, see
+  // TransferFocus(). That ends now, unless the focus is still elsewhere.
+  TakeSavedFocus(data, {});
+  const bool inside = IsWithin(focused, covered);
+  if(inside || (!focused && covered == GetCurrentView())) TakeSavedFocus(data, covered);
+  // The View that is focused inside the covered view is the one to give back, also if a Will callback moves the focus.
+  if(inside) SavedFocusOf(data, covered).restored = PlaceOf(focused);
+}
+
 void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays)
 {
-  const auto transitionId = mModalData->transitionId;
+  // Focus follows the current view. The view that stops being current gives up the focus and remembers the View that
+  // had it. The view that becomes current gets its remembered View back; while the user works with keys, it gets the
+  // focus in any case. Focus that the application placed or cleared meanwhile is kept.
+  auto&      data         = *mModalData;
+  const auto transitionId = data.transitionId;
   // Until here the Will callbacks could place the focus in a view that this operation covers or removes; it is handled
   // below like any focus there. From now on those views take none, so no callback of the hand-over brings it back.
   SyncInertItems();
-  if(transitionId != mModalData->transitionId) return;
-  // A record ends when its item becomes current; a page revealed under modal content keeps it.
-  bool         cleared  = false;
-  Ui::View     restored = incoming == GetCurrentView() ? TakeSavedFocus(*mModalData, incoming, &cleared) : Ui::View();
-  Dali::Window window   = Dali::Window::Get(Self());
-  auto         manager  = window ? Ui::FocusManager::Get() : Ui::FocusManager();
-  Ui::View     focused  = manager ? manager.GetCurrentFocusView(window) : Ui::View();
+  if(transitionId != data.transitionId) return;
+  Ui::View focused = GetWindowFocus(Self());
   // A View that is only the key-input target loses that role with the view that stops being current. Releasing it
   // notifies the View: a navigation started there owns the focus, and focus that a callback moved is read again.
-  if(manager && ReleaseKeyInputTarget(*mModalData, focused, outgoing))
+  if(ReleaseKeyInputTarget(data, focused, outgoing))
   {
-    if(transitionId != mModalData->transitionId) return;
-    focused = manager.GetCurrentFocusView(window);
+    if(transitionId != data.transitionId) return;
+    focused = GetWindowFocus(Self());
   }
-  // Keep focus that a Will callback placed elsewhere or cleared, and never create focus. Focus left in an
-  // item that takes no focus any more is handled like focus in the outgoing view.
-  Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(*mModalData, focused);
-  // The exception: focus that Navigator cleared itself when incoming was covered, because the view that covered it
-  // could take none, is given back while the Window still has no focus.
-  const bool returning = !holder && cleared && manager && !focused;
-  if(!holder && !returning) return;
-  if(holder && (outgoingStays || holder != outgoing)) SaveFocus(*mModalData, holder, focused);
-  // In a Window with independent focus, focus in a view that this operation hides is released, as hiding the view
-  // releases it, although the view stays visible until the transition finishes.
-  if(holder && holder == outgoing && outgoingStays && outgoing != NavTop() && outgoing != ModalTop() &&
-     manager.IsIndependentFocusEnabled(window))
+  const bool current = incoming == GetCurrentView();
+  // Focus left in an item that takes no focus any more is handled like focus in the outgoing view.
+  Ui::View  holder  = IsWithin(focused, outgoing) ? outgoing : FindInertItem(data, focused);
+  FocusMove move    = current ? TakeSavedFocus(data, incoming) : FocusMove{incoming, {}, {}};
+  Ui::View  atStart = data.focusAtStart.GetHandle();
+  if(!Dali::Window::Get(Self()) || !Ui::FocusManager::Get()) return;
+  if(focused && !holder)
   {
-    manager.ClearFocus(window);
+    // The focus is elsewhere: a Will callback placed it, or it never was in a view that Navigator takes away. It is
+    // kept. A view of another Navigator can have it only for a while, like a page that covers this Navigator. incoming keeps
+    // what it was to get until then, see ReceiveFocus().
+    if(current) data.savedFocus.push_back(move);
     return;
   }
-  // Focus that is not indicated came from touch or was set without key navigation: release it.
-  if(holder && !focused.GetState().Contains(Ui::ViewState::FOCUS_INDICATED))
-  {
-    manager.ClearFocus(window);
-    return;
-  }
+  // The view that Navigator takes the focus from remembers it while it stays in the Navigator.
+  if(focused && InAnyStack(holder)) SavedFocusOf(data, holder).restored = PlaceOf(focused);
+  // The View that was focused when the operation started is still where it was: a Will callback cleared the focus on
+  // purpose, and it stays cleared. Focus that was lost with its View, which was disabled, left the Window or moved into
+  // the new view, is not cleared on purpose.
+  if(!focused && atStart && atStart.IsEnabled() && atStart.IsConnectedToScene() && !IsWithin(atStart, incoming)) return;
+  // A page revealed under modal content waits until it is current, unless the page that leaves had the focus.
+  if(!current && !holder) return;
+  move.from = focused;
+  MoveFocus(move);
+}
 
-  // Each request can run focus callbacks. A navigation started there owns the focus.
-  auto     container = Ui::DialogContainer::DownCast(incoming);
-  Ui::View target    = container ? container.GetModalContent() : incoming;
-  if(IsShownWithin(restored, incoming) && manager.SetCurrentFocusView(restored)) return;
-  if(transitionId != mModalData->transitionId) return;
-  if(target && manager.RequestFocus(target)) return;
-  if(transitionId != mModalData->transitionId) return;
-  // No View takes the focus. Focus that was being given back leaves nothing to clear.
-  if(!holder) return;
-  // The focus is cleared, and it is given back when holder is current again. The mark is set first, for a navigation
-  // that a callback of the clear starts.
-  SetSavedFocusCleared(*mModalData, holder, true);
-  manager.ClearFocus(window);
-  // The clear does nothing while a focus navigation callback runs: focus that is still on the same View is treated
-  // as not cleared.
-  if(transitionId == mModalData->transitionId && manager.GetCurrentFocusView(window) == focused)
+void NavigatorImpl::MoveFocus(const Internal::NavigatorFocusMove& move)
+{
+  auto&        data         = *mModalData;
+  const auto   transitionId = data.transitionId;
+  Dali::Window window       = Dali::Window::Get(Self());
+  auto         manager      = Ui::FocusManager::Get();
+  Ui::View     item         = move.item.GetHandle();
+  Ui::View     from         = move.from.GetHandle();
+  // A user who works with keys gets the focus in the view that becomes current, its remembered View first. A user who
+  // touches gets only that View back: no other View is focused on its own. Each request can run focus callbacks. A
+  // navigation started there owns the focus.
+  bool placed = item && GiveBack(move.restored, item);
+  if(!placed && item && data.keyUser && transitionId == data.transitionId)
   {
-    SetSavedFocusCleared(*mModalData, holder, false);
+    Ui::View target = ContentOf(item);
+    placed          = target && RequestFocusIn(data, manager, target);
   }
+  // If no View takes the focus, the Window has none from now on.
+  if(!placed && from && transitionId == data.transitionId) manager.ClearFocus(window);
+}
+
+bool NavigatorImpl::GiveBack(const Internal::NavigatorFocusPlace& place, Ui::View item)
+{
+  const auto transitionId = mModalData->transitionId;
+  Ui::View   view         = place.view.GetHandle();
+  if(IsShown(view) && IsWithin(view, item) && Ui::FocusManager::Get().SetCurrentFocusView(view)) return true;
+  Ui::Navigator other = FindShownNavigator(place, item);
+  if(transitionId != mModalData->transitionId || !IsWithin(other, item)) return false;
+  return GetImpl(other).ReceiveFocus(view, mModalData->keyUser);
+}
+
+bool NavigatorImpl::ReceiveFocus(Ui::View lost, bool keyUser)
+{
+  // The current view of this Navigator gets the focus, like every view that becomes current. While the focus was in the
+  // other Navigator, the operations of this one kept for it what it was to get. A view that has been covered meanwhile
+  // remembers lost.
+  auto&     data    = *mModalData;
+  Ui::View  current = GetCurrentView();
+  FocusMove move    = TakeSavedFocus(data, current);
+  auto      items   = mNavStack;
+  items.insert(items.end(), mModalStack.begin(), mModalStack.end());
+  for(auto& item : items)
+  {
+    if(!IsWithin(lost, item)) continue;
+    if(item == current)
+      move = {current, PlaceOf(lost), {}};
+    else
+      SavedFocusOf(data, item).restored = PlaceOf(lost);
+  }
+  if(!current) return false;
+  if(keyUser) data.keyUser = true;
+  Ui::View focused = GetWindowFocus(Self());
+  move.from        = focused;
+  MoveFocus(move);
+  return true;
 }
 
 void NavigatorImpl::SyncPageAccessibilityRoot()
@@ -1060,7 +1186,7 @@ void NavigatorImpl::SyncPageAccessibilityRoot()
   if(page && Dali::Ui::Extension::View::RegisterAccessibilityDefaultLabel(page)) data.accessibilityRoot = page;
 }
 
-void NavigatorImpl::OnNavigatorSceneVisibilityChanged(Actor, bool)
+void NavigatorImpl::OnNavigatorVisibilityChanged(Actor, bool)
 {
   SyncPageAccessibilityRoot();
   SyncSceneConnections();
@@ -1073,51 +1199,90 @@ void NavigatorImpl::OnTopPageSceneVisibilityChanged(Actor, bool)
 
 void NavigatorImpl::SyncSceneConnections()
 {
-  // The slots on the Scene exist only while they are needed and the Navigator is shown there. They have a tracker of
-  // their own, so they can be dropped without the Scene, which cannot be reached once the Navigator has left it.
+  // The slots on the Scene exist while the Navigator is shown there. They have a tracker of their own, so they can be
+  // dropped without the Scene, which cannot be reached once the Navigator has left it.
   auto& data = *mModalData;
   data.sceneTracker.DisconnectAll();
   // Self() is never used while the Navigator is being destroyed.
   if(data.destroying) return;
   Dali::Actor self  = Self();
-  auto        scene = self.IsOnSceneVisible() ? Dali::Integration::Scene::Get(self) : Dali::Integration::Scene();
-  // Without geometry hit-testing the last slot of the signal decides alone, so Navigator's answer would undo a key
-  // that another slot consumed: the keys are not filtered then.
-  if(scene && data.inputBlocked && scene.IsGeometryHittestEnabled())
+  auto        scene = IsShown(self) ? Dali::Integration::Scene::Get(self) : Dali::Integration::Scene();
+  if(!scene)
+  {
+    // A Navigator that is not shown sees no input, so it knows nothing about its user.
+    LearnUser(data, false);
+    data.droppedKeys.clear();
+    return;
+  }
+  // Without geometry hit-testing the last slot of a key signal decides alone, so Navigator's answer would undo a key that
+  // another slot consumed: the slots are not connected then. A key that an application or another Navigator takes in the
+  // first signal does not reach the second one, and tells nothing about the user.
+  if(scene.IsGeometryHittestEnabled())
   {
     scene.InterceptKeyEventSignal().Connect(&data.sceneTracker, [this](Dali::KeyEvent event)
     { return OnSceneKeyEvent(event); });
+    scene.KeyEventGeneratedSignal().Connect(&data.sceneTracker, [this](Dali::KeyEvent)
+    { OnSceneKeyDelivered(); return false; });
   }
-  else
-  {
-    data.droppedKeys.clear();
-  }
+  scene.TouchEventSignal().Connect(&data.sceneTracker, [this](Dali::TouchEvent)
+  { OnSceneTouched(); });
+  // Core emits this at the end of every round of events.
+  scene.EventProcessingFinishedSignal().Connect(&data.sceneTracker, [this]()
+  { OnEventsProcessed(); });
+}
+
+void NavigatorImpl::OnEventsProcessed()
+{
+  // A key that somebody took before it was delivered does not reach OnSceneKeyDelivered().
+  ForgetUndeliveredKey(*mModalData);
+}
+
+void NavigatorImpl::OnSceneTouched()
+{
+  // The user touches the screen, so no longer works with keys. FocusManager ends the focus indication likewise.
+  LearnUser(*mModalData, false);
+}
+
+void NavigatorImpl::OnSceneKeyDelivered()
+{
+  mModalData->keyUndelivered = false;
 }
 
 bool NavigatorImpl::OnSceneKeyEvent(Dali::KeyEvent event)
 {
+  auto& data = *mModalData;
+  // The key before this one can have been taken before it was delivered.
+  ForgetUndeliveredKey(data);
   Dali::Window window  = Dali::Window::Get(Self());
   auto         manager = window ? Ui::FocusManager::Get() : Ui::FocusManager();
   if(!manager) return false;
   // The View that gets the keys: the focused one, or, while the focus is not in the Navigator, a View in it that the
-  // application made the key-input target.
+  // application made the key-input target. That is looked for only while a transition plays.
   Ui::View receiver = manager.GetCurrentFocusView(window);
-  if(!IsWithin(receiver, Self()))
+  if(data.inputBlocked && !IsWithin(receiver, Self()))
   {
     if(Ui::View target = FindKeyInputTarget(Self())) receiver = target;
   }
+  const bool typing = Ui::InputField::DownCast(receiver) || Ui::InputEditor::DownCast(receiver);
+  const bool moving = IsFocusOrPressKey(event);
   // While an animated transition plays, a key that moves focus or operates the View that gets it does nothing. Back
   // and every other key are delivered as usual, and so is every key that a View outside the Navigator gets.
-  if(receiver && !IsWithin(receiver, Self())) return false;
-  auto&      dropped = mModalData->droppedKeys;
-  const auto record  = std::find(dropped.begin(), dropped.end(), event.GetKeyName());
-  // A release is dropped only with its press, so no View stays pressed by a key that went down before the transition.
-  if(event.GetState() == Dali::KeyEvent::UP) return record != dropped.end();
-  const bool typing = Ui::InputField::DownCast(receiver) || Ui::InputEditor::DownCast(receiver);
-  if(!IsFocusOrPressKey(event) && !(typing && IsTextKey(event))) return false;
-  // A repeat can belong to such a key: it is dropped, and the release is still delivered.
-  if(!event.IsRepeat() && record == dropped.end()) dropped.push_back(event.GetKeyName());
-  return true;
+  if(data.inputBlocked && (!receiver || IsWithin(receiver, Self())))
+  {
+    auto&      dropped = data.droppedKeys;
+    const auto record  = std::find(dropped.begin(), dropped.end(), event.GetKeyName());
+    // A release is dropped only with its press, so no View stays pressed by a key that went down before the transition.
+    if(event.GetState() == Dali::KeyEvent::UP) return record != dropped.end();
+    if(moving || (typing && IsTextKey(event)))
+    {
+      // A repeat can belong to such a key: it is dropped, and the release is still delivered.
+      if(!event.IsRepeat() && record == dropped.end()) dropped.push_back(event.GetKeyName());
+      return true;
+    }
+  }
+  // The user works with keys from the first key that moves focus or presses a View. A key in a text field is typing.
+  if(moving && !typing && !data.keyUser && event.GetState() == Dali::KeyEvent::DOWN) data.keyUser = data.keyUndelivered = true;
+  return false;
 }
 
 NavigatorImpl::TransitionView NavigatorImpl::CaptureTransitionView(Ui::View view) const
@@ -1365,7 +1530,6 @@ bool NavigatorImpl::BlockTransitionInput()
     self.TouchEventSignal().Connect(&data.touchTracker, [](Dali::Actor, Dali::TouchEvent)
     { return true; });
   }
-  SyncSceneConnections();
   std::vector<Dali::Actor> children;
   for(uint32_t index = 0u; index < self.GetChildCount(); ++index)
   {
@@ -1389,8 +1553,8 @@ void NavigatorImpl::ReleaseTransitionInput()
   if(data.inputBlocked)
   {
     data.inputBlocked = false;
+    data.droppedKeys.clear();
     data.touchTracker.DisconnectAll();
-    SyncSceneConnections();
   }
   for(auto& child : HeldTargets(data, Dali::Actor::Property::SENSITIVE))
   {

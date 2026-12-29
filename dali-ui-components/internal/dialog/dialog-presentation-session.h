@@ -79,19 +79,28 @@ public:
   WeakHandle<Navigator>       navigator;
 };
 
+// A View that is to have the focus again, and the Navigators around it, the innermost first. If the View cannot have it any
+// more, because one of them shows another view by now, that view gets it.
+struct NavigatorFocusPlace
+{
+  WeakHandle<View>                   view;
+  std::vector<WeakHandle<Navigator>> navigators;
+};
+
+// What item, a view of Navigator, gets when it becomes current: Navigator remembers it for a view that it covers.
+struct NavigatorFocusMove
+{
+  WeakHandle<View>    item;
+  NavigatorFocusPlace restored; // The View of item that had the focus, which is tried first.
+  WeakHandle<View>    from;     // The View that still has the focus.
+};
+
 struct NavigatorModalData
 {
   struct Removal
   {
     const RefObject*                 target;
     const DialogPresentationSession* session;
-  };
-  // The View to focus again when a covered stack item becomes current.
-  struct SavedFocus
-  {
-    WeakHandle<View> item;
-    WeakHandle<View> focused;
-    bool             cleared{false}; // Navigator cleared this indicated focus: the view that covered item could take none.
   };
   // A property that Navigator holds at a value of its own for a while: SENSITIVE of a child during a transition,
   // ALLOW_DESCENDANT_FOCUS and FOCUSABLE of an item that takes no focus, FOCUS_GROUP of a DialogContainer.
@@ -112,11 +121,14 @@ struct NavigatorModalData
   uint64_t                                                transitionId{0u};
   bool                                                    destroying{false};
   std::vector<Removal>                                    removing;
-  std::vector<SavedFocus>                                 savedFocus;
+  std::vector<NavigatorFocusMove>                         savedFocus;
   std::vector<Override>                                   overrides;
   const RefObject*                                        writing{nullptr};                      // The object and the property that Navigator itself is writing,
   Property::Index                                         writingIndex{Property::INVALID_INDEX}; // which tells its writes from those of the application.
   std::vector<HeldShowing>                                heldShowing;
+  WeakHandle<View>                                        focusAtStart;             // The View that was focused when the running operation started.
+  bool                                                    keyUser{false};           // The user works with keys: a key moved focus or pressed a View, and no touch came since.
+  bool                                                    keyUndelivered{false};    // Whether keyUser comes from a key that has not been delivered yet.
   WeakHandle<View>                                        leavingItem;              // The item a playing transition covers or removes; it takes no focus.
   bool                                                    inputBlocked{false};      // Whether an animated transition plays: the Navigator takes touches and filters keys.
   ConnectionTracker                                       touchTracker;             // The slot that takes the touches of the Navigator meanwhile.

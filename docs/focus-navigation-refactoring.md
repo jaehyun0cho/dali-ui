@@ -185,14 +185,27 @@ Focus 자동 복원은 navigation algorithm과 다른 state/lifecycle 문제다.
 
 Navigator는 이 결정과 별개로 자신의 page·modal 전환에 한해 public `FocusManager`
 API(`SetCurrentFocusView()`, `RequestFocus()`, `ClearFocus(Window)`)와 Focus Group으로
-focus를 옮기고 되돌린다. 표시되지 않은(`ViewState::FOCUS_INDICATED`가 아닌) focus는
-옮기지 않고 해제한다. 새 현재 View가 focus를 받을 수 없어 Navigator가 지운 표시된
-focus는, 가려졌던 항목이 다시 현재 View가 될 때 Window에 focus가 없으면 같은 API로
-되돌린다. 되돌린 focus를 표시할지는 FocusManager가 정한다. 가려지거나 제거되는 항목
+focus를 옮기고 되돌린다. 가려지는 항목은 focus를 내놓고, focus를 가졌던 View는 그 항목이
+다시 현재 View가 될 때 표시 여부와 관계없이 다시 focus를 받는다. 사용자가 키로 조작하는
+동안에는 현재 View가 되는 항목에 focus를 주고, 받을 View가 없으면 해제한다. 키로 조작하는
+동안이란 focus를 옮기거나 View를 누르는 키를 처음 누른 때부터 그 Window를 다음에 터치할
+때까지이다. `Scene::InterceptKeyEventSignal()`에서 키를 판별해 바로 세고, 다른 곳이 가로채
+`Scene::KeyEventGeneratedSignal()`까지 오지 않은 키는 취소한다. 터치는 `Scene::TouchEventSignal()`로 알아낸다
+(입력 필드 안의 키는 세지 않고, 동작을 시작할 때 `ViewState::FOCUS_INDICATED`인 focus가
+있으면 키 조작으로 본다). 터치로 조작하는 동안에는 기억한 View만 되돌린다. Will callback이
+새 View 안이나 Navigator 밖에 두거나 지운 focus, Navigator 밖의 focus는 그대로 둔다. 기록에는
+focus를 가졌던 View와 그 View를 둘러싼 Navigator들이 남는다. 되돌릴 때 그 View가 가려졌거나
+없어졌으면, 그 자리에 지금 다른 View를 보여 주는 Navigator가 자신의 현재 View에 focus를 준다.
+화면에 표시되지 않는 Navigator는 focus를 주지 않는다.
+
+focus를 되돌리면 그 View의 focus callback이 다시 실행된다.
+Navigator가 준 focus를 표시할지는 FocusManager가 정한다. 가려지거나 제거되는 항목
 안에서 진행 중인 touch의 focus는 `Extension::FocusManager::CancelTouchFocus()`로
 취소한다. 그 항목이나 DialogContainer 아래에 보이는 항목 안에 focus 없이 남은
 key-input target은 `Extension::FocusManager::IsKeyInputTarget()`으로 찾아
-`ClearKeyInputTarget()`으로 해제한다. Navigator가 숨기는 모든 항목(최상위가 아닌
+`ClearKeyInputTarget()`으로 해제한다.
+
+Navigator가 숨기는 모든 항목(최상위가 아닌
 page·modal)과, DialogContainer가 모달 스택에 있는 동안 그 아래의 모든 page·modal에는
 `SetAllowDescendantFocusEnabled(false)`와 `SetFocusable(false)`를 적용하고, 다시 현재
 View가 되거나 Navigator에서 빠지면 원래 값을 되돌린다. 동작이 새로 가리거나 제거하는
@@ -200,8 +213,7 @@ View가 되거나 Navigator에서 빠지면 원래 값을 되돌린다. 동작�
 focus를 둘 수 있고, 그 View가 나중에 되돌려 받을 View가 된다. 제거되는 항목은 전환이 끝나면
 원래 값을 되돌려 받는다. Navigator가 값을 쥐고 있는 동안 앱이 그 속성을 쓰면
 `Handle::PropertySetSignal()`로 알아내어 앱이 쓴 값을 되돌릴 값으로 삼는다. 독립 포커스
-Window에서는 동작이 숨기는 항목 안의 focus를 `ClearFocus(Window)`로 해제한다.
-FocusManager 자체에는 자동 복원을 추가하지 않는다.
+Window에도 같은 규칙을 적용한다. FocusManager 자체에는 자동 복원을 추가하지 않는다.
 
 이번 범위에서 제외:
 

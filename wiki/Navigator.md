@@ -156,69 +156,74 @@ navigator.BackRequestedSignal().Connect(this, [editPage](Navigator, View page) {
 
 ## Focus and Accessibility
 
-Navigator moves keyboard focus when it changes the current view, so key presses never
-reach a covered or removed page:
+Keyboard focus follows the current view, which is the top modal item, or the top page while
+the modal stack is empty. Navigator takes the focus, and the role of the key-input target,
+away from a view that it hides or removes, so key presses do not reach it.
 
-- When `Push()`, `Pop()`, `PushModal()`, `PopModal()`, or the `Remove()` and
-  `NavigateBack()` calls that act like them, cover or remove the current view while the
-  focus of the Navigator's Window is inside it, Navigator moves the focus after
-  `PageWillAppearSignal()`. It restores the View that had focus when the new current view
-  was covered, if that View can still take focus. Otherwise it calls
-  `FocusManager::RequestFocus()` on the new current view, or on the content of a
-  `DialogContainer`, and clears the Window's focus if nothing can take it.
-  `RequestFocus()` looks inside layout containers, such as a `Layout` or a View with a
-  layout manager; a plain View page takes focus only if it is focusable itself.
-- Navigator moves focus only while it is indicated (`ViewState::FOCUS_INDICATED`).
-  FocusManager indicates focus that keys move, passes the indication on when code moves
-  focus, and by default removes it when the screen is touched. Focus that is not
-  indicated, such as focus that a tap gave to a button or focus that code set while no
-  indicated focus existed, is cleared instead of moved. Apart from the focus that
-  Navigator gives back (next item), no View is then focused on its own, and no input
-  method opens, while the user interacts by touch. A tap whose click handler covers or
-  removes the tapped View, for example with `Push()` or a Dialog `Post()`, gives that
-  View no focus when the finger is lifted.
-- Focus that Navigator cleared because the new current view could take none comes back when
-  the covered view becomes current again and the Window still has no focus: Navigator
-  restores the saved View, or requests focus on the view, as described above. It comes back
-  also after the user has touched the screen meanwhile; an input field that gets it back
-  opens its input method. FocusManager treats it like any focus that code sets while no
-  indicated focus exists, so by default it is not indicated, and the rule above applies to
-  it like to any other focus: unless a key press indicates it first, the next operation
-  that covers or removes its view clears it, and it is not given back again.
-- Focus that a `PageWillDisappearSignal()` or `PageWillAppearSignal()` callback places
-  outside the outgoing view, or clears, is kept. If the Window had no focus, or focus
-  outside the outgoing view, Navigator leaves it as it is (except for the focus that it
-  cleared itself, described above), unless a `DialogContainer` starts covering the page or
-  modal content that holds that focus; such focus is handled like focus in the outgoing
-  view. In a Window with independent focus, focus in an outgoing view that the operation
-  hides is released, and Navigator does not focus another View.
-- A View inside the outgoing view, or inside a visible page or modal
-  content under a `DialogContainer`, that is only the key-input target
-  (`Extension::FocusManager::SetKeyInputTarget()`) and not the focused View, such as an
-  input field that code gave the key input, loses that role, so it gets no keys either.
-- Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
-  called from one leaves focus as it is.
+### Where the Focus Goes
+
+- **A covered view gets its focus back.** A view that is covered or removed gives up the
+  focus. The View that had it is focused again when its view is current again, indicated or
+  not: after a notice Dialog the user types on in the same field, whose input method opens.
+  The focus callbacks of that View run again then.
+- **A key user gets focus in every new view.** The user works with keys from the first
+  key that moves the focus or presses a View (direction keys, Tab, Page Up, Page Down, Home,
+  End, Space, the execution key) until the next touch in the Window. Meanwhile the view that
+  becomes current gets the focus: its remembered View, or else the first View that takes
+  it, also inside Views without layout such as a page created with `View::New()`.
+- **It does not matter where the focus was.** The click handler may have disabled its
+  button or removed the pressed item before it navigates, the page may have had no View
+  that takes focus, or `Clear()` may have removed everything: the next view gets the focus.
+- **Typing is not key use.** Keys in an `InputField` or `InputEditor` do not count, also
+  Return from an on-screen keyboard, and neither do keys that the application intercepts.
+  Indicated focus (`ViewState::FOCUS_INDICATED`) when an operation starts counts: wheel
+  navigation, or a Window without geometry hit-testing. A Navigator that is not shown sees
+  no input and gives no focus, and starts anew when it is shown again.
+- **A touch user gets no focus in a new view.** After a touch, the focus is released when
+  its view is covered and no other View is focused, so no input method opens on its own. A
+  tap whose click handler covers or removes the tapped View gives that View no focus.
+- **What the application does is kept.** Focus that a `PageWillDisappearSignal()` or
+  `PageWillAppearSignal()` callback places in the new view or outside the Navigator, or
+  clears, stays, and so does focus that code sets after the call and focus outside the
+  Navigator. Focus that is lost because a callback removed or disabled its View does not
+  count as cleared: the new view still gets the focus.
+- FocusManager decides whether focus that Navigator gives is indicated. A Window with
+  independent focus follows the same rules.
+- `InsertBefore()` and removing a covered item do not move focus. `Clear()` removes the
+  focus with its views; a key user gets it back in the next view that is pushed.
+
+### Dialogs and Other Navigators
+
+- **Several Navigators work together.** A Dialog can take the focus from a View in a
+  Navigator inside the page that it covers. If that other Navigator shows another view by
+  the time the Dialog leaves, that view gets the focus, and the covered one still remembers
+  its View. The order of `Pop()` and `Dismiss()` in a click handler does not matter.
 - A view that Navigator hides takes no focus: a page below the top page, a modal item
   below the top one and, while a `DialogContainer` is in the modal stack, every view below
-  it. Navigator applies `SetAllowDescendantFocusEnabled(false)` and `SetFocusable(false)` to
-  such a view and writes the previous values back when it is the current view again, when
-  it leaves the Navigator, and when the Navigator is destroyed. `SetCurrentFocusView()`,
-  `RequestFocus()` and `MoveFocusBackward()` therefore cannot bring the focus into a hidden
-  page. A view that is being covered still takes focus while `PageWillDisappearSignal()`
-  and `PageWillAppearSignal()` are emitted, so a callback can focus the View that the view
-  gets back later; once the operation has returned, the view takes none. To choose the
-  View of a revealed page yourself, focus it in `PageWillAppearSignal()` or after `Pop()`;
-  a request before `Pop()` is refused. If the application writes one of these properties,
-  or `FOCUS_GROUP` of the container, meanwhile, its value is the one that stays; a covered
-  view is turned off again at the next operation.
-- A `DialogContainer` is a focus group while it is in the modal stack; its previous
-  focus-group setting returns when it leaves. Direction keys, touch and focus requests from
-  code therefore stay within the container and any View pushed above it, even when no View
-  has focus. Views outside the Navigator are not affected, so a Navigator that does not
-  cover its Window leaves the Views around it reachable. A plain View pushed with
+  it. Navigator sets `ALLOW_DESCENDANT_FOCUS` and `FOCUSABLE` of such a view to false and
+  writes the previous values back when the view is current again or leaves, so no focus
+  request reaches a hidden page; a value that the application writes meanwhile stays. A
+  view that is being covered still takes focus in `PageWillDisappearSignal()` and
+  `PageWillAppearSignal()`, so a callback can choose the View that it gets back later. To
+  choose the View of a revealed page, focus it in `PageWillAppearSignal()` or after `Pop()`.
+- A `DialogContainer` is a focus group while it is in the modal stack, so direction keys,
+  touch and focus requests stay within it and any View pushed above it, also when no View
+  has focus. Views outside the Navigator stay reachable. A plain View pushed with
   `PushModal()` contains nothing: the page below it can still be touched and focused.
-- `InsertBefore()`, removing a covered item, and `Clear()` do not move focus. Focus inside
-  a removed View is cleared when the View leaves the Window.
+
+### Callbacks
+
+- Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
+  called from one leaves the focus as it is.
+
+### Keys
+
+- A View in a view that is covered or removed can be the key-input target
+  (`Extension::FocusManager::SetKeyInputTarget()`) without the focus, for example an input
+  field that code gave the key input. It loses that role with its view, so it gets no keys
+  either.
+
+### Screen Reader
 
 For the Screen Reader, the content of a `DialogContainer`, including a posted Dialog, is
 the navigation root (the accessibility default label of its Window) while it is reported

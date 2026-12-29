@@ -38,6 +38,8 @@ namespace Ui
 {
 namespace Internal
 {
+struct NavigatorFocusMove;
+struct NavigatorFocusPlace;
 struct NavigatorModalData;
 struct NavigatorModalBridge;
 class DialogPresentationSession;
@@ -139,11 +141,17 @@ private:
 
   // Keyboard focus and the screen reader's navigation root. Their state lives in
   // Internal::NavigatorModalData so the class layout does not change.
+  void BeginFocusHandOver(Ui::View covered);
   void TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays);
+  void MoveFocus(const Internal::NavigatorFocusMove& move);
+  // Gives the focus back to a View inside item, or else to the view that another Navigator around that View shows by now.
+  bool GiveBack(const Internal::NavigatorFocusPlace& place, Ui::View item);
+  // Another Navigator gives the focus back to lost, a View inside this one that cannot have it any more.
+  bool ReceiveFocus(Ui::View lost, bool keyUser);
   void SyncInertItems(bool cover = true);
   void ReleaseItemState(Ui::View item);
   void SyncPageAccessibilityRoot();
-  void OnNavigatorSceneVisibilityChanged(Actor actor, bool visible);
+  void OnNavigatorVisibilityChanged(Actor actor, bool visible);
   void OnTopPageSceneVisibilityChanged(Actor actor, bool visible);
 
   // Stack identity and visual transition targets are intentionally separate.
@@ -174,9 +182,13 @@ private:
   // Internal::NavigatorModalData so the class layout does not change.
   bool BlockTransitionInput();
   void ReleaseTransitionInput();
-  // Keeps the slots on the Scene that shows the Navigator, such as the key filter of a transition.
+  // The slots on the Scene that shows the Navigator. They tell whether the user works with keys or touches, and the key
+  // slot filters the keys of a transition.
   void SyncSceneConnections();
   bool OnSceneKeyEvent(Dali::KeyEvent event);
+  void OnSceneKeyDelivered();
+  void OnSceneTouched();
+  void OnEventsProcessed();
   void SetLeavingItem(Ui::View item);
   // Properties that Navigator holds at a value of its own for a while, and gives back. A value that the application
   // writes meanwhile is the one that is given back.

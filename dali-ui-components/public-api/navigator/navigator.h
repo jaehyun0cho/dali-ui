@@ -44,47 +44,24 @@ class NavigatorImpl;
 /**
  * @brief Navigator is a page-stack based navigation container.
  *
- * It manages a navigation stack and a modal stack. Pages are pushed and popped
- * with optional fade transitions; modal content (e.g. a DialogContainer) is
- * shown above the navigation stack and dismissed via NavigateBack or by tapping
- * a DialogContainer's scrim.
+ * It manages a navigation stack and a modal stack. Pages are pushed and popped with optional fade transitions; modal
+ * content (e.g. a DialogContainer) is shown above the navigation stack and dismissed via NavigateBack or by tapping a
+ * DialogContainer's scrim. The current view is the top modal item, or the top page while the modal stack is empty.
  *
- * While an animated transition plays, the Views in the Navigator take no touch, and keys that move focus or
- * operate a View do nothing. Back and all other keys are delivered as usual, so any key handler can call
- * NavigateBack(). The view that is covered stays visible until the transition finishes. An operation that
- * starts a transition finishes the running one first.
+ * Keyboard focus follows the current view:
+ * - A view that is covered or removed gives up the focus. The View that had it is focused again when its view is
+ *   current again.
+ * - While the user works with keys, every view that becomes current gets the focus. The user works with keys from the
+ *   first key that moves the focus or presses a View until the next touch. A user who touches gets no focus in a new
+ *   view.
+ * - Focus that the application places or clears itself is kept, and so is focus outside the Navigator.
+ * - A view that Navigator hides, and every view below a DialogContainer, takes no focus. A plain View in the modal
+ *   stack contains nothing: the page below it can still be touched and focused.
  *
- * Navigator moves keyboard focus when an operation covers or removes the current
- * view. If the focus of the Navigator's Window is inside that view and is indicated
- * (ViewState::FOCUS_INDICATED), it moves after PageWillAppearSignal() to the view that
- * becomes current: the View that was focused when that view was covered is restored if
- * it can still take focus; otherwise focus is requested on the view, or on the modal
- * content of a DialogContainer; otherwise the Window's focus is cleared. Focus that
- * Navigator clears this way, because the view that becomes current can take none, is
- * given back by the same rule when the covered view becomes current again while the
- * Window still has no focus, also after the user has touched the screen meanwhile.
- * FocusManager decides whether the focus that is given back is indicated; by default it
- * does not indicate focus that code gives while no View is focused, so unless key
- * navigation indicates it first, the next operation that covers or removes its view
- * clears it, and it is not given back again. Focus that is not indicated, such as focus
- * that a tap gave, is cleared instead, so apart from focus that is given back as
- * described above, no View is focused on its own while the user interacts by touch. A
- * touch in progress inside the outgoing view, such as the tap whose click handler
- * started the operation, gives no focus when it is released. Focus that a Will callback
- * places outside the outgoing view, or clears, is kept, and a Window whose focus was
- * not inside the outgoing view keeps its focus, or its lack of focus other than the
- * focus that Navigator cleared as described above, unless a DialogContainer starts
- * covering the page or modal content that holds that focus; such focus is handled like
- * focus in the outgoing view. A View inside the outgoing view, or inside a visible page
- * or modal content under a DialogContainer, that is only the key-input target
- * (Extension::FocusManager::SetKeyInputTarget()) and not the focused View loses that
- * role, so it receives no key either. In a Window with independent focus, focus in an
- * outgoing view that the operation hides is released, and Navigator does not focus
- * another View. Focus cannot change while a FocusNavigationCallback runs, so an
- * operation called from one leaves focus as it is.
- * A view that Navigator hides, and every view below a DialogContainer, takes no focus. A
- * plain View in the modal stack contains nothing: the page below it can still be touched
- * and focused.
+ * While an animated transition plays, the Views in the Navigator take no touch, and keys that move focus or operate a
+ * View do nothing. Back and all other keys are delivered as usual, so any key handler can call NavigateBack(). The view
+ * that is covered stays visible until the transition finishes. An operation that starts a transition finishes the
+ * running one first.
  *
  * For this, Navigator sets SENSITIVE, ALLOW_DESCENDANT_FOCUS and FOCUSABLE of its children and FOCUS_GROUP of a
  * DialogContainer, and writes the previous values back. A value that the application writes meanwhile stays.
@@ -111,10 +88,10 @@ public: // Navigation stack
   /**
    * @brief Pushes a page onto the navigation stack.
    *
-   * Keyboard focus inside the covered view moves to @p page, as described in the
-   * class description; the covered view's focused View is restored when it becomes
-   * current again. With the default transition, @p page fades in over the covered view;
-   * the covered view is hidden when the transition finishes.
+   * The covered view gives up the keyboard focus as described in the class description,
+   * and its focused View is focused again when it is current again. With the default
+   * transition, @p page fades in over the covered view; the covered view is hidden when
+   * the transition finishes.
    * @SINCE_3_0.0
    * @param[in] page     The page view to show
    * @param[in] animated Whether to fade the transition (default true)
@@ -124,9 +101,8 @@ public: // Navigation stack
   /**
    * @brief Pops the top page off the navigation stack.
    *
-   * Keyboard focus inside the popped page moves to the revealed view as described
-   * in the class description, restoring the View that was focused when it was covered,
-   * or is cleared when nothing is revealed.
+   * The popped page gives up the keyboard focus, and the revealed view gets its
+   * remembered View back, as described in the class description.
    *
    * The last page may be popped, leaving the navigation stack empty.
    * (NavigateBack(), by contrast, never pops the last page and returns false.)
@@ -159,7 +135,8 @@ public: // Navigation stack
   /**
    * @brief Removes all pages from both stacks.
    *
-   * Keyboard focus inside the removed views is cleared as they leave the Window.
+   * Keyboard focus inside the removed views is cleared as they leave the Window; a key
+   * user gets it back in the next view that is pushed.
    * @SINCE_3_0.0
    */
   void Clear();
@@ -168,11 +145,9 @@ public: // Modal stack
   /**
    * @brief Pushes modal content (shown above the navigation stack).
    *
-   * Keyboard focus inside the covered view moves into @p modal, or into the modal
-   * content of a DialogContainer, as described in the class description. A
-   * DialogContainer is a focus group while it is in the modal stack. The views it
-   * covers take no focus while it is in the modal stack. When animated, the content of a
-   * DialogContainer is reported to the screen reader as showing when the transition
+   * Keyboard focus moves as for Push(). A DialogContainer is a focus group while it is
+   * in the modal stack, and the views it covers take no focus. When animated, the content
+   * of a DialogContainer is reported to the screen reader as showing when the transition
    * finishes. A plain View does not become the screen reader's navigation root; the
    * content of a DialogContainer does.
    * @SINCE_3_0.0
@@ -184,11 +159,10 @@ public: // Modal stack
   /**
    * @brief Pops the top modal content.
    *
-   * Keyboard focus inside the popped content moves to the revealed view as described
-   * in the class description, restoring the View that was focused when it was covered,
-   * or is cleared when nothing is revealed. When animated, the content of a revealed
-   * DialogContainer is reported to the screen reader as showing when the transition
-   * finishes.
+   * The popped content gives up the keyboard focus, and the revealed view gets its
+   * remembered View back, as described in the class description. When animated, the
+   * content of a revealed DialogContainer is reported to the screen reader as showing when
+   * the transition finishes.
    * @SINCE_3_0.0
    * @param[in] animated Whether to fade the transition (default true)
    * @return The popped modal content, or an empty handle if the modal stack is empty
