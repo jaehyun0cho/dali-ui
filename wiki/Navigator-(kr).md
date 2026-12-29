@@ -63,6 +63,7 @@ dialog.Dismiss();
 
 ### 콜백과 Window
 
+- 콜백이 다른 동작을 시작하면 그 동작이 콜백을 호출한 동작을 먼저 끝낸다(예: 로그인 페이지를 Push하거나 다른 Dialog를 Dismiss하는 `PageWillAppearSignal` 처리). 끝나는 동작은 그 전에 포커스를 넘기므로 `PageDidAppearSignal`이 발생할 때 포커스는 그 View에 있고, 다음 동작이 거기서 이어받는다.
 - `FocusNavigationCallback`이 실행되는 동안에는 포커스를 바꿀 수 없으므로, 그 안에서 호출한 Navigator 동작은 바로 뒤에, 그 차례의 이벤트 처리가 끝날 때 포커스를 옮긴다.
 - 백그라운드에 있는 Window에는 포커스를 가진 View가 없다. 그동안에도, Window가 최소화되어 있어도, 포커스는 View를 따라 움직이며, Window가 다시 활성화되면 이 규칙들로 정해진 View가 포커스를 받는다. 그사이 추가되거나 다시 표시된 Navigator는 어느 View가 포커스를 가졌는지도, 사용자가 키로 조작하는지도 알지 못하므로, 그곳에서 보여 주는 View에 포커스를 주지 않는다.
 

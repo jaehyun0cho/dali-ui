@@ -1070,6 +1070,8 @@ void NavigatorImpl::BeginFocusHandOver(Ui::View covered)
   // Indicated focus tells of key use that the key slot does not see, such as wheel navigation. A Navigator that is not
   // shown learns nothing: no touch could tell it there that the key use has ended.
   if(IsIndicated(focused) && IsShown(Self())) LearnUser(data, true);
+  // The operation hands over the focus in TransferFocus(), or in FinishTransition() if a callback finishes it first.
+  data.handOverPending = true;
   // The current view remembers something only if the focus was in another Navigator when it became current, see
   // TransferFocus(). That ends now, unless the focus is still elsewhere.
   TakeSavedFocus(data, {});
@@ -1098,6 +1100,10 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
     if(transitionId != data.transitionId) return;
     focused = GetWindowFocus(data, Self());
   }
+  // The writes and the release above run callbacks. An operation that one of them starts finishes this one first, and
+  // FinishTransition() then hands over the focus. From here on this function does, so the note ends, and the records
+  // are taken.
+  data.handOverPending = false;
   // A move that is still pending ends here, unless it belongs to a view that stays current. The view itself, if it stays
   // in the Navigator, remembers again what it was to get.
   const FocusMove pending = data.pendingFocus;
@@ -1542,6 +1548,16 @@ void NavigatorImpl::FinishTransition()
   const bool    removeOutgoing  = mTxRemoveOutgoing;
   auto          incomingSession = NavigatorModalBridge::Find(*this, incoming);
   auto          outgoingSession = NavigatorModalBridge::Find(*this, outgoing);
+
+  // A callback can finish an operation that has not handed over the focus yet: a Will callback that dismisses another
+  // Dialog, or that starts another navigation. The operation hands it over first.
+  if(mModalData->handOverPending)
+  {
+    // The callback can have run before the operation has shown incoming, and a hidden view does not get its focus back.
+    if(incoming && !incoming.IsVisible()) incoming.SetProperty(Dali::Actor::Property::VISIBLE, true);
+    if(transitionId == mModalData->transitionId) TransferFocus(outgoing, incoming, !removeOutgoing);
+  }
+  if(transitionId != mModalData->transitionId) return;
 
   // Input and focus come back first, so the callbacks below and a removed item see the saved settings.
   ReleaseTransitionInput();

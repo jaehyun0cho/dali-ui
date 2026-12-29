@@ -128,6 +128,7 @@ struct NavigatorModalData
   const RefObject*                                        writing{nullptr};                      // The object and the property that Navigator itself is writing,
   Property::Index                                         writingIndex{Property::INVALID_INDEX}; // which tells its writes from those of the application.
   std::vector<HeldShowing>                                heldShowing;
+  bool                                                    handOverPending{false};   // Whether the running operation still has to hand over the focus.
   WeakHandle<View>                                        focusAtStart;             // The View that was focused when the running operation started.
   WeakHandle<View>                                        lostFocus;                // The View that was focused when the Window went to the background, where no View is.
   bool                                                    keyUser{false};           // The user works with keys: a key moved focus or pressed a View, and no touch came since.

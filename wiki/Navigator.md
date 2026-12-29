@@ -219,6 +219,10 @@ away from a view that it hides or removes, so key presses do not reach it.
 
 ### Callbacks and Windows
 
+- A callback can start another operation, which finishes the one that called it: a
+  `PageWillAppearSignal()` handler that pushes a login page, or dismisses another Dialog.
+  The first operation hands over its focus before that, so its view has the focus at
+  `PageDidAppearSignal()`, and the next operation goes on from there.
 - Focus cannot change while a `FocusNavigationCallback` runs: a Navigator operation called
   from one moves the focus right after it, when the events of that round are processed.
 - A Window in the background has no focused View. The focus still moves with the views
