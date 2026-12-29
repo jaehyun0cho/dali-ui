@@ -2277,6 +2277,8 @@ int UtcDaliNavigatorPageAccessibilityRootFollowsTopPageP(void)
   View              pageB     = View::New();
   View              pageC     = View::New();
 
+  navigator.SetPageAccessibilityRootEnabled(true);
+
   // Only a Navigator shown on the scene registers its top page.
   navigator.Push(pageA, false);
   DALI_TEST_CHECK(DefaultLabel(application) == root);
@@ -2312,12 +2314,15 @@ int UtcDaliNavigatorPageAccessibilityRootSwitchP(void)
   UiTestApplication application(Components::UiConfig::New());
   auto*             root      = RootAccessible(application);
   auto              navigator = Navigator::New();
-  DALI_TEST_CHECK(navigator.IsPageAccessibilityRootEnabled());
+  DALI_TEST_CHECK(!navigator.IsPageAccessibilityRootEnabled());
   application.GetScene().Add(navigator);
   View pageA = View::New();
   View pageB = View::New();
 
   navigator.Push(pageA, false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  navigator.SetPageAccessibilityRootEnabled(true);
+  DALI_TEST_CHECK(navigator.IsPageAccessibilityRootEnabled());
   DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
   navigator.SetPageAccessibilityRootEnabled(false);
   DALI_TEST_CHECK(!navigator.IsPageAccessibilityRootEnabled());
@@ -2345,6 +2350,7 @@ int UtcDaliNavigatorPageAccessibilityRootWithDialogsP(void)
   UiTestApplication application(Components::UiConfig::New());
   auto              navigator = Navigator::New();
   application.GetScene().Add(navigator);
+  navigator.SetPageAccessibilityRootEnabled(true);
   View              pageA  = View::New();
   View              pageB  = View::New();
   auto              first  = Dialog::New();
@@ -2378,6 +2384,7 @@ int UtcDaliNavigatorPageAccessibilityRootPlainModalP(void)
   auto*             root      = RootAccessible(application);
   auto              navigator = Navigator::New();
   application.GetScene().Add(navigator);
+  navigator.SetPageAccessibilityRootEnabled(true);
   View pageA     = View::New();
   View plain     = View::New();
   View content   = View::New();
@@ -2396,6 +2403,85 @@ int UtcDaliNavigatorPageAccessibilityRootPlainModalP(void)
   DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(content));
   navigator.PopModal(false);
   DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
+  END_TEST;
+}
+
+// By default the top page is not the screen reader's navigation root, so the Views around a Navigator that does not
+// cover its Window stay reachable. A Dialog is still the root while it shows.
+int UtcDaliNavigatorPageAccessibilityRootOffByDefaultP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto*             root      = RootAccessible(application);
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  View              pageA  = View::New();
+  View              pageB  = View::New();
+  auto              dialog = Dialog::New();
+  DialogPostOptions options;
+  options.SetAnimated(false);
+
+  DALI_TEST_CHECK(!navigator.IsPageAccessibilityRootEnabled());
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  navigator.Push(pageB, false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  Advance(application);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(dialog));
+  dialog.Dismiss(false);
+  Advance(application);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  END_TEST;
+}
+
+// A top page that the application hides is not the navigation root while it is hidden, alone or with a View around
+// the Navigator, and is the root again when it is shown. A covered page is not watched.
+int UtcDaliNavigatorPageAccessibilityRootHiddenPageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto*             root      = RootAccessible(application);
+  View              frame     = View::New();
+  auto              navigator = Navigator::New();
+  navigator.SetPageAccessibilityRootEnabled(true);
+  application.GetScene().Add(frame);
+  frame.Add(navigator);
+  View pageA = View::New();
+  View pageB = View::New();
+
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
+  pageA.SetVisible(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  pageA.SetVisible(true);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
+  frame.SetVisible(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  frame.SetVisible(true);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
+
+  navigator.Push(pageB, false);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageB));
+  pageA.SetVisible(true);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageB));
+  pageA.SetVisible(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageB));
+  pageB.SetVisible(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+
+  // The page that a Pop reveals is shown by Navigator and registered; the popped page is no longer watched.
+  navigator.Pop(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
+  pageB.SetVisible(true);
+  DALI_TEST_CHECK(DefaultLabel(application) == AccessibleOf(pageA));
+
+  // Turned off, nothing is registered and the page is no longer watched.
+  navigator.SetPageAccessibilityRootEnabled(false);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
+  pageA.SetVisible(false);
+  pageA.SetVisible(true);
+  DALI_TEST_CHECK(DefaultLabel(application) == root);
   END_TEST;
 }
 
@@ -2526,6 +2612,7 @@ int UtcDaliNavigatorDialogShowingAfterEnterTransitionP(void)
   auto*             root      = RootAccessible(application);
   auto              navigator = Navigator::New();
   application.GetScene().Add(navigator);
+  navigator.SetPageAccessibilityRootEnabled(true);
   View     pageA  = View::New();
   auto     dialog = Dialog::New();
   unsigned shown  = 0u;
@@ -2597,6 +2684,7 @@ int UtcDaliNavigatorDialogDismissedDuringEnterP(void)
   ConnectionTracker tracker;
   auto              navigator = Navigator::New();
   application.GetScene().Add(navigator);
+  navigator.SetPageAccessibilityRootEnabled(true);
   View     pageA  = View::New();
   auto     dialog = Dialog::New();
   unsigned shown  = 0u;

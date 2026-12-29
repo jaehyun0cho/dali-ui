@@ -45,15 +45,15 @@ Navigator는 현재 View를 바꿀 때 키보드 포커스를 함께 옮겨, 가
 
 Navigator는 포커스가 표시된(`ViewState::FOCUS_INDICATED`) 동안에만 포커스를 옮긴다. FocusManager는 키로 옮긴 포커스를 표시하고, 코드로 포커스를 옮기면 표시 상태를 이어 주며, 기본 설정에서는 화면을 터치하면 표시를 지운다. 버튼을 탭해서 받은 포커스나 표시된 포커스가 없을 때 코드로 설정한 포커스처럼 표시되지 않은 포커스는 옮기지 않고 지운다. 따라서 Navigator가 되돌리는 포커스(위 참조)를 제외하면, 사용자가 터치로 조작하는 동안에는 어떤 View도 스스로 포커스를 받지 않고 입력기도 열리지 않는다. 탭의 클릭 처리에서 `Push`나 Dialog `Post` 등으로 탭한 View를 가리거나 제거하면, 손가락을 뗄 때 그 View는 포커스를 받지 않는다. Will 신호 콜백이 사라지는 View 밖에 두거나 지운 포커스는 그대로 둔다. Window에 포커스가 없었거나 사라지는 View 밖에 있었으면 포커스를 만들거나 옮기지 않는다(위에서 말한, Navigator가 직접 지운 포커스는 예외다). 단, 그 포커스를 가진 페이지나 모달 콘텐츠를 DialogContainer가 새로 가리게 되면 그 포커스는 사라지는 View 안의 포커스처럼 처리한다. 사라지는 View 안이나 DialogContainer 아래에 보이는 페이지·모달 콘텐츠 안에서 포커스 없이 key-input target(`Extension::FocusManager::SetKeyInputTarget()`)만 가진 View(예: 코드로 키 입력을 준 입력 필드)는 그 역할을 잃으므로 키도 받지 않는다. 독립 포커스 Window에서는 동작이 숨기는 사라지는 View 안의 포커스가 해제되며, Navigator는 다른 View에 포커스를 주지 않는다. `FocusNavigationCallback`이 실행되는 동안에는 포커스를 바꿀 수 없으므로 그 안에서 호출한 Navigator 동작은 포커스를 그대로 둔다. Navigator가 숨기는 View는 포커스를 받지 않는다. 최상위가 아닌 페이지, 최상위가 아닌 모달 항목, 그리고 DialogContainer가 모달 스택에 있는 동안에는 그 아래의 모든 View가 해당한다. Navigator가 이들에 `SetAllowDescendantFocusEnabled(false)`와 `SetFocusable(false)`를 적용하고, 다시 현재 View가 될 때, Navigator에서 빠질 때, Navigator가 소멸할 때 이전 값을 되돌린다. 따라서 `SetCurrentFocusView()`, `RequestFocus()`, `MoveFocusBackward()`로는 숨겨진 페이지 안으로 포커스를 옮길 수 없다. 가려지는 중인 View는 `PageWillDisappearSignal`과 `PageWillAppearSignal`이 발생하는 동안에는 아직 포커스를 받으므로, 콜백에서 그 View가 나중에 돌려받을 View에 포커스를 줄 수 있다. 동작이 반환된 뒤에는 포커스를 받지 않는다. 다시 드러나는 페이지의 View를 직접 고르려면 `PageWillAppearSignal`이나 `Pop()` 다음에 포커스를 주어야 하며, `Pop()` 전의 요청은 거부된다. 그사이 앱이 이 속성들이나 Container의 `FOCUS_GROUP`을 쓰면 앱이 쓴 값이 남으며, 가려진 View는 다음 동작에서 다시 꺼진다. DialogContainer는 모달 스택에 있는 동안 Focus Group이 되고, 스택에서 빠지면 원래 설정으로 돌아간다. 따라서 포커스를 가진 View가 없을 때에도 방향키, 터치, 코드의 포커스 요청은 Container와 그 위에 넣은 View 안에 머문다. Navigator 밖의 View는 영향을 받지 않으므로, 창 전체를 덮지 않는 Navigator 주변의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 아무것도 가두지 않으므로, 그 아래 페이지는 계속 터치와 포커스를 받는다. `InsertBefore`, 가려진 항목의 `Remove`, `Clear`는 포커스를 옮기지 않으며, 제거된 View 안의 포커스는 Window에서 빠질 때 지워진다.
 
-스크린 리더를 위해 Navigator는 표시 중이고 모달이 없을 때 최상위 페이지를 Window의 접근성 default label로 등록한다. 스크린 리더는 그 페이지 안에서만 탐색하며, 표시 중으로 알려진 DialogContainer 콘텐츠(Post한 Dialog 포함)가 있으면 그 콘텐츠가 탐색 root가 된다. 접근성 highlight를 가진 View가 전환으로 숨겨지거나 제거되면 스크린 리더가 새 탐색 root에서 context를 다시 구성하도록 알린다. Navigator는 가려진 View를 전환이 끝날 때 숨기고, DialogContainer는 전환이 끝날 때 콘텐츠를 표시 중으로 알리므로, 스크린 리더는 전환이 끝난 뒤 새 View에서 읽기 시작한다.
+스크린 리더에게는 표시 중으로 알려진 DialogContainer 콘텐츠(Post한 Dialog 포함)가 탐색 root(Window의 접근성 default label)가 되며, `PushModal`로 넣은 일반 View는 되지 않는다. Navigator는 가려진 View를 전환이 끝날 때 숨기고 DialogContainer는 그때 콘텐츠를 표시 중으로 알리며, 스크린 리더는 그 뒤 새 root에서 context를 다시 구성한다.
 
-페이지 등록은 이 Navigator의 모달 스택만 따른다. 같은 Window에서 다른 방법으로 표시한 모달 콘텐츠(Navigator 밖에 추가한 `DialogContainer`나 다른 Navigator에 Post한 Dialog 등)는 이 Navigator가 나중에(예: `Push`) 등록하는 페이지에 탐색 root를 넘겨준다. 그런 콘텐츠는 이 Navigator로 표시하거나 페이지 등록을 끈다.
-
-창 전체를 덮지 않는 Navigator는 주변 컨트롤에 스크린 리더가 닿도록 페이지 등록을 끈다. 이 API가 있으면 `DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH`가 정의된다.
+기본으로는 최상위 페이지가 탐색 root가 아니므로, 창 전체를 덮지 않는 Navigator 주변의 컨트롤에도 스크린 리더가 닿는다. 창 전체를 덮는 Navigator는 둘 다 표시 중이고 모달이 없을 때 최상위 페이지를 root로 등록할 수 있으며, 그러면 스크린 리더는 그 페이지 안에서만 탐색한다(이 API가 있으면 `DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH`가 정의된다).
 
 ```cpp
-navigator.SetPageAccessibilityRootEnabled(false);
+navigator.SetPageAccessibilityRootEnabled(true);
 ```
+
+등록은 이 Navigator의 모달 스택만 따른다. 같은 Window에서 다른 방법으로 표시한 모달 콘텐츠(예: 다른 Navigator에 Post한 Dialog)는 이 Navigator가 나중에 등록하는 페이지에 root를 넘겨준다. 그런 콘텐츠는 이 Navigator로 표시하거나 등록을 꺼 둔다.
 
 ## 전환과 신호
 

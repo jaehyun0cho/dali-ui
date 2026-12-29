@@ -144,6 +144,7 @@ private:
   void ReleaseItemState(Ui::View item);
   void SyncPageAccessibilityRoot();
   void OnNavigatorSceneVisibilityChanged(Actor actor, bool visible);
+  void OnTopPageSceneVisibilityChanged(Actor actor, bool visible);
 
   // Stack identity and visual transition targets are intentionally separate.
   struct TransitionView

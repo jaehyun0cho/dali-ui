@@ -173,8 +173,6 @@ public:
     mNavigator = Navigator::New();
     mNavigator.SetRequestedWidth(MATCH_PARENT);
     mNavigator.SetRequestedHeight(MATCH_PARENT);
-    // This Navigator sits below the launcher header; keep the header reachable by the screen reader.
-    mNavigator.SetPageAccessibilityRootEnabled(false);
     mNavigator.Push(scroll, false);
     contentArea.Add(mNavigator);
     UpdateStatus();

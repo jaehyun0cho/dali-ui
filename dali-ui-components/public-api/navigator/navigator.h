@@ -84,11 +84,12 @@ class NavigatorImpl;
  * operation called from one leaves focus as it is.
  * A view that Navigator hides, and every view below a DialogContainer, takes no focus. A
  * plain View in the modal stack contains nothing: the page below it can still be touched
- * and focused. By default the top page is also the screen reader's navigation root; see
- * SetPageAccessibilityRootEnabled().
+ * and focused.
  *
  * For this, Navigator sets SENSITIVE, ALLOW_DESCENDANT_FOCUS and FOCUSABLE of its children and FOCUS_GROUP of a
  * DialogContainer, and writes the previous values back. A value that the application writes meanwhile stays.
+ *
+ * The top page is the screen reader's navigation root only after SetPageAccessibilityRootEnabled(true).
  * @SINCE_3_0.0
  */
 class DALI_UI_COMPONENTS_API Navigator : public View
@@ -172,7 +173,8 @@ public: // Modal stack
    * DialogContainer is a focus group while it is in the modal stack. The views it
    * covers take no focus while it is in the modal stack. When animated, the content of a
    * DialogContainer is reported to the screen reader as showing when the transition
-   * finishes.
+   * finishes. A plain View does not become the screen reader's navigation root; the
+   * content of a DialogContainer does.
    * @SINCE_3_0.0
    * @param[in] modal    The modal content (e.g. a DialogContainer)
    * @param[in] animated Whether to fade the transition (default true)
@@ -363,17 +365,17 @@ public: // Accessibility
   /**
    * @brief Sets whether the top page is the screen reader's navigation root.
    *
-   * When enabled, which is the default, Navigator registers its top page as the
-   * accessibility default label of its Window while the Navigator is shown and its
-   * modal stack is empty. The screen reader then navigates only within that page, so
-   * covered pages and Views outside the Navigator are not reachable. The content of a
-   * DialogContainer, including a posted Dialog, is the navigation root while it is
-   * reported as showing. Disable this for a Navigator that does not cover its whole
-   * Window, so that the screen reader can still reach the Views around it.
+   * When enabled, Navigator registers its top page as the accessibility default label of
+   * its Window while the Navigator and that page are shown and its modal stack is empty.
+   * The screen reader then navigates only within that page, so covered pages and Views
+   * outside the Navigator are not reachable: enable it only for a Navigator that covers
+   * its whole Window. It is disabled by default. The content of a DialogContainer,
+   * including a posted Dialog, is the navigation root while it is reported as showing,
+   * whether this is enabled or not.
    * Registration follows only this Navigator's modal stack: modal content shown in
    * the same Window in another way, such as by another Navigator, loses the root to
    * a page that this Navigator registers later, for example on Push(). Present such
-   * content through this Navigator, or disable this.
+   * content through this Navigator, or leave this disabled.
    * @SINCE_3_0.7
    * @param[in] enabled True to make the top page the navigation root
    */
@@ -382,7 +384,7 @@ public: // Accessibility
   /**
    * @brief Gets whether the top page is the screen reader's navigation root.
    * @SINCE_3_0.7
-   * @return True if enabled. The default is true.
+   * @return True if enabled. The default is false.
    */
   bool IsPageAccessibilityRootEnabled() const;
 

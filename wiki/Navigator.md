@@ -220,28 +220,26 @@ reach a covered or removed page:
 - `InsertBefore()`, removing a covered item, and `Clear()` do not move focus. Focus inside
   a removed View is cleared when the View leaves the Window.
 
-For the Screen Reader, Navigator registers its top page as the accessibility default label
-of its Window while the Navigator is shown and no modal content is presented. The Screen
-Reader then navigates only within that page. The content of a `DialogContainer`, including
-a posted Dialog, takes over while it is reported as showing. When a navigation hides or removes the
-View that holds the accessibility highlight, the Screen Reader is notified and rebuilds its
-context from the new navigation root. Navigator hides a covered view, and a `DialogContainer`
-reports its content as showing, when the transition finishes, so the Screen Reader starts on
-the new view after the transition.
+For the Screen Reader, the content of a `DialogContainer`, including a posted Dialog, is
+the navigation root (the accessibility default label of its Window) while it is reported
+as showing; a plain View pushed with `PushModal()` is not. Navigator hides a covered view,
+and a `DialogContainer` reports its content as showing, when the transition finishes; the
+Screen Reader then rebuilds its context from the new root.
 
-The page registration follows only this Navigator's modal stack. Modal content shown in
-the same Window in another way, such as a `DialogContainer` added outside the Navigator or
-a Dialog posted to another Navigator, loses the navigation root to a page that this
-Navigator registers later, for example on `Push()`. Present such content through this
-Navigator, or turn the page registration off.
-
-A Navigator that does not cover its whole Window should turn the page registration off, so
-that the Screen Reader can still reach the controls around it.
-`DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH` is defined when this is available.
+By default the top page is not the navigation root, so the Screen Reader also reaches the
+controls around a Navigator that does not cover its whole Window. A Navigator that covers
+its Window can register its top page as the root while both are shown and no modal content
+is presented; the Screen Reader then navigates only within that page
+(`DALI_UI_NAVIGATOR_HAS_PAGE_ACCESSIBILITY_ROOT_SWITCH` is defined when this is available):
 
 ```cpp
-navigator.SetPageAccessibilityRootEnabled(false);
+navigator.SetPageAccessibilityRootEnabled(true);
 ```
+
+The registration follows only this Navigator's modal stack: modal content shown in the
+same Window in another way, such as a Dialog posted to another Navigator, loses the root
+to a page that this Navigator registers later. Present such content through this
+Navigator, or leave the registration off.
 
 ---
 
@@ -408,7 +406,7 @@ navigator.PageDidAppearSignal().Connect(
   same time.
 - Page transition settings and modal transition settings are independent.
 - Prefer Dialog Post/Dismiss; manually own a DialogContainer for complex scrim composition.
-- Navigator moves keyboard focus and sets the Screen Reader navigation root by default; see [Focus and Accessibility](#focus-and-accessibility).
+- Navigator moves keyboard focus by default; the top page is the Screen Reader navigation root only on request; see [Focus and Accessibility](#focus-and-accessibility).
 
 <br/>
 

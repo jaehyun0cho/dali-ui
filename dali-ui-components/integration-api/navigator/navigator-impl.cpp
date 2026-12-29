@@ -1041,11 +1041,21 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
 
 void NavigatorImpl::SyncPageAccessibilityRoot()
 {
-  auto&    data       = *mModalData;
-  Ui::View registered = data.accessibilityRoot.GetHandle();
-  // Self() is never used while the Navigator is being destroyed.
+  // On request the top page is the accessibility default label of the Window while it is shown there and no modal
+  // content is presented. Nothing is registered while the Navigator is being destroyed.
+  auto&      data    = *mModalData;
   const bool allowed = data.pageAccessibilityRootEnabled && !data.destroying && mModalStack.empty();
-  Ui::View   page    = allowed && Self().IsOnSceneVisible() ? NavTop() : Ui::View();
+  Ui::View   top     = allowed ? NavTop() : Ui::View();
+  Ui::View   watched = data.accessibilityRootWatched.GetHandle();
+  if(top != watched)
+  {
+    // The page can be hidden by the application, or with an ancestor of the Navigator, and shown again.
+    if(watched) watched.OnSceneVisibilityChangedSignal().Disconnect(this, &NavigatorImpl::OnTopPageSceneVisibilityChanged);
+    if(top) top.OnSceneVisibilityChangedSignal().Connect(this, &NavigatorImpl::OnTopPageSceneVisibilityChanged);
+    data.accessibilityRootWatched = top;
+  }
+  Ui::View registered = data.accessibilityRoot.GetHandle();
+  Ui::View page       = top && top.IsOnSceneVisible() ? top : Ui::View();
   if(page == registered) return;
   data.accessibilityRoot.Reset();
   if(registered) Dali::Ui::Extension::View::UnregisterAccessibilityDefaultLabel(registered);
@@ -1056,6 +1066,11 @@ void NavigatorImpl::OnNavigatorSceneVisibilityChanged(Actor, bool)
 {
   SyncPageAccessibilityRoot();
   SyncSceneConnections();
+}
+
+void NavigatorImpl::OnTopPageSceneVisibilityChanged(Actor, bool)
+{
+  SyncPageAccessibilityRoot();
 }
 
 void NavigatorImpl::SyncSceneConnections()

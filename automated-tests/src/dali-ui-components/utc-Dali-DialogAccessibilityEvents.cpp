@@ -84,7 +84,7 @@ unsigned CountShowing(const ComponentsTest::AtspiCapture& capture, Actor actor, 
   return count;
 }
 
-// A Navigator that fills the Window, as its default page navigation root expects.
+// A Navigator that fills the Window.
 struct NavigatorEventFixture
 {
   ComponentsTest::AtspiCapture capture;

@@ -75,7 +75,7 @@ cmake --build /tmp/dali-ui-components-manual-build
 인라인 미리보기는 Navigator 모달이 아니므로 전역 입력 차단과 방향 focus 제한이 없다. Post한 Dialog는 Navigator가 방향 탐색을 Container 안으로 제한하고, 표시된 focus를 안으로 옮긴다. Dialog가 표시된 동안 가려진 페이지의 View는 focus를 받지 않는다.
 Dialog role의 암묵적 modal 의미와 `IsAccessibilityModal()`의 명시 flag는 다르다.
 명시 false로 복원되어도 DIALOG role의 실제 accessible 상태가 비-modal이라고 단정하면 안 된다.
-접근성 이름, 키보드 dismiss 정책과 action 연결은 앱 책임이다. 이 TC의 Navigator는 창 전체를 덮지 않으므로 페이지 탐색 root 등록을 끈다. 표시 중인 인라인 Container 미리보기의 콘텐츠는 스크린 리더의 탐색 root가 되므로, 스크린 리더로 다른 항목을 탐색하려면 `modal 제거 / 재설치`로 콘텐츠를 분리한다.
+접근성 이름, 키보드 dismiss 정책과 action 연결은 앱 책임이다. 표시 중인 인라인 Container 미리보기의 콘텐츠는 스크린 리더의 탐색 root가 되므로, 스크린 리더로 다른 항목을 탐색하려면 `modal 제거 / 재설치`로 콘텐츠를 분리한다.
 이 TC에는 timer 기반 자동 판정이나 스크린 리더/AT 성공 표시가 없다.
 
 위 표의 외형·내용·소유권 결과가 일치해야 통과로 기록한다. 빌드 버전, 기기, 창 크기, 배율,

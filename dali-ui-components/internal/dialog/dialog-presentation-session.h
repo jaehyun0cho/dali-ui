@@ -117,13 +117,14 @@ struct NavigatorModalData
   const RefObject*                                        writing{nullptr};                      // The object and the property that Navigator itself is writing,
   Property::Index                                         writingIndex{Property::INVALID_INDEX}; // which tells its writes from those of the application.
   std::vector<HeldShowing>                                heldShowing;
-  WeakHandle<View>                                        leavingItem;         // The item a playing transition covers or removes; it takes no focus.
-  bool                                                    inputBlocked{false}; // Whether an animated transition plays: the Navigator takes touches and filters keys.
-  ConnectionTracker                                       touchTracker;        // The slot that takes the touches of the Navigator meanwhile.
-  std::vector<Dali::String>                               droppedKeys;         // The keys whose press the transition's key filter dropped.
-  ConnectionTracker                                       sceneTracker;        // The slots on the Scene of the Navigator.
-  WeakHandle<View>                                        accessibilityRoot;   // The page registered as the Window's default label.
-  bool                                                    pageAccessibilityRootEnabled{true};
+  WeakHandle<View>                                        leavingItem;              // The item a playing transition covers or removes; it takes no focus.
+  bool                                                    inputBlocked{false};      // Whether an animated transition plays: the Navigator takes touches and filters keys.
+  ConnectionTracker                                       touchTracker;             // The slot that takes the touches of the Navigator meanwhile.
+  std::vector<Dali::String>                               droppedKeys;              // The keys whose press the transition's key filter dropped.
+  ConnectionTracker                                       sceneTracker;             // The slots on the Scene of the Navigator.
+  WeakHandle<View>                                        accessibilityRoot;        // The page registered as the Window's default label.
+  WeakHandle<View>                                        accessibilityRootWatched; // The top page, whose visibility decides whether it is registered.
+  bool                                                    pageAccessibilityRootEnabled{false};
 };
 
 struct NavigatorModalBridge
