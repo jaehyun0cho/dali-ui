@@ -195,9 +195,15 @@ focus를 옮기고 되돌린다. 가려지는 항목은 focus를 내놓고, focu
 `Scene::KeyEventGeneratedSignal()`까지 오지 않은 키는 취소한다. 터치는 `Scene::TouchEventSignal()`로 알아낸다
 (입력 필드 안의 키는 세지 않고, 동작을 시작할 때 `ViewState::FOCUS_INDICATED`인 focus가
 있으면 키 조작으로 본다). 터치로 조작하는 동안에는 기억한 View만 되돌린다. Will callback이
-새 View 안이나 Navigator 밖에 두거나 지운 focus, Navigator 밖의 focus는 그대로 둔다. 기록에는
-focus를 가졌던 View와 그 View를 둘러싼 Navigator들이 남는다. 되돌릴 때 그 View가 가려졌거나
-없어졌으면, 그 자리에 지금 다른 View를 보여 주는 Navigator가 자신의 현재 View에 focus를 준다.
+새 View 안이나 Navigator 밖에 두거나 지운 focus, Navigator 밖의 focus는 그대로 둔다. 다만
+DialogContainer는 키로 조작하는 사용자의 focus를 Navigator 밖의 View에서도 가져오고, 빠질 때
+그 View에 되돌린다. 받을 View가 아직 없는 DialogContainer도 바로 가져오므로 그동안에는 focus를
+가진 View가 없다. 다른 Navigator에 가려져 사용자가 닿을 수 없는 DialogContainer는 가져오지
+않는다. 모달 스택의 최상위가 아닌 채로 빠지면 그 기록은 바로 위 항목으로 넘어가고, `Clear()`는
+항목을 하나씩 닫은 것과 같은 결과가 되도록 되돌린다. 되돌릴 View는 항목을 제거하기 전에 정하므로,
+제거하는 동안 callback이 시작한 동작도 같은 규칙을 따른다. 기록에는 focus를 가졌던 View와 그 View를
+둘러싼 Navigator들이 남는다. 되돌릴 때 그 View가 가려졌거나 없어졌으면, 그 자리에 지금 다른
+View를 보여 주는 Navigator가 자신의 현재 View에 focus를 준다.
 화면에 표시되지 않는 Navigator는 focus를 주지 않는다.
 
 focus를 되돌리면 그 View의 focus callback이 다시 실행된다.
@@ -209,7 +215,9 @@ FocusManager가 저장한 대상에 Window가 다시 활성화될 때 focus를 �
 key-input target은 `Extension::FocusManager::IsKeyInputTarget()`으로 찾아
 `ClearKeyInputTarget()`으로 해제하고, 그 항목이 다시 현재 View가 되면 기억한 focus를 먼저
 되돌린 뒤 `SetKeyInputTarget()`으로 되돌린다. 이런 target이 있는 항목은 키를 직접 처리하는
-것이므로, 기억한 View 말고는 그 안의 View에 focus를 주지 않는다.
+것이므로, 기억한 View 말고는 그 안의 View에 focus를 주지 않는다. 일반 모달 View 아래의
+최상위 page는 focus를 가진 page가 그 자리에서 바뀔 때 focus를 이어받는다. 그 위에 모달
+항목을 하나 더 push하면 그 page의 focus도 가져가고, 그 항목이 빠질 때 되돌린다.
 
 Navigator가 숨기는 모든 항목(최상위가 아닌
 page·modal)과, DialogContainer가 모달 스택에 있는 동안 그 아래의 모든 page·modal에는

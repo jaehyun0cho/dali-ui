@@ -202,10 +202,18 @@ away from a view that it hides or removes, so key presses do not reach it.
 
 ### Dialogs and Other Navigators
 
-- **Several Navigators work together.** A Dialog can take the focus from a View in a
-  Navigator inside the page that it covers. If that other Navigator shows another view by
-  the time the Dialog leaves, that view gets the focus, and the covered one still remembers
-  its View. The order of `Pop()` and `Dismiss()` in a click handler does not matter.
+- **Only a Dialog takes focus from outside.** A `DialogContainer` takes a key user's focus
+  also from a View outside the Navigator, such as the header button that opened the Dialog,
+  so that the keys work in it. While it has no View that takes focus yet, no View has it.
+  The View outside gets the focus back when the last Dialog of a chain has left, or after
+  `Clear()`, if it is still shown. A page or a plain modal View never takes focus from
+  outside, and neither does a `DialogContainer` that the user cannot reach: one in a page
+  that another Navigator covers, or behind the Dialog of another Navigator.
+- **Several Navigators work together.** A Dialog of one Navigator can hold the focus of a
+  View in another one, for example a Dialog over a tab bar and the tab's own Navigator. If
+  that other Navigator shows another view by the time the Dialog leaves, that view gets the
+  focus, and the covered one still remembers its View. The order of `Pop()` and `Dismiss()`
+  in a click handler does not matter.
 - A view that Navigator hides takes no focus: a page below the top page, a modal item
   below the top one and, while a `DialogContainer` is in the modal stack, every view below
   it. Navigator sets `ALLOW_DESCENDANT_FOCUS` and `FOCUSABLE` of such a view to false and
@@ -217,7 +225,9 @@ away from a view that it hides or removes, so key presses do not reach it.
 - A `DialogContainer` is a focus group while it is in the modal stack, so direction keys,
   touch and focus requests stay within it and any View pushed above it, also when no View
   has focus. Views outside the Navigator stay reachable. A plain View pushed with
-  `PushModal()` contains nothing: the page below it can still be touched and focused.
+  `PushModal()` contains nothing: the page below it can still be touched and focused, and
+  hands its focus over to the page that replaces it there. A modal item pushed above such a
+  View takes the focus from that page as well, and gives it back when it leaves.
 
 ### Callbacks and Windows
 

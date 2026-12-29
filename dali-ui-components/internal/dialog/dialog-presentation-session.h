@@ -96,6 +96,7 @@ struct NavigatorFocusMove
   NavigatorFocusPlace restored;  // The View of item that had the focus, which is tried first.
   WeakHandle<View>    keyTarget; // The View of item that was the key-input target without having the focus; it is it again.
   WeakHandle<View>    from;      // The View that still has the focus.
+  NavigatorFocusPlace opener;    // The View from which the item that left took the focus, see OutsideFocus. It is tried before item.
 };
 
 struct NavigatorModalData
@@ -104,6 +105,14 @@ struct NavigatorModalData
   {
     const RefObject*                 target;
     const DialogPresentationSession* session;
+  };
+  // The View from which a modal item took the focus without covering the view that holds it: a View outside the Navigator,
+  // for a DialogContainer, or one in the page below plain modal Views. It gets the focus back when container leaves: that
+  // item, or the modal item above it if the item left first.
+  struct OutsideFocus
+  {
+    WeakHandle<View>    container;
+    NavigatorFocusPlace focused;
   };
   // A property that Navigator holds at a value of its own for a while: SENSITIVE of a child during a transition,
   // ALLOW_DESCENDANT_FOCUS and FOCUSABLE of an item that takes no focus, FOCUS_GROUP of a DialogContainer.
@@ -125,6 +134,7 @@ struct NavigatorModalData
   bool                                                    destroying{false};
   std::vector<Removal>                                    removing;
   std::vector<NavigatorFocusMove>                         savedFocus;
+  std::vector<OutsideFocus>                               outsideFocus;
   std::vector<Override>                                   overrides;
   const RefObject*                                        writing{nullptr};                      // The object and the property that Navigator itself is writing,
   Property::Index                                         writingIndex{Property::INVALID_INDEX}; // which tells its writes from those of the application.

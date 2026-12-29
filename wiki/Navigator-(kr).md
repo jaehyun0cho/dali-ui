@@ -57,9 +57,10 @@ dialog.Dismiss();
 
 ### Dialog와 다른 Navigator
 
-- **여러 Navigator가 함께 동작한다.** Dialog가 가리는 페이지 안에 다른 Navigator가 있으면, Dialog가 그 Navigator 안 View의 포커스를 가져간 상태일 수 있다. Dialog가 빠질 때 그 다른 Navigator가 이미 다른 View를 보여 주고 있으면 그 View가 포커스를 받고, 가려진 View는 자신의 View를 계속 기억한다. 클릭 처리에서 `Pop()`과 `Dismiss()`를 어느 순서로 호출해도 된다.
+- **Dialog만 밖의 포커스를 가져온다.** DialogContainer는 Dialog 안에서 키가 동작하도록, 키 사용자의 포커스가 Navigator 밖의 View(예: Dialog를 연 헤더 버튼)에 있어도 가져온다. Dialog 안에 포커스를 받을 View가 아직 없는 동안에는 어떤 View도 포커스를 갖지 않는다. 밖의 View가 아직 보이면, 이어진 Dialog 중 마지막 Dialog가 빠질 때나 `Clear()` 뒤에 포커스를 돌려받는다. 페이지나 일반 모달 View는 밖의 포커스를 가져오지 않으며, 사용자가 닿을 수 없는 DialogContainer도 마찬가지다. 다른 Navigator가 가린 페이지 안에 있거나 다른 Navigator의 Dialog 뒤에 있는 경우다.
+- **여러 Navigator가 함께 동작한다.** 한 Navigator의 Dialog가 다른 Navigator 안 View의 포커스를 가져간 상태일 수 있다(예: 탭 바와 탭 자신의 Navigator를 함께 덮는 Dialog). Dialog가 빠질 때 그 다른 Navigator가 이미 다른 View를 보여 주고 있으면 그 View가 포커스를 받고, 가려진 View는 자신의 View를 계속 기억한다. 클릭 처리에서 `Pop()`과 `Dismiss()`를 어느 순서로 호출해도 된다.
 - Navigator가 숨기는 View는 포커스를 받지 않는다. 최상위가 아닌 페이지, 최상위가 아닌 모달 항목, 그리고 DialogContainer가 모달 스택에 있는 동안에는 그 아래의 모든 View가 해당한다. Navigator는 이들의 `ALLOW_DESCENDANT_FOCUS`와 `FOCUSABLE`을 false로 두고, 다시 현재 View가 되거나 Navigator에서 빠질 때 이전 값을 되돌리므로, 포커스 요청은 숨겨진 페이지에 닿지 않는다. 그사이 앱이 쓴 값은 그대로 남는다. 가려지는 중인 View는 `PageWillDisappearSignal`과 `PageWillAppearSignal` 안에서는 아직 포커스를 받으므로, 콜백에서 그 View가 나중에 돌려받을 View를 고를 수 있다. 다시 드러나는 페이지의 View를 고르려면 `PageWillAppearSignal`이나 `Pop()` 다음에 포커스를 준다.
-- DialogContainer는 모달 스택에 있는 동안 Focus Group이므로, 포커스를 가진 View가 없을 때에도 방향키, 터치, 포커스 요청은 Container와 그 위에 넣은 View 안에 머문다. Navigator 밖의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 아무것도 가두지 않으므로, 그 아래 페이지는 계속 터치와 포커스를 받는다.
+- DialogContainer는 모달 스택에 있는 동안 Focus Group이므로, 포커스를 가진 View가 없을 때에도 방향키, 터치, 포커스 요청은 Container와 그 위에 넣은 View 안에 머문다. Navigator 밖의 View에는 계속 닿을 수 있다. `PushModal`로 넣은 일반 View는 아무것도 가두지 않으므로, 그 아래 페이지는 계속 터치와 포커스를 받고, 그 자리에서 다른 페이지로 바뀌면 포커스를 그 페이지에 넘긴다. 이런 View 위에 모달 항목을 하나 더 Push하면 그 항목이 이 페이지의 포커스도 가져가고, 빠질 때 돌려준다.
 
 ### 콜백과 Window
 

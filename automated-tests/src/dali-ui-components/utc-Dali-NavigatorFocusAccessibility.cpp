@@ -687,6 +687,196 @@ int UtcDaliNavigatorFocusFromNavigationCallbackP(void)
   END_TEST;
 }
 
+// An operation that a FocusNavigationCallback starts treats the focus like the same operation from any other place, right
+// after the key: a page that leaves without a successor gives it up, a Dialog takes it from a View outside the Navigator
+// and gives it back, Clear() does so too, and a View that is only the key-input target has that role again.
+int UtcDaliNavigatorFocusFromNavigationCallbackReturnsP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  auto       dialog = Dialog::New();
+  View       body   = NewPage();
+  TextButton d1     = AddButton(body);
+  dialog.SetBodyView(body);
+  ActionFallback fallback;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+  for(bool animated : {false, true})
+  {
+    // The only page is popped. While it plays its transition, it has no focus any more.
+    View       page = NewPage();
+    TextButton p1   = AddButton(page);
+    navigator.Push(page, false);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, p1));
+    fallback.action = [&]()
+    { navigator.Pop(animated); };
+    PressKey(application, "Right");
+    DALI_TEST_CHECK(!fallback.action);
+    DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), 0u, TEST_LOCATION);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    Advance(application);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+
+    // A key on a View outside the Navigator opens a Dialog, which takes the focus, and a key in the Dialog closes it.
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    for(bool clear : {false, true})
+    {
+      DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+      fallback.action = [&]()
+      { dialog.Post(navigator, options); };
+      PressKey(application, "Right");
+      DALI_TEST_CHECK(dialog.IsPosted());
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+      DALI_TEST_CHECK(IsIndicated(d1));
+      Advance(application);
+      fallback.action = [&]()
+      {
+        if(clear)
+          navigator.Clear();
+        else
+          dialog.Dismiss(animated);
+      };
+      PressKey(application, "Right");
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+      DALI_TEST_CHECK(IsIndicated(outside));
+      Advance(application);
+      DALI_TEST_CHECK(!dialog.IsPosted());
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+    }
+
+    // The callback replaces the Dialog by another one, by a page, or by nothing: the View outside has the focus again
+    // when the last Dialog has left.
+    auto       second = Dialog::New();
+    View       body2  = NewPage();
+    TextButton e1     = AddButton(body2);
+    second.SetBodyView(body2);
+    View over = NewPage();
+    AddButton(over);
+    for(int next : {0, 1, 2})
+    {
+      DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+      DALI_TEST_CHECK(dialog.Post(navigator, options));
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+      fallback.action = [&]()
+      {
+        dialog.Dismiss(animated);
+        if(next == 0) second.Post(navigator, options);
+        if(next == 1) navigator.Push(over, animated);
+        if(next == 2) navigator.Clear();
+      };
+      PressKey(application, "Right");
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == (next == 0 ? e1 : outside));
+      Advance(application);
+      second.Dismiss(animated);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+      DALI_TEST_CHECK(IsIndicated(outside));
+      Advance(application);
+      navigator.Clear();
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+    }
+
+    // The callback closes two Dialogs that took the focus from different Views outside: the View that had it last has it
+    // again.
+    TextButton other = TextButton::New("Other");
+    application.GetScene().Add(other);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+    DALI_TEST_CHECK(dialog.Post(navigator, options));
+    DALI_TEST_CHECK(FocusAsKeyUser(application, other));
+    DALI_TEST_CHECK(second.Post(navigator, options));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+    fallback.action = [&]()
+    {
+      second.Dismiss(animated);
+      dialog.Dismiss(animated);
+    };
+    PressKey(application, "Right");
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+    application.GetScene().Remove(other);
+
+    // The callback opens a modal View over another one that it has just opened: the lower one has the focus when the
+    // upper one leaves, and the View outside when that one leaves as well.
+    View       plain  = NewPage();
+    TextButton plain1 = AddButton(plain);
+    for(bool dialogAbove : {true, false})
+    {
+      DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+      fallback.action = [&]()
+      {
+        dialog.Post(navigator, options);
+        if(dialogAbove)
+          second.Post(navigator, options);
+        else
+          navigator.PushModal(plain, animated);
+      };
+      PressKey(application, "Right");
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == (dialogAbove ? e1 : plain1));
+      Advance(application);
+      navigator.PopModal(animated);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+      DALI_TEST_CHECK(IsIndicated(d1));
+      Advance(application);
+      navigator.PopModal(animated);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+      DALI_TEST_CHECK(IsIndicated(outside));
+      Advance(application);
+    }
+
+    // The callback opens the Dialog and changes the page below it: the Dialog gets the focus, and the page that is
+    // revealed later its own.
+    View       below  = NewPage();
+    TextButton below1 = AddButton(below);
+    View       next   = NewPage();
+    TextButton next1  = AddButton(next);
+    navigator.Push(below, false);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, below1));
+    fallback.action = [&]()
+    {
+      dialog.Post(navigator, options);
+      navigator.Push(next, animated);
+    };
+    PressKey(application, "Right");
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+    DALI_TEST_CHECK(IsIndicated(d1));
+    Advance(application);
+    dialog.Dismiss(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == next1);
+    navigator.Pop(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == below1);
+    navigator.Clear();
+
+    // A page is revealed that has a button, but whose keys another View handles as the key-input target.
+    View player     = NewPage();
+    View playerView = View::New();
+    AddButton(player);
+    player.Add(playerView);
+    View       list = NewPage();
+    TextButton l1   = AddButton(list);
+    navigator.Push(player, false);
+    focus.ClearFocus();
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(playerView));
+    navigator.Push(list, false);
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(playerView));
+    DALI_TEST_CHECK(FocusAsKeyUser(application, l1));
+    fallback.action = [&]()
+    { navigator.Pop(animated); };
+    PressKey(application, "Right");
+    DALI_TEST_CHECK(navigator.GetCurrentView() == player);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(playerView));
+    Advance(application);
+    navigator.Clear();
+  }
+  focus.SetFocusNavigationFallback({});
+  END_TEST;
+}
+
 // A page can be current for a moment only, too short to get its focus: a FocusNavigationCallback replaces a detail page
 // by the next one, where FocusManager moves no focus, or the page is still loading when it is covered again. The View
 // that the user left there, and the View that handled its keys, have their role again when the page is current later.
@@ -3826,6 +4016,998 @@ int UtcDaliNavigatorFocusKeyInputTargetBeforeReturnedFocusP(void)
   END_TEST;
 }
 
+// A Dialog posted while a View outside the Navigator has the focus of a key user takes that focus, so the keys work
+// in the Dialog, and gives it back to that View when it is dismissed.
+int UtcDaliNavigatorFocusDialogTakesOutsideFocusP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  View       page = NewPage();
+  TextButton p1   = AddButton(page);
+  navigator.Push(page, false);
+  auto       dialog = Dialog::New();
+  View       body   = NewPage();
+  TextButton d1     = AddButton(body);
+  dialog.SetBodyView(body);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  unsigned outsideClicks = 0u;
+  unsigned dialogClicks  = 0u;
+  outside.ClickedSignal().Connect(&tracker, [&outsideClicks](View, InputEvent)
+  { ++outsideClicks; });
+  d1.ClickedSignal().Connect(&tracker, [&dialogClicks](View, InputEvent)
+  { ++dialogClicks; });
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  DALI_TEST_CHECK(IsIndicated(d1));
+  application.SendNotification();
+  application.Render();
+  PressReturn(application);
+  DALI_TEST_EQUALS(dialogClicks, 1u, TEST_LOCATION);
+  DALI_TEST_EQUALS(outsideClicks, 0u, TEST_LOCATION);
+
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(IsIndicated(outside));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() != p1);
+
+  // A Navigator that only hosts Dialogs has no page: the View outside gets the focus back all the same.
+  auto host = Navigator::New();
+  application.GetScene().Add(host);
+  DALI_TEST_CHECK(dialog.Post(host, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  END_TEST;
+}
+
+// A Dialog takes the focus of a key user from outside the Navigator also while its content is still loading: no View has
+// the focus until one appears in the Dialog that takes it. When the Dialog leaves, the View outside has the focus again,
+// whatever happened in between, unless somebody has focused another View meanwhile.
+int UtcDaliNavigatorFocusLateDialogTakesOutsideFocusP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  TextButton        other     = TextButton::New("Other");
+  application.GetScene().Add(outside);
+  application.GetScene().Add(other);
+  View page = NewPage();
+  AddButton(page);
+  navigator.Push(page, false);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  auto       second = Dialog::New();
+  View       body2  = NewPage();
+  TextButton e1     = AddButton(body2);
+  second.SetBodyView(body2);
+  auto loading = Dialog::New();
+  loading.SetBodyView(NewPage());
+
+  enum Meanwhile
+  {
+    NOTHING,
+    FOCUS_MOVES,
+    TOUCH,
+    DISMISSED,
+    SECOND_DIALOG,
+    LOADING_DIALOG,
+    CALLBACK_DIALOG
+  };
+  for(auto meanwhile : {NOTHING, FOCUS_MOVES, TOUCH, DISMISSED, SECOND_DIALOG, LOADING_DIALOG, CALLBACK_DIALOG})
+  {
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    dialog.SetBodyView(body);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+    DALI_TEST_CHECK(dialog.Post(navigator, options));
+    Advance(application);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+
+    if(meanwhile == FOCUS_MOVES)
+    {
+      DALI_TEST_CHECK(focus.SetCurrentFocusView(other));
+    }
+    if(meanwhile == TOUCH) Tap(application, navigator, 300.0f, 600.0f);
+    if(meanwhile == DISMISSED) dialog.Dismiss(false);
+    if(meanwhile == SECOND_DIALOG)
+    {
+      DALI_TEST_CHECK(second.Post(navigator, options));
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+      second.Dismiss(false);
+      DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+      DALI_TEST_CHECK(second.Post(navigator, options));
+    }
+    if(meanwhile == LOADING_DIALOG)
+    {
+      DALI_TEST_CHECK(loading.Post(navigator, options));
+      Advance(application);
+      loading.Dismiss(false);
+      DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    }
+    if(meanwhile == CALLBACK_DIALOG)
+    {
+      // FocusManager changes no focus while this callback runs, so both moves are made after it.
+      ActionFallback fallback;
+      fallback.action = [&]()
+      {
+        second.Post(navigator, options);
+        second.Dismiss(false);
+      };
+      focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+      PressKey(application, "Right");
+      focus.SetFocusNavigationFallback({});
+      DALI_TEST_CHECK(!fallback.action);
+      DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    }
+
+    TextButton d1 = AddButton(body);
+    application.SendNotification();
+    if(meanwhile == SECOND_DIALOG)
+    {
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+      second.Dismiss(false);
+    }
+    const bool taken = meanwhile != FOCUS_MOVES && meanwhile != TOUCH && meanwhile != DISMISSED;
+    View       kept  = meanwhile == FOCUS_MOVES ? other : meanwhile == DISMISSED ? outside : View();
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == (taken ? View(d1) : kept));
+    DALI_TEST_CHECK(!taken || IsIndicated(d1));
+    dialog.Dismiss(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == (meanwhile == FOCUS_MOVES ? other : outside));
+    DALI_TEST_CHECK(!taken || IsIndicated(outside));
+  }
+
+  // The user has left the first Dialog for a View outside, and opens the second one from there: that View has the focus
+  // again when the second Dialog leaves.
+  auto first = Dialog::New();
+  View body1 = NewPage();
+  AddButton(body1);
+  first.SetBodyView(body1);
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(second.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+  second.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  first.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  END_TEST;
+}
+
+// A Dialog of one Navigator took the focus from a View inside another one, which goes on before the Dialog leaves, or
+// right after it. The user finds the focus in the view that the other Navigator shows then, as if there were one Navigator.
+int UtcDaliNavigatorFocusOtherNavigatorGoesOnP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  enum Step
+  {
+    REPLACE,
+    RESTART,
+    LOADING,
+    DISABLE,
+    COME_AND_GO
+  };
+  for(auto step : {REPLACE, RESTART, LOADING, DISABLE, COME_AND_GO})
+  {
+    for(bool animated : {false, true})
+    {
+      for(bool dismissFirst : {false, true})
+      {
+        auto navigator = Navigator::New();
+        auto host      = Navigator::New();
+        application.GetScene().Add(navigator);
+        application.GetScene().Add(host);
+        View       home  = NewPage();
+        View       page  = NewPage();
+        View       next  = NewPage();
+        TextButton h1    = AddButton(home);
+        TextButton h2    = AddButton(home);
+        TextButton p1    = AddButton(page);
+        TextButton n1    = step == LOADING ? TextButton() : AddButton(next);
+        auto       dialog = Dialog::New();
+        View       body   = NewPage();
+        TextButton d1     = AddButton(body);
+        dialog.SetBodyView(body);
+        DialogPostOptions options;
+        options.SetAnimated(animated);
+        navigator.Push(home, false);
+        DALI_TEST_CHECK(FocusAsKeyUser(application, h2));
+        if(step == REPLACE || step == RESTART) navigator.Push(page, false);
+        View opener = step == REPLACE || step == RESTART ? p1 : h2;
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == opener);
+        DALI_TEST_CHECK(dialog.Post(host, options));
+        Advance(application);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+
+        if(dismissFirst) dialog.Dismiss(animated);
+        if(step == REPLACE) navigator.Pop(animated);
+        if(step == RESTART) navigator.Clear();
+        if(step == DISABLE) h2.SetEnabled(false);
+        if(step != DISABLE) navigator.Push(next, animated);
+        if(step == COME_AND_GO) navigator.Pop(animated);
+        if(!dismissFirst)
+        {
+          Advance(application);
+          DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+          dialog.Dismiss(animated);
+        }
+        Advance(application);
+        if(step == LOADING)
+        {
+          DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+          n1 = AddButton(next);
+          application.SendNotification();
+        }
+        View expected = step == DISABLE ? h1 : (step == COME_AND_GO ? h2 : n1);
+        // Disabled after the Dialog has given the focus back, h2 has lost it like any View that is disabled.
+        if(step == DISABLE && dismissFirst) expected = View();
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == expected);
+        DALI_TEST_CHECK(!expected || IsIndicated(expected));
+
+        // The home page still remembers its View.
+        if(step == REPLACE || step == LOADING)
+        {
+          navigator.Pop(animated);
+          DALI_TEST_CHECK(focus.GetCurrentFocusView() == h2);
+        }
+        application.GetScene().Remove(navigator);
+        application.GetScene().Remove(host);
+        Advance(application);
+      }
+    }
+  }
+  END_TEST;
+}
+
+// The Navigator around the one that held the View goes on while a Dialog of a third Navigator has the focus: the user finds
+// the focus in the page that is shown where the View was, and on the View again when its page is shown again.
+int UtcDaliNavigatorFocusOuterNavigatorGoesOnP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    for(bool leaves : {false, true})
+    {
+      for(bool dismissFirst : {false, true})
+      {
+        auto outer = Navigator::New();
+        auto host  = Navigator::New();
+        application.GetScene().Add(outer);
+        application.GetScene().Add(host);
+        View       home  = NewPage();
+        TextButton home1 = AddButton(home);
+        View       tabs  = NewPage();
+        auto       inner = Navigator::New();
+        AddButton(tabs);
+        tabs.Add(inner);
+        View list = NewPage();
+        AddButton(list);
+        TextButton item  = AddButton(list);
+        View       next  = NewPage();
+        TextButton next1 = AddButton(next);
+        auto       dialog = Dialog::New();
+        View       body   = NewPage();
+        TextButton d1     = AddButton(body);
+        dialog.SetBodyView(body);
+        DialogPostOptions options;
+        options.SetAnimated(animated);
+        inner.Push(list, false);
+        outer.Push(home, false);
+        outer.Push(tabs, false);
+        DALI_TEST_CHECK(FocusAsKeyUser(application, item));
+        DALI_TEST_CHECK(dialog.Post(host, options));
+        Advance(application);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+
+        if(dismissFirst) dialog.Dismiss(animated);
+        if(leaves)
+          outer.Pop(animated);
+        else
+          outer.Push(next, animated);
+        if(!dismissFirst)
+        {
+          Advance(application);
+          DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+          dialog.Dismiss(animated);
+        }
+        View expected = leaves ? home1 : next1;
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == expected);
+        DALI_TEST_CHECK(IsIndicated(expected));
+        Advance(application);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == expected);
+        if(!leaves)
+        {
+          outer.Pop(animated);
+          DALI_TEST_CHECK(focus.GetCurrentFocusView() == item);
+        }
+        application.GetScene().Remove(outer);
+        application.GetScene().Remove(host);
+        Advance(application);
+      }
+    }
+  }
+  END_TEST;
+}
+
+// Both Navigators around the View go on while a Dialog of a third one has the focus, and the Dialog leaves while the page
+// with the inner one still fades out: the user finds the focus in the new view of the outer one, not in the page that is
+// leaving. So does a user whose keys the outer one has not seen, because it was hidden meanwhile.
+int UtcDaliNavigatorFocusBothNavigatorsGoOnP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool hidden : {false, true})
+  {
+    auto outer = Navigator::New();
+    auto host  = Navigator::New();
+    application.GetScene().Add(outer);
+    application.GetScene().Add(host);
+    View tabs  = NewPage();
+    auto inner = Navigator::New();
+    tabs.Add(inner);
+    View              list    = NewPage();
+    View              detail  = NewPage();
+    View              next    = NewPage();
+    View              body    = NewPage();
+    TextButton        item    = AddButton(list);
+    TextButton        detail1 = AddButton(detail);
+    TextButton        next1   = AddButton(next);
+    TextButton        d1      = AddButton(body);
+    auto              dialog  = Dialog::New();
+    DialogPostOptions options;
+    dialog.SetBodyView(body);
+    options.SetAnimated(false);
+    inner.Push(list, false);
+    outer.Push(tabs, false);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, item));
+    DALI_TEST_CHECK(dialog.Post(host, options));
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+    if(hidden)
+    {
+      outer.SetVisible(false);
+      outer.SetVisible(true);
+    }
+
+    inner.Push(detail, false);
+    outer.Push(next, true);
+    dialog.Dismiss(false);
+    DALI_TEST_CHECK(tabs.IsVisible());
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == next1);
+    DALI_TEST_CHECK(IsIndicated(next1));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == next1);
+
+    // The page with the inner Navigator is shown again: the focus goes to the view that it shows by now.
+    outer.Pop(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == detail1);
+    application.GetScene().Remove(outer);
+    application.GetScene().Remove(host);
+    Advance(application);
+  }
+  END_TEST;
+}
+
+// A Dialog that the user cannot reach takes no focus: one in a page that another Navigator covers, also while that one
+// still plays its transition, one behind the Dialog of another Navigator, and one in a part of the Window that is disabled.
+// The one behind has the focus when the Dialog in front has left.
+int UtcDaliNavigatorFocusDialogBehindTakesNothingP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    auto outer = Navigator::New();
+    application.GetScene().Add(outer);
+    View       tabs  = NewPage();
+    TextButton tab   = AddButton(tabs);
+    auto       inner = Navigator::New();
+    tabs.Add(inner);
+    View list = NewPage();
+    AddButton(list);
+    View       full = NewPage();
+    TextButton f1   = AddButton(full);
+    auto       front      = Dialog::New();
+    View       frontBody  = NewPage();
+    TextButton front1     = AddButton(frontBody);
+    auto       behind     = Dialog::New();
+    View       behindBody = NewPage();
+    TextButton behind1    = AddButton(behindBody);
+    front.SetBodyView(frontBody);
+    behind.SetBodyView(behindBody);
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    inner.Push(list, false);
+    outer.Push(tabs, false);
+
+    // The page with the inner Navigator is being covered by a page, or by a Dialog.
+    for(bool byDialog : {false, true})
+    {
+      DALI_TEST_CHECK(FocusAsKeyUser(application, tab));
+      if(byDialog)
+        front.Post(outer, options);
+      else
+        outer.Push(full, animated);
+      View current = byDialog ? front1 : f1;
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == current);
+      DALI_TEST_CHECK(behind.Post(inner, options));
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == current);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == current);
+      behind.Dismiss(animated);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == current);
+      Advance(application);
+      if(byDialog)
+        front.Dismiss(animated);
+      else
+        outer.Pop(animated);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == tab);
+      Advance(application);
+    }
+
+    // Two Navigators side by side: the later one is in front.
+    auto host = Navigator::New();
+    application.GetScene().Add(host);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, tab));
+    DALI_TEST_CHECK(front.Post(host, options));
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == front1);
+    DALI_TEST_CHECK(behind.Post(outer, options));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == front1);
+    front.Dismiss(animated);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == behind1);
+    DALI_TEST_CHECK(IsIndicated(behind1));
+    Advance(application);
+    DALI_TEST_CHECK(front.Post(host, options)); // The Dialog in front takes the focus from the one behind.
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == front1);
+    Advance(application);
+    front.Dismiss(animated);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == behind1);
+    behind.Dismiss(animated);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == tab);
+    Advance(application);
+
+    host.SetEnabled(false);
+    DALI_TEST_CHECK(front.Post(host, options));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == tab);
+    front.Dismiss(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == tab);
+    application.GetScene().Remove(outer);
+    application.GetScene().Remove(host);
+    Advance(application);
+  }
+  END_TEST;
+}
+
+// The page of a tab that handles its keys itself, like a player page, is left through a Dialog of the Navigator around the
+// tabs: the list below has the focus on the item that the user had left, and the player keeps no keys. If the page stays,
+// it has the keys again, and none of its buttons is focused.
+int UtcDaliNavigatorFocusOtherNavigatorKeyHandlingPageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    for(int order = 0; order < 3; ++order)
+    {
+      auto outer = Navigator::New();
+      application.GetScene().Add(outer);
+      View tabPage = NewPage();
+      auto inner   = Navigator::New();
+      tabPage.Add(inner);
+      View list = NewPage();
+      AddButton(list);
+      TextButton item   = AddButton(list);
+      View       player = NewPage();
+      AddButton(player);
+      auto       dialog = Dialog::New();
+      View       body   = NewPage();
+      TextButton d1     = AddButton(body);
+      dialog.SetBodyView(body);
+      DialogPostOptions options;
+      options.SetAnimated(animated);
+      inner.Push(list, false);
+      outer.Push(tabPage, false);
+      DALI_TEST_CHECK(FocusAsKeyUser(application, item));
+      inner.Push(player, false);
+      focus.ClearFocus();
+      DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player));
+      DALI_TEST_CHECK(dialog.Post(outer, options));
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+      DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+
+      if(order == 0) inner.Pop(animated);
+      dialog.Dismiss(animated);
+      if(order == 1) inner.Pop(animated);
+      Advance(application);
+      if(order == 2)
+      {
+        DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+        DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+        inner.Pop(animated);
+        Advance(application);
+      }
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == item);
+      DALI_TEST_CHECK(IsIndicated(item));
+      DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+      application.GetScene().Remove(outer);
+      Advance(application);
+    }
+  }
+  END_TEST;
+}
+
+// A View outside an inner Navigator opens a Dialog there, and the Dialog opens a page of the Navigator around: the page has
+// the focus, and the View that opened the Dialog has it again when the page leaves.
+int UtcDaliNavigatorFocusInnerDialogOpensOuterPageP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    for(bool dismissFirst : {false, true})
+    {
+      auto outer = Navigator::New();
+      application.GetScene().Add(outer);
+      View       tabPage = NewPage();
+      TextButton tab     = AddButton(tabPage);
+      auto       inner   = Navigator::New();
+      tabPage.Add(inner);
+      View list = NewPage();
+      AddButton(list);
+      View       full = NewPage();
+      TextButton f1   = AddButton(full);
+      auto       dialog = Dialog::New();
+      View       body   = NewPage();
+      TextButton d1     = AddButton(body);
+      dialog.SetBodyView(body);
+      DialogPostOptions options;
+      options.SetAnimated(animated);
+      inner.Push(list, false);
+      outer.Push(tabPage, false);
+      DALI_TEST_CHECK(FocusAsKeyUser(application, tab));
+      DALI_TEST_CHECK(dialog.Post(inner, options));
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+
+      if(dismissFirst) dialog.Dismiss(animated);
+      outer.Push(full, animated);
+      if(!dismissFirst) dialog.Dismiss(animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
+      DALI_TEST_CHECK(IsIndicated(f1));
+      outer.Pop(animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == tab);
+      DALI_TEST_CHECK(IsIndicated(tab));
+      application.GetScene().Remove(outer);
+      Advance(application);
+    }
+  }
+  END_TEST;
+}
+
+// What happens to the focus that a Dialog took from outside when it leaves: a second Dialog in between changes
+// nothing; focus that the application moved meanwhile stays; a View that is gone or hidden gets nothing, and the
+// page under the Dialog takes the focus; after a touch the View still gets its focus back.
+int UtcDaliNavigatorFocusDialogGivesOutsideFocusBackP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  TextButton        other     = TextButton::New("Other");
+  application.GetScene().Add(outside);
+  application.GetScene().Add(other);
+  View       page = NewPage();
+  TextButton p1   = AddButton(page);
+  navigator.Push(page, false);
+  auto newDialog = [](TextButton& button)
+  {
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    button      = AddButton(body);
+    dialog.SetBodyView(body);
+    return dialog;
+  };
+  TextButton        d1;
+  TextButton        e1;
+  auto              first  = newDialog(d1);
+  auto              second = newDialog(e1);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+
+  // A second Dialog over the first.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  DALI_TEST_CHECK(second.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+  second.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  first.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+
+  // The application moved the focus meanwhile.
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(other));
+  first.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+
+  // After a touch: the Dialog still gives the focus back, and FocusManager does not indicate it.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  Tap(application, navigator, 300.0f, 600.0f);
+  first.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(!IsIndicated(outside));
+
+  // The View is hidden, or gone, when the Dialog leaves: the page under the Dialog takes the focus of the key user.
+  for(bool hidden : {true, false})
+  {
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+    DALI_TEST_CHECK(first.Post(navigator, options));
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+    if(hidden)
+    {
+      outside.SetVisible(false);
+    }
+    else
+    {
+      outside.Unparent();
+    }
+    first.Dismiss(false);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
+    outside.SetVisible(true);
+  }
+  END_TEST;
+}
+
+// Dialogs that follow each other: the first one took the focus of a key user from a View outside the Navigator, and
+// its button posts the next Dialog and dismisses its own. The View outside gets the focus back when the last one
+// leaves, in both orders of the two calls, animated or not, and with a plain modal View instead of the second Dialog.
+int UtcDaliNavigatorFocusDialogChainGivesOutsideFocusBackP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  View       page = NewPage();
+  TextButton p1   = AddButton(page);
+  navigator.Push(page, false);
+  auto newDialog = [](TextButton& button)
+  {
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    button      = AddButton(body);
+    dialog.SetBodyView(body);
+    return dialog;
+  };
+  TextButton d1;
+  TextButton e1;
+  auto       first  = newDialog(d1);
+  auto       second = newDialog(e1);
+
+  for(bool animated : {false, true})
+  {
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    for(bool postFirst : {true, false})
+    {
+      DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+      DALI_TEST_CHECK(first.Post(navigator, options));
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+      if(postFirst)
+      {
+        DALI_TEST_CHECK(second.Post(navigator, options));
+        first.Dismiss(animated);
+      }
+      else
+      {
+        first.Dismiss(animated);
+        DALI_TEST_CHECK(second.Post(navigator, options));
+      }
+      Advance(application);
+      DALI_TEST_EQUALS(navigator.GetModalStackCount(), 1u, TEST_LOCATION);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+      second.Dismiss(animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() != p1);
+    }
+
+    // A plain View pushed with PushModal() over the Dialog, which then leaves from below it.
+    View       plain = NewPage();
+    TextButton q1    = AddButton(plain);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+    DALI_TEST_CHECK(first.Post(navigator, options));
+    Advance(application);
+    navigator.PushModal(plain, animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == q1);
+    first.Dismiss(animated);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == q1);
+    navigator.PopModal(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  }
+
+  // The Dialog above took the focus from outside itself: that View counts, and the older record ends.
+  TextButton other = TextButton::New("Other");
+  application.GetScene().Add(other);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(other));
+  DALI_TEST_CHECK(second.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+  first.Dismiss(false);
+  second.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+  END_TEST;
+}
+
+// Clear() gives the focus back like dismissing the Dialogs one by one: the View outside the Navigator from which a
+// Dialog took the focus has it again, also when the Navigator has no page; focus that the application placed
+// elsewhere stays; and a page that is pushed afterwards leaves it there.
+int UtcDaliNavigatorFocusClearGivesOutsideFocusBackP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  TextButton        other     = TextButton::New("Other");
+  application.GetScene().Add(outside);
+  application.GetScene().Add(other);
+  auto newDialog = [](TextButton& button)
+  {
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    button      = AddButton(body);
+    dialog.SetBodyView(body);
+    return dialog;
+  };
+  TextButton        d1;
+  TextButton        e1;
+  auto              first  = newDialog(d1);
+  auto              second = newDialog(e1);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+
+  // A Navigator that only hosts Dialogs.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  navigator.Clear();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+
+  // A page under the Dialog, and a page pushed after Clear().
+  View       page = NewPage();
+  TextButton p1   = AddButton(page);
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  navigator.Clear();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  navigator.Push(page, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() != p1);
+
+  // Two Dialogs: the second took the focus from inside the first, so the first one's View outside gets it.
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(second.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == e1);
+  navigator.Clear();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+
+  // Focus that the application placed elsewhere stays, also while the Window is in the background, and the record ends.
+  for(bool background : {false, true})
+  {
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+    DALI_TEST_CHECK(first.Post(navigator, options));
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+    DALI_TEST_CHECK(focus.SetCurrentFocusView(other));
+    if(background) application.GetWindow().Lower();
+    navigator.Clear();
+    if(background) application.GetWindow().Raise();
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+  }
+  focus.ClearFocus(application.GetWindow());
+  navigator.Push(page, false);
+  navigator.Clear();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+
+  // The View outside is hidden when the Navigator is cleared: nothing is focused.
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(first.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
+  outside.SetVisible(false);
+  navigator.Clear();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  END_TEST;
+}
+
+// The View outside the Navigator gets its focus back also when a focus callback starts another operation on the way:
+// the button of the Dialog posts a second Dialog as soon as it has the focus.
+int UtcDaliNavigatorFocusOutsideKeptThroughCallbacksP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus     = FocusManager::Get();
+  auto              newDialog = [](TextButton& button)
+  {
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    button      = AddButton(body);
+    dialog.SetBodyView(body);
+    return dialog;
+  };
+  TextButton outside = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  for(bool animated : {false, true})
+  {
+    ConnectionTracker tracker;
+    auto              navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    View              page = NewPage();
+    TextButton        p1   = AddButton(page);
+    TextButton        f1;
+    TextButton        m1;
+    auto              first = newDialog(f1);
+    auto              more  = newDialog(m1);
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    bool armed = true;
+    focus.FocusChangedSignal().Connect(&tracker, [&](View, View current)
+    {
+      if(armed && current == f1)
+      {
+        armed = false;
+        more.Post(navigator, options);
+      }
+    });
+    navigator.Push(page, false);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+
+    DALI_TEST_CHECK(first.Post(navigator, options));
+    Advance(application);
+    DALI_TEST_CHECK(!armed);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == m1);
+    more.Dismiss(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
+    first.Dismiss(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() != p1);
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
+// Clear() finishes the transition of a Dialog that took the focus from outside the Navigator, and a slot of that
+// finish posts another Dialog, which stays. That Dialog has the focus, and the View outside gets it back when it leaves.
+int UtcDaliNavigatorFocusClearMeetsDialogP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              focus     = FocusManager::Get();
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  TextButton outside = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  auto newDialog = [](TextButton& button)
+  {
+    auto dialog = Dialog::New();
+    View body   = NewPage();
+    button      = AddButton(body);
+    dialog.SetBodyView(body);
+    return dialog;
+  };
+  TextButton        f1;
+  TextButton        l1;
+  auto              first = newDialog(f1);
+  auto              late  = newDialog(l1);
+  DialogPostOptions animated;
+  DialogPostOptions atOnce;
+  animated.SetAnimated(true);
+  atOnce.SetAnimated(false);
+  bool armed = true;
+  navigator.PageDidAppearSignal().Connect(&tracker, [&](Navigator, View, bool)
+  {
+    if(armed)
+    {
+      armed = false;
+      late.Post(navigator, atOnce);
+    }
+  });
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+  DALI_TEST_CHECK(first.Post(navigator, animated));
+  application.SendNotification();
+  application.Render(50);
+  application.SendNotification();
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
+
+  navigator.Clear();
+  Advance(application);
+  DALI_TEST_CHECK(!armed);
+  DALI_TEST_EQUALS(navigator.GetModalStackCount(), 1u, TEST_LOCATION);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == l1);
+  late.Dismiss(false);
+  Advance(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  END_TEST;
+}
+
+// The same in a FocusNavigationCallback, where FocusManager moves no focus: a key in the Dialog dismisses it and clears
+// the Navigator, and HiddenSignal() of the Dialog posts the next one. Right after the key that one has the focus, and the
+// View outside gets it back when it leaves.
+int UtcDaliNavigatorFocusClearInCallbackMeetsDialogP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus     = FocusManager::Get();
+  auto              navigator = Navigator::New();
+  application.GetScene().Add(navigator);
+  TextButton outside = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  ActionFallback fallback;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+  for(bool animated : {false, true})
+  {
+    ConnectionTracker tracker;
+    auto              first     = Dialog::New();
+    auto              late      = Dialog::New();
+    View              firstBody = NewPage();
+    View              lateBody  = NewPage();
+    TextButton        f1        = AddButton(firstBody);
+    TextButton        l1        = AddButton(lateBody);
+    first.SetBodyView(firstBody);
+    late.SetBodyView(lateBody);
+    DialogPostOptions options;
+    options.SetAnimated(animated);
+    first.HiddenSignal().Connect(&tracker, [&](Dialog, DialogDismissReason)
+    { late.Post(navigator, options); });
+    DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+    DALI_TEST_CHECK(first.Post(navigator, options));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
+    fallback.action = [&]()
+    {
+      first.Dismiss(true);
+      navigator.Clear();
+    };
+
+    PressKey(application, "Right");
+    DALI_TEST_CHECK(late.IsPosted());
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == l1);
+    DALI_TEST_CHECK(IsIndicated(l1));
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == l1);
+    late.Dismiss(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+    DALI_TEST_CHECK(IsIndicated(outside));
+  }
+  focus.SetFocusNavigationFallback({});
+  END_TEST;
+}
+
 // Clear() finishes the transition of a Dialog, and a slot of that finish pushes a page below the Dialog. The page stays
 // and is current when the Dialog and the other page have left, so a key user has the focus in it.
 int UtcDaliNavigatorFocusClearMeetsPageP(void)
@@ -3907,6 +5089,170 @@ int UtcDaliNavigatorFocusClearMeetsSamePageP(void)
   DALI_TEST_CHECK(page.GetParent() == navigator);
   DALI_TEST_CHECK(page.IsOnSceneVisible());
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
+  END_TEST;
+}
+
+// A Dialog has taken the focus from outside the Navigator. While Clear() takes the Dialog out, the button that loses the
+// focus pushes a page, or posts another Dialog. The result is the same as when that is done after Clear(): the View outside
+// has the focus again, also when the page has a button, and the new Dialog takes it from there.
+int UtcDaliNavigatorFocusClearMeetsNewViewP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  ActionFallback fallback;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  enum NewView
+  {
+    PAGE_WITH_BUTTON,
+    PAGE_WITHOUT_FOCUS,
+    DIALOG
+  };
+  for(auto newView : {PAGE_WITH_BUTTON, PAGE_WITHOUT_FOCUS, DIALOG})
+  {
+    // In a FocusNavigationCallback FocusManager gives no View the focus, so Navigator does it afterwards.
+    for(bool inCallback : {false, true})
+    {
+      ConnectionTracker tracker;
+      auto              first     = Dialog::New();
+      auto              late      = Dialog::New();
+      View              firstBody = NewPage();
+      View              lateBody  = NewPage();
+      View              page      = NewPage();
+      TextButton        f1        = AddButton(firstBody);
+      TextButton        l1        = AddButton(lateBody);
+      if(newView == PAGE_WITH_BUTTON) AddButton(page);
+      first.SetBodyView(firstBody);
+      late.SetBodyView(lateBody);
+      DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+      DALI_TEST_CHECK(first.Post(navigator, options));
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == f1);
+      bool armed = true;
+      f1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+      {
+        if(gained || !armed) return;
+        armed = false;
+        if(newView == DIALOG)
+          late.Post(navigator, options);
+        else
+          navigator.Push(page, false);
+      });
+      fallback.action = [&]()
+      { navigator.Clear(); };
+      if(inCallback)
+        PressKey(application, "Right");
+      else
+        navigator.Clear();
+      Advance(application);
+      DALI_TEST_CHECK(!armed);
+      DALI_TEST_CHECK(!first.IsPosted());
+      if(newView == DIALOG)
+      {
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == l1);
+        late.Dismiss(false);
+        Advance(application);
+      }
+      else
+      {
+        DALI_TEST_CHECK(navigator.GetCurrentView() == page);
+      }
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+      DALI_TEST_CHECK(IsIndicated(outside));
+      navigator.Clear();
+    }
+  }
+  focus.SetFocusNavigationFallback({});
+
+  // The modal View has taken the focus from a View in the page below, which leaves as well: that View has it for no moment.
+  ConnectionTracker tracker;
+  View              old    = NewPage();
+  View              page   = NewPage();
+  View              above  = NewPage();
+  TextButton        old1   = AddButton(old);
+  TextButton        page1  = AddButton(page);
+  TextButton        above1 = AddButton(above);
+  unsigned          told   = 0u;
+  navigator.Push(old, false);
+  navigator.PushModal(NewPage(), false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, old1));
+  navigator.PushModal(above, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == above1);
+  old1.FocusChangedSignal().Connect(&tracker, [&told](View, bool gained)
+  {
+    if(gained) ++told;
+  });
+  above1.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(!gained && navigator.GetCurrentView() != page) navigator.Push(page, false);
+  });
+  navigator.Clear();
+  application.SendNotification();
+  DALI_TEST_EQUALS(told, 0u, TEST_LOCATION);
+  DALI_TEST_CHECK(navigator.GetCurrentView() == page);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == page1);
+  END_TEST;
+}
+
+// Only a DialogContainer takes the focus of a key user from outside the Navigator: a page and a plain modal View leave it,
+// and so does every view for a user who touches and for focus that a Will callback placed outside.
+int UtcDaliNavigatorFocusPageLeavesOutsideFocusP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  ConnectionTracker tracker;
+  auto              navigator = NewPlacedNavigator(application);
+  auto              focus     = FocusManager::Get();
+  TextButton        outside   = TextButton::New("Outside");
+  TextButton        other     = TextButton::New("Other");
+  application.GetScene().Add(outside);
+  application.GetScene().Add(other);
+  View pageA = NewPage();
+  View pageB = NewPage();
+  View plain = NewPage();
+  AddButton(pageA);
+  AddButton(pageB);
+  AddButton(plain);
+  auto dialog = Dialog::New();
+  View body   = NewPage();
+  AddButton(body);
+  dialog.SetBodyView(body);
+  DialogPostOptions options;
+  options.SetAnimated(false);
+  navigator.Push(pageA, false);
+  DALI_TEST_CHECK(FocusAsKeyUser(application, outside));
+
+  navigator.Push(pageB, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  navigator.PushModal(plain, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  navigator.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+
+  // Focus that a Will callback places outside is the application's choice.
+  bool place = true;
+  navigator.PageWillAppearSignal().Connect(&tracker, [&](Navigator, View, bool)
+  {
+    if(place) focus.SetCurrentFocusView(other);
+  });
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+  place = false;
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+
+  // A user who touches keeps the focus outside.
+  Tap(application, navigator, 300.0f, 600.0f);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+  DALI_TEST_CHECK(dialog.Post(navigator, options));
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == other);
   END_TEST;
 }
 
@@ -4580,6 +5926,14 @@ int UtcDaliNavigatorFocusInsideCoveredItemP(void)
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
   DALI_TEST_CHECK(!page.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(!plain.IsAllowDescendantFocusEnabled());
+
+  // The View from which the container took the focus has it again when the container leaves, in the page or in the
+  // plain modal.
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == p1);
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(q1));
+  navigator.PushModal(container, false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == d1);
   navigator.PopModal(false);
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == q1);
   navigator.PopModal(false);
@@ -4694,6 +6048,237 @@ int UtcDaliNavigatorFocusPlainModalP(void)
   DALI_TEST_CHECK(focus.SetCurrentFocusView(pc));
   navigator.PopModal(false);
   DALI_TEST_CHECK(focus.GetCurrentFocusView() == pc);
+  END_TEST;
+}
+
+// The page below a plain modal View takes focus, and it can be popped there. The page that it reveals has its focus again
+// at once, as after any Pop(), and keeps it when the modal View leaves.
+int UtcDaliNavigatorFocusPopUnderPlainModalP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    for(bool byKey : {false, true})
+    {
+      auto navigator = Navigator::New();
+      application.GetScene().Add(navigator);
+      View pageA = NewPage();
+      View pageB = NewPage();
+      View plain = NewPage();
+      AddButton(pageA);
+      TextButton a2 = AddButton(pageA);
+      TextButton b1 = AddButton(pageB);
+      navigator.Push(pageA, false);
+      DALI_TEST_CHECK(byKey ? FocusAsKeyUser(application, a2) : FocusWithoutIndication(a2));
+      navigator.Push(pageB, animated);
+      Advance(application);
+      navigator.PushModal(plain, animated);
+      Advance(application);
+      DALI_TEST_CHECK(byKey ? FocusAsKeyUser(application, b1) : FocusWithoutIndication(b1));
+
+      navigator.Pop(animated);
+      DALI_TEST_CHECK(navigator.GetCurrentView() == plain);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == a2);
+      DALI_TEST_CHECK(IsIndicated(a2) == byKey);
+      Advance(application);
+      navigator.PopModal(animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == a2);
+      application.GetScene().Remove(navigator);
+    }
+  }
+  END_TEST;
+}
+
+// The same Pop() below a plain modal View, called where FocusManager moves no focus, or while the revealed page has no
+// View for it yet: the page has its focus as soon as possible. If the callback has shown the modal View first, that View
+// gets the focus, and the page still has its own afterwards.
+int UtcDaliNavigatorFocusPopUnderPlainModalLaterP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  ActionFallback    fallback;
+  focus.SetFocusNavigationFallback(FocusNavigationCallback::New(&fallback, &ActionFallback::Navigate));
+  for(bool animated : {false, true})
+  {
+    for(int flow : {0, 1, 2})
+    {
+      auto navigator = Navigator::New();
+      application.GetScene().Add(navigator);
+      View       pageA = NewPage();
+      View       pageB = NewPage();
+      View       plain = NewPage();
+      TextButton a1    = AddButton(pageA);
+      TextButton a2    = AddButton(pageA);
+      TextButton b1    = AddButton(pageB);
+      TextButton m1    = AddButton(plain);
+      navigator.Push(pageA, false);
+      DALI_TEST_CHECK(FocusAsKeyUser(application, a2));
+      navigator.Push(pageB, false);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == b1);
+      if(flow != 1)
+      {
+        navigator.PushModal(plain, false);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == m1);
+        DALI_TEST_CHECK(focus.SetCurrentFocusView(b1));
+      }
+      if(flow == 2)
+      {
+        a1.SetEnabled(false);
+        a2.SetEnabled(false);
+        navigator.Pop(animated);
+        Advance(application);
+        DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+        a1.SetEnabled(true);
+        a2.SetEnabled(true);
+        application.SendNotification();
+      }
+      else
+      {
+        fallback.action = [&]()
+        {
+          if(flow == 1) navigator.PushModal(plain, animated);
+          navigator.Pop(animated);
+        };
+        PressKey(application, "Right");
+        DALI_TEST_CHECK(!fallback.action);
+      }
+      DALI_TEST_CHECK(navigator.GetCurrentView() == plain);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == (flow == 1 ? m1 : a2));
+      DALI_TEST_CHECK(IsIndicated(flow == 1 ? m1 : a2));
+      Advance(application);
+      navigator.PopModal(animated);
+      Advance(application);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == a2);
+      application.GetScene().Remove(navigator);
+    }
+  }
+  focus.SetFocusNavigationFallback({});
+  END_TEST;
+}
+
+// A plain modal View is the current view. While it waits for a View that takes the focus, a page that comes below it takes
+// none; and a View of it that handles the keys keeps them when the focus moves on from a page that is popped below it.
+int UtcDaliNavigatorFocusPlainModalBeforePageBelowP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    auto navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    View       pageA   = NewPage();
+    View       pageB   = NewPage();
+    View       plain   = NewPage();
+    View       handler = View::New();
+    TextButton a1      = AddButton(pageA);
+    TextButton b1      = AddButton(pageB);
+    plain.Add(handler);
+    navigator.Push(pageA, false);
+    DALI_TEST_CHECK(FocusAsKeyUser(application, a1));
+
+    navigator.PushModal(plain, animated);
+    Advance(application);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    navigator.Push(pageB, animated);
+    Advance(application);
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    TextButton m1 = AddButton(plain);
+    application.SendNotification();
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == m1);
+
+    // The user has moved on into the page, and the application has given the keys to a View of the modal View.
+    DALI_TEST_CHECK(focus.SetCurrentFocusView(b1));
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(handler));
+    navigator.Pop(animated);
+    Advance(application);
+    DALI_TEST_CHECK(focus.GetCurrentFocusView() == a1);
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(handler));
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
+// The user works in the page below a plain modal View, and a button there opens a second modal View, plain or a Dialog. It
+// is the current view: a key user has the focus in it, a user who touches has none, and no View of the page gets the keys.
+// The button has the focus again when it leaves, although the first modal View is current then.
+int UtcDaliNavigatorFocusModalAbovePlainModalP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  auto              focus = FocusManager::Get();
+  for(bool animated : {false, true})
+  {
+    for(bool byKey : {false, true})
+    {
+      for(bool withDialog : {false, true})
+      {
+        auto navigator = Navigator::New();
+        application.GetScene().Add(navigator);
+        View       page   = NewPage();
+        View       sheet  = NewPage();
+        View       second = NewPage();
+        TextButton p1     = AddButton(page);
+        TextButton p2     = AddButton(page);
+        TextButton h1     = AddButton(sheet);
+        TextButton s1     = AddButton(second);
+        auto       dialog = Dialog::New();
+        if(withDialog) dialog.SetBodyView(second);
+        auto open = [&]()
+        {
+          DialogPostOptions options;
+          options.SetAnimated(animated);
+          if(withDialog)
+            dialog.Post(navigator, options);
+          else
+            navigator.PushModal(second, animated);
+        };
+        navigator.Push(page, false);
+        navigator.PushModal(sheet, false);
+        DALI_TEST_CHECK(byKey ? FocusAsKeyUser(application, p2) : FocusWithoutIndication(p2));
+
+        open();
+        DALI_TEST_CHECK(byKey ? focus.GetCurrentFocusView() == s1 : !focus.GetCurrentFocusView());
+        DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(p2));
+        Advance(application);
+        navigator.PopModal(animated);
+        DALI_TEST_CHECK(navigator.GetCurrentView() == sheet);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == p2);
+        DALI_TEST_CHECK(IsIndicated(p2) == byKey);
+        Advance(application);
+        navigator.PopModal(animated);
+        Advance(application);
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() == p2);
+
+        // A View of the page that handles the keys gets none under the second modal View either.
+        navigator.PushModal(sheet, false);
+        View handler = View::New();
+        page.Add(handler);
+        application.SendNotification();
+        application.Render();
+        DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(handler));
+        open();
+        DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(handler));
+        Advance(application);
+        navigator.PopModal(animated);
+        navigator.PopModal(animated);
+        Advance(application);
+        DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::IsKeyInputTarget(handler));
+
+        // Clear() takes the page out as well: nothing in it has the focus, and a page that comes later is a new view.
+        navigator.PushModal(sheet, false);
+        DALI_TEST_CHECK(focus.SetCurrentFocusView(p2));
+        open();
+        navigator.Clear();
+        Advance(application);
+        DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+        navigator.Push(page, false);
+        DALI_TEST_CHECK(byKey ? focus.GetCurrentFocusView() == p1 : !focus.GetCurrentFocusView());
+        DALI_TEST_CHECK(focus.GetCurrentFocusView() != h1);
+        application.GetScene().Remove(navigator);
+      }
+    }
+  }
   END_TEST;
 }
 

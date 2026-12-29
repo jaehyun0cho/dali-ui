@@ -72,7 +72,7 @@ cmake --build /tmp/dali-ui-components-manual-build
 시작해야 한다. OnExit는 연결을 해제하고 modal content를 먼저 분리한 뒤 보관 핸들을 해제한다.
 타이머나 Window 전역 signal은 사용하지 않는다. Escape는 런처의 앱 종료다.
 
-인라인 미리보기는 Navigator 모달이 아니므로 전역 입력 차단과 방향 focus 제한이 없다. Post한 Dialog는 Navigator가 방향 탐색을 Container 안으로 제한하고, 키로 조작하는 사용자의 focus를 안으로 옮긴다. Dialog가 표시된 동안 가려진 페이지의 View는 focus를 받지 않는다.
+인라인 미리보기는 Navigator 모달이 아니므로 전역 입력 차단과 방향 focus 제한이 없다. Post한 Dialog는 Navigator가 방향 탐색을 Container 안으로 제한하고, 키로 조작하는 사용자의 focus를, Navigator 밖의 View에 있었더라도, 안으로 옮긴다. Dialog가 표시된 동안 가려진 페이지의 View는 focus를 받지 않는다.
 Dialog role의 암묵적 modal 의미와 `IsAccessibilityModal()`의 명시 flag는 다르다.
 명시 false로 복원되어도 DIALOG role의 실제 accessible 상태가 비-modal이라고 단정하면 안 된다.
 접근성 이름, 키보드 dismiss 정책과 action 연결은 앱 책임이다. 표시 중인 인라인 Container 미리보기의 콘텐츠는 스크린 리더의 탐색 root가 되므로, 스크린 리더로 다른 항목을 탐색하려면 `modal 제거 / 재설치`로 콘텐츠를 분리한다.

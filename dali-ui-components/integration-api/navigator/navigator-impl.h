@@ -141,11 +141,14 @@ private:
 
   // Keyboard focus and the screen reader's navigation root. Their state lives in
   // Internal::NavigatorModalData so the class layout does not change.
+  // True for the current view, and for the top page while only plain modal Views are above it.
+  bool CanHaveFocus(Ui::View item) const;
   void BeginFocusHandOver(Ui::View covered);
   void TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays);
   void MoveFocus(const Internal::NavigatorFocusMove& move);
   void DoMoveFocus(const Internal::NavigatorFocusMove& move, bool handlesKeys);
-  // Gives the focus back to a View inside item, or else to the view that another Navigator around that View shows by now.
+  // Gives the focus back to a View inside item (anywhere in the Window if item is empty), or else to the view that another
+  // Navigator around that View shows by now.
   bool GiveBack(const Internal::NavigatorFocusPlace& place, Ui::View item);
   // Another Navigator gives the focus back to lost, a View inside this one that cannot have it any more.
   bool ReceiveFocus(Ui::View lost, bool keyUser);

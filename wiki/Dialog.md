@@ -67,9 +67,9 @@ automatic centering nor a new size clamp or scroll wrapper. While a Dialog is po
 the Views it covers in the Navigator take no focus, so directional navigation, touch and
 focus requests from code stay within its container and any View pushed above it in the
 modal stack, even when no View has focus. Views outside the Navigator are not affected
-and still take focus. A key user's focus moves into the Dialog, and the View that had the
-focus gets it back when the Dialog is dismissed, whether or not it was indicated, as
-described in
+and still take focus. A key user's focus moves into the Dialog, also from a View outside
+the Navigator, and the View that had the focus gets it back when the Dialog is dismissed,
+whether or not it was indicated, as described in
 [Navigator focus and accessibility](Navigator.md#focus-and-accessibility).
 
 ### Do not mix ownership paths
@@ -173,8 +173,9 @@ with a transition, the content is reported as showing when that transition finis
 container in a Navigator's modal stack, the Views it covers in that Navigator take no focus,
 so directional navigation, touch and focus requests stay within the container and any View
 pushed above it in the modal stack; Views outside that Navigator are not affected and still
-take focus. Navigator moves a key user's focus into the content, and gives the View that had
-the focus its focus back when the container is popped (see
+take focus. Navigator moves a key user's focus into the content, also from a View outside
+the Navigator, and gives the View that had the focus its focus back when the container is
+popped (see
 [Navigator focus and accessibility](Navigator.md#focus-and-accessibility)). Applications
 still own accessible names, dismissal callbacks, and other key handling.
 State UTCs are not evidence of actual screen-reader speech or D-Bus delivery.

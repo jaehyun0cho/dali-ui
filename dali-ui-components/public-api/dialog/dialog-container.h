@@ -92,7 +92,7 @@ public: // Content
    * If called again from a synchronous scene callback on the content, the latest request takes precedence.
    * While the content is showing, it is the screen reader's navigation root (the accessibility default label of its Window). When a Navigator shows the container with a transition, the content is reported as showing when that transition finishes.
    * When the container is in a Navigator's modal stack, the views it covers in that Navigator take no focus, so directional navigation, touch and focus requests from code stay within the container and any View pushed above it in the modal stack, even when no View has focus; Views outside that Navigator are not affected and still take focus.
-   * A key user's keyboard focus moves into the content, and the View that had the focus gets it back when the container is popped (see Navigator).
+   * A key user's keyboard focus moves into the content, also from a View outside the Navigator, and the View that had the focus gets it back when the container is popped (see Navigator).
    * The caller is responsible for other key handling and the dismissal policy.
    * @pre Do not replace or clear content owned by Dialog::Post. Use Dialog::Dismiss
    * or Navigator's modal removal APIs. Mixing the two ownership paths always asserts.
