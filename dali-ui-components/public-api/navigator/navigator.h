@@ -62,9 +62,11 @@ class NavigatorImpl;
  *   stack contains nothing: the page below it can still be touched and focused.
  *
  * While an animated transition plays, the Views in the Navigator take no touch, and keys that move focus or operate a
- * View do nothing. Back and all other keys are delivered as usual, so any key handler can call NavigateBack(). The view
- * that is covered stays visible until the transition finishes. An operation that starts a transition finishes the
- * running one first.
+ * View do nothing. Back and all other keys are delivered as usual, so any key handler can call NavigateBack(). When
+ * Navigator has taken the focus away and no View has it, as in a page that a tap has opened, these keys go on from the
+ * current view: to its key handlers, then to those of the Navigator, of the Views that contain it and of the Window.
+ * The view that is covered stays visible until the transition finishes. An operation that starts a transition finishes
+ * the running one first.
  *
  * For this, Navigator sets SENSITIVE, ALLOW_DESCENDANT_FOCUS and FOCUSABLE of its children and FOCUS_GROUP of a
  * DialogContainer, and writes the previous values back. A value that the application writes meanwhile stays.

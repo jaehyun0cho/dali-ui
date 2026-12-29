@@ -261,6 +261,19 @@ away from a view that it hides or removes, so key presses do not reach it.
   page in `PageWillAppearSignal()`. Navigator does not stop the application from choosing a
   hidden View: it gets the keys until the application clears the role or the next operation
   of the Navigator releases it.
+- Keys go to the View that has the focus, and on to the Views that contain it. A tap on a
+  button gives it the focus, but if the tap opens a page, Navigator takes the focus away and
+  no View has it there. Until a View has the focus again, Back, hot keys and all other keys
+  that neither move the focus nor operate a View go on from the current view: to the
+  handlers of `KeyEventSignal()` of that view (of a `DialogContainer`, first those of its
+  content), then of the Navigator, of the Views that contain it and of the Window. This needs
+  geometry hit-testing and does not apply to a Window with independent focus.
+- A handler for Back works in every case at the Window. At the Navigator, or at a View that
+  contains it, it gets no Back while no View has had the focus yet or the Navigator is
+  hidden. At a page it gets Back only while that page is the current view, not under a
+  Dialog: use `BackRequestedSignal()` to intercept Back for a page. An overlay that the
+  application shows above the Navigator itself gets keys only if one of its Views has the
+  focus or is the key-input target.
 
 ### Screen Reader
 

@@ -210,6 +210,15 @@ focus를 되돌리면 그 View의 focus callback이 다시 실행된다. 그 cal
 `Push()`·`PushModal()`·`Post()`를 호출하면 무시한다. focus를 받을 때마다 선택 화면을 여는 필드가
 선택 화면을 닫을 때마다 다시 여는 것을 막기 위해서다. callback이 나중에 시작하는 동작(타이머,
 데이터 도착)은 구별할 수 없으므로 application이 막아야 한다.
+
+Navigator가 View에서 focus나 key-input target을 거두었는데(진행 중인 touch의 focus를 취소한 경우도
+포함) 그 뒤로 키를 받는 View가 없으면, 키를 마지막으로 거둔 Navigator의 현재 View에서 이어서
+전달한다. 그러지 않으면 Navigator를 감싼 View의 Back 처리가 탭으로 페이지를 여는 순간부터 키를 받지
+못한다. 키가 전달되기 직전에 그 Navigator를 key-input target으로 두었다가 전달이 끝나면 해제하고,
+Navigator는 받은 키를 현재 View의 `KeyEventSignal()`에 먼저 전달한다. focus를 옮기거나 View를
+동작시키는 키는 FocusManager에 맡긴다. 이 역할에서는 Navigator의 `FOCUSED` 상태와 focus signal을
+바꾸지 않는다.
+
 Navigator가 준 focus를 표시할지는 FocusManager가 정한다. 입력 focus가 없는 Window에서는
 `Window::FocusChangedSignal()`에서 적어 둔 View를 그 Window의 focus로 보고 같은 규칙을 적용하며,
 FocusManager가 저장한 대상에 Window가 다시 활성화될 때 focus를 준다. 가려지거나 제거되는 항목

@@ -127,6 +127,8 @@ protected:
   void OnInitialize() override;
   void OnDestroy() override;
   void OnChildRemove(Actor& child) override;
+  void OnFocusChanged(bool focused) override;
+  bool FilterKeyEvent(const Dali::KeyEvent& event) override;
 
 private:
   friend struct Internal::NavigatorModalBridge;
@@ -192,6 +194,8 @@ private:
   void SyncSceneConnections();
   bool OnSceneKeyEvent(Dali::KeyEvent event);
   void OnSceneKeyDelivered();
+  // Ends the role of the key-input target that the Navigator has for one key, to pass it on to its current view and around.
+  void EndPassingKeyOn();
   void OnSceneTouched();
   void OnEventsProcessed();
   void OnWindowFocusChanged(Dali::Window window, bool focusIn);

@@ -199,6 +199,35 @@ struct ActionFallback
   std::function<void()> action;
 };
 
+// A View class that handles keys in its own function and has no handler at its signal.
+class KeyViewImpl : public ViewImpl
+{
+public:
+  static View New(unsigned& keys)
+  {
+    IntrusivePtr<KeyViewImpl> impl = new KeyViewImpl(keys);
+    View                      view = View(*impl);
+    impl->Initialize();
+    return view;
+  }
+
+protected:
+  explicit KeyViewImpl(unsigned& keys)
+  : ViewImpl(),
+    mKeys(keys)
+  {
+  }
+
+  bool OnKeyEvent(const KeyEvent& event) override
+  {
+    if(event.GetState() == KeyEvent::DOWN) ++mKeys;
+    return ViewImpl::OnKeyEvent(event);
+  }
+
+private:
+  unsigned& mKeys;
+};
+
 // A list whose number of items the test sets; the first item that is bound is kept.
 uint32_t         gListItemCount = 0u;
 WeakHandle<View> gFirstListItem;
@@ -1615,6 +1644,646 @@ int UtcDaliNavigatorFocusFirstKeyOpensViewP(void)
       application.GetScene().Remove(navigator);
     }
   }
+  END_TEST;
+}
+
+// The keys that Navigator takes away from a View go on from the current view until a View gets them: to the handlers of that
+// view, of its Navigator, of every View around it and of the Window. So one handler around a Navigator serves all pages.
+// The Navigator is not focused for that, and nothing is left behind. Before that keys reach the Window only, as in an
+// application without Navigator.
+int UtcDaliNavigatorKeysGoOnFromCurrentViewP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  ConnectionTracker tracker;
+  auto              focus = FocusManager::Get();
+  View              root  = NewPage();
+  application.GetScene().Add(root);
+  auto outer = Navigator::New();
+  root.Add(outer);
+  View tabPage = NewPage();
+  auto inner   = Navigator::New();
+  tabPage.Add(inner);
+  View        list   = NewPage();
+  View        detail = NewPage();
+  TextButton  l1     = AddButton(list);
+  TextButton  d1     = AddButton(detail);
+  std::string order;
+  std::string released;
+  View        consume;   // The View whose handler consumes the keys.
+  View        moves;     // The View whose handler moves it into elsewhere.
+  View        elsewhere = NewPage();
+  bool        unparent  = false;
+  bool        handles   = false; // Whether detail is the key-input target.
+  unsigned    changes   = 0u;
+  auto        isFocused = [](View view)
+  { return view.GetState().Contains(ViewState::FOCUSED); };
+  auto note = [&](View view, const char* who)
+  {
+    view.KeyEventSignal().Connect(&tracker, [&, who](View current, KeyEvent event)
+    {
+      const bool down = event.GetState() == KeyEvent::DOWN;
+      (down ? order : released) += who;
+      DALI_TEST_CHECK(isFocused(current) == (handles && current == detail));
+      if(down && unparent && current == root) outer.Unparent();
+      if(down && moves && current == moves) elsewhere.Add(current);
+      return consume && current == consume;
+    });
+  };
+  note(list, "l");
+  note(detail, "d");
+  note(inner, "i");
+  note(tabPage, "t");
+  note(outer, "o");
+  note(root, "r");
+  for(View navigator : {View(inner), View(outer)})
+  {
+    navigator.FocusChangedSignal().Connect(&tracker, [&changes](View, bool)
+    { ++changes; });
+  }
+  auto passesOn = [&]()
+  {
+    return Dali::Ui::Extension::FocusManager::IsKeyInputTarget(inner) ||
+           Dali::Ui::Extension::FocusManager::IsKeyInputTarget(outer);
+  };
+  application.GetWindow().KeyEventSignal().Connect(&tracker, [&](Window, KeyEvent event)
+  {
+    (event.GetState() == KeyEvent::DOWN ? order : released) += "w";
+    DALI_TEST_CHECK(!passesOn());
+  });
+  auto sent = [&](const char* name)
+  {
+    order.clear();
+    released.clear();
+    PressKey(application, name);
+    DALI_TEST_CHECK(!passesOn());
+    DALI_TEST_EQUALS(changes, 0u, TEST_LOCATION);
+    // The release takes the way of the press, unless a handler has changed that way.
+    if(!unparent && !moves) DALI_TEST_EQUALS(released, order, TEST_LOCATION);
+    return order;
+  };
+
+  // No View has had the keys yet.
+  inner.Push(list, false);
+  outer.Push(tabPage, false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("w"), TEST_LOCATION);
+  inner.Push(detail, false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("w"), TEST_LOCATION);
+  inner.Pop(false);
+
+  // The View that a user has touched has them, and loses them with its page, in the transition already.
+  DALI_TEST_CHECK(FocusWithoutIndication(l1));
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("litorw"), TEST_LOCATION);
+  inner.Push(detail, true);
+  application.SendNotification();
+  application.Render(100);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+  Advance(application);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+
+  // A handler consumes the key as usual.
+  consume = root;
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditor"), TEST_LOCATION);
+  consume = detail;
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("d"), TEST_LOCATION);
+  consume.Reset();
+
+  // A Dialog covers the page with the inner Navigator: the keys go on from the outer one, and from the inner one again when
+  // the Dialog has left. In a DialogContainer the handlers of its content come first.
+  auto dialog = Dialog::New();
+  dialog.SetBodyView(NewPage());
+  dialog.Post(outer);
+  Advance(application);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("orw"), TEST_LOCATION);
+  dialog.Dismiss(false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+  auto container = DialogContainer::New();
+  View content   = NewPage();
+  container.SetModalContent(content);
+  note(container, "c");
+  note(content, "m");
+  outer.PushModal(container, false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("mcorw"), TEST_LOCATION);
+
+  // A view that dispatches no key events gets none, nor does any View inside it.
+  container.SetProperty(View::Property::DISPATCH_KEY_EVENTS, false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("orw"), TEST_LOCATION);
+  outer.PopModal(false);
+  detail.SetProperty(View::Property::DISPATCH_KEY_EVENTS, false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("itorw"), TEST_LOCATION);
+  detail.SetProperty(View::Property::DISPATCH_KEY_EVENTS, true);
+
+  // A Navigator that is hidden passes nothing on.
+  inner.SetVisible(false);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("torw"), TEST_LOCATION);
+  inner.SetVisible(true);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+
+  // A key that somebody takes before it is delivered leaves nothing behind either, also not for a key that comes in the same
+  // round of events and is not passed on.
+  {
+    ConnectionTracker interceptor;
+    application.GetScene().InterceptKeyEventSignal().Connect(&interceptor, [](Dali::KeyEvent event)
+    { return event.GetKeyName() == "XF86Menu"; });
+    DALI_TEST_EQUALS(sent("XF86Menu"), std::string(), TEST_LOCATION);
+    for(const char* name : {"XF86Menu", "Return"})
+    {
+      Dali::Integration::KeyEvent key(
+        name, "", "", 0, 0, 100, Dali::Integration::KeyEvent::DOWN, "", "", Device::Class::KEYBOARD, Device::Subclass::NONE);
+      application.GetCore().QueueEvent(key);
+    }
+    application.SendNotification();
+    DALI_TEST_EQUALS(order, std::string("w"), TEST_LOCATION);
+    DALI_TEST_CHECK(!passesOn());
+  }
+
+  // A handler can take the Navigator out of the Window.
+  unparent = true;
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+  DALI_TEST_EQUALS(released, std::string("w"), TEST_LOCATION);
+  DALI_TEST_CHECK(!outer.IsConnectedToScene());
+  unparent = false;
+  root.Add(outer);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+
+  // The focus is outside the Navigators, and the application has given the keys to a View of the page. A Dialog that covers
+  // the page releases that View, so no View gets the keys although one has the focus. They go on from the Navigator then,
+  // also when its last page has left.
+  TextButton outside = TextButton::New("Outside");
+  application.GetScene().Add(outside);
+  DALI_TEST_CHECK(focus.SetCurrentFocusView(outside));
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(detail));
+  handles = true;
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+  dialog.Post(outer);
+  Advance(application);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(outside));
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("orw"), TEST_LOCATION);
+  dialog.Dismiss(false);
+  Advance(application);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("ditorw"), TEST_LOCATION);
+  handles = false;
+  outer.Pop(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == outside);
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("orw"), TEST_LOCATION);
+
+  // The only Navigator of the Window passes the press and the release on also while its own transition plays.
+  View last = NewPage();
+  note(last, "x");
+  focus.ClearFocus();
+  outer.Push(last, true);
+  application.SendNotification();
+  application.Render(100);
+  application.SendNotification();
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("xorw"), TEST_LOCATION);
+
+  // A handler moves its view out of the Navigator, without Remove(). The key does not follow it there, and it gets none after
+  // that.
+  root.Add(elsewhere);
+  note(elsewhere, "e");
+  moves = last;
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("xorw"), TEST_LOCATION);
+  DALI_TEST_EQUALS(released, std::string("orw"), TEST_LOCATION);
+  moves.Reset();
+
+  // A Navigator that the application makes the key-input target itself is focused like any View.
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(outer));
+  DALI_TEST_CHECK(isFocused(outer));
+  DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::ClearKeyInputTarget(outer));
+  DALI_TEST_CHECK(!isFocused(outer));
+  DALI_TEST_EQUALS(changes, 2u, TEST_LOCATION);
+  END_TEST;
+}
+
+// Two Navigators beside each other: the keys go on from the one that took them last, wherever it is drawn. That ends when
+// another View has got the keys, also if it has none any more: then the Window gets them, as before.
+int UtcDaliNavigatorKeysGoOnFromLastNavigatorP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  ConnectionTracker tracker;
+  auto              focus = FocusManager::Get();
+  std::string       order;
+  auto              note = [&](View view, const char* who)
+  {
+    view.KeyEventSignal().Connect(&tracker, [&order, who](View, KeyEvent event)
+    {
+      if(event.GetState() == KeyEvent::DOWN) order += who;
+      return false;
+    });
+  };
+  auto sent = [&]()
+  {
+    order.clear();
+    PressKey(application, "XF86Back");
+    return order;
+  };
+  View       root    = NewPage();
+  TextButton outside = AddButton(root);
+  auto       left    = Navigator::New();
+  auto       right   = Navigator::New();
+  View       leftPage  = NewPage();
+  View       rightPage = NewPage();
+  TextButton left1     = AddButton(leftPage);
+  TextButton right1    = AddButton(rightPage);
+  application.GetScene().Add(root);
+  root.Add(left);
+  root.Add(right);
+  note(left, "l");
+  note(right, "r");
+  left.Push(leftPage, false);
+  right.Push(rightPage, false);
+  auto dialog = Dialog::New();
+  dialog.SetBodyView(NewPage());
+  DialogPostOptions options;
+  options.SetAnimated(false);
+
+  DALI_TEST_CHECK(FocusWithoutIndication(right1));
+  right.Push(NewPage(), false);
+  DALI_TEST_EQUALS(sent(), std::string("r"), TEST_LOCATION);
+  DALI_TEST_CHECK(FocusWithoutIndication(left1));
+  dialog.Post(left, options);
+  DALI_TEST_EQUALS(sent(), std::string("l"), TEST_LOCATION);
+  dialog.Dismiss(false);
+  DALI_TEST_CHECK(focus.GetCurrentFocusView() == left1);
+  left.Push(NewPage(), false);
+  DALI_TEST_EQUALS(sent(), std::string("l"), TEST_LOCATION);
+
+  DALI_TEST_CHECK(FocusWithoutIndication(outside));
+  DALI_TEST_EQUALS(sent(), std::string(), TEST_LOCATION);
+  focus.ClearFocus();
+  DALI_TEST_EQUALS(sent(), std::string(), TEST_LOCATION);
+
+  // It ends for a Navigator that is hidden at that time as well.
+  View       leftNext = NewPage();
+  TextButton left2    = AddButton(leftNext);
+  left.Push(leftNext, false);
+  DALI_TEST_CHECK(FocusWithoutIndication(left2));
+  left.Push(NewPage(), false);
+  DALI_TEST_EQUALS(sent(), std::string("l"), TEST_LOCATION);
+  left.SetVisible(false);
+  DALI_TEST_EQUALS(sent(), std::string(), TEST_LOCATION);
+  DALI_TEST_CHECK(FocusWithoutIndication(outside));
+  application.SendNotification();
+  focus.ClearFocus();
+  left.SetVisible(true);
+  DALI_TEST_EQUALS(sent(), std::string(), TEST_LOCATION);
+  END_TEST;
+}
+
+// A View around the Navigator handles keys in its class, not at its signal: it gets them as well.
+int UtcDaliNavigatorKeysGoOnToViewClassP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  auto     focus     = FocusManager::Get();
+  unsigned keys      = 0u;
+  View     root      = KeyViewImpl::New(keys);
+  auto     navigator = Navigator::New();
+  application.GetScene().Add(root);
+  root.Add(navigator);
+  View       home = NewPage();
+  TextButton h1   = AddButton(home);
+  navigator.Push(home, false);
+  DALI_TEST_CHECK(FocusWithoutIndication(h1));
+  PressKey(application, "XF86Back");
+  DALI_TEST_EQUALS(keys, 1u, TEST_LOCATION);
+  navigator.Push(NewPage(), false);
+  DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+  PressKey(application, "XF86Back");
+  DALI_TEST_EQUALS(keys, 2u, TEST_LOCATION);
+  END_TEST;
+}
+
+// A View that handles the keys without having the focus, as in a player page, loses them with its page. They go on from the
+// next view as well, and from the Navigator itself if it has none.
+int UtcDaliNavigatorKeysGoOnFromKeyHandlerP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  auto focus = FocusManager::Get();
+  enum Operation
+  {
+    PUSH,
+    PUSH_MODAL,
+    POP,
+    CLEAR
+  };
+  for(auto operation : {PUSH, PUSH_MODAL, POP, CLEAR})
+  {
+    ConnectionTracker tracker;
+    auto              navigator = Navigator::New();
+    application.GetScene().Add(navigator);
+    View     player = NewPage();
+    unsigned backs  = 0u;
+    navigator.KeyEventSignal().Connect(&tracker, [&backs](View, KeyEvent event)
+    {
+      backs += event.GetState() == KeyEvent::DOWN;
+      return false;
+    });
+    navigator.Push(player, false);
+    application.SendNotification();
+    application.Render();
+    DALI_TEST_CHECK(Dali::Ui::Extension::FocusManager::SetKeyInputTarget(player));
+    if(operation == PUSH) navigator.Push(NewPage(), false);
+    if(operation == PUSH_MODAL) navigator.PushModal(NewPage(), false);
+    if(operation == POP) navigator.Pop(false);
+    if(operation == CLEAR) navigator.Clear();
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(player));
+    PressKey(application, "XF86Back");
+    DALI_TEST_EQUALS(backs, 1u, TEST_LOCATION);
+    application.GetScene().Remove(navigator);
+  }
+  END_TEST;
+}
+
+// The user works in a page below a plain modal View, which has a Navigator of its own. Another modal View takes the keys from
+// that page as well, so they go on from the new View, and from the page again when it is the only one that is left.
+int UtcDaliNavigatorKeysGoOnFromSecondModalP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  ConnectionTracker tracker;
+  std::string       order;
+  auto              outer = Navigator::New();
+  auto              inner = Navigator::New();
+  auto              note  = [&](View view, const char* who)
+  {
+    view.KeyEventSignal().Connect(&tracker, [&order, who](View, KeyEvent event)
+    {
+      if(event.GetState() == KeyEvent::DOWN) order += who;
+      return false;
+    });
+  };
+  auto sent = [&]()
+  {
+    order.clear();
+    PressKey(application, "XF86Back");
+    return order;
+  };
+  application.GetScene().Add(outer);
+  View       page   = NewPage();
+  View       first  = NewPage();
+  View       second = NewPage();
+  View       list   = NewPage();
+  TextButton l1     = AddButton(list);
+  page.Add(inner);
+  note(inner, "i");
+  note(outer, "o");
+  note(second, "s");
+  outer.Push(page, false);
+  inner.Push(list, false);
+  outer.PushModal(first, false);
+  DALI_TEST_CHECK(FocusWithoutIndication(l1));
+  inner.Push(NewPage(), false);
+  DALI_TEST_EQUALS(sent(), std::string("io"), TEST_LOCATION);
+  outer.PushModal(second, false);
+  DALI_TEST_EQUALS(sent(), std::string("so"), TEST_LOCATION);
+  outer.PopModal(false);
+  outer.PopModal(false);
+  DALI_TEST_EQUALS(sent(), std::string("io"), TEST_LOCATION);
+  END_TEST;
+}
+
+// A tap on a View that takes the focus opens a page or a Dialog: the View does not get the focus any more, and the keys go
+// on from the new view. After a tap on a View that takes no focus only the Window gets them, as without Navigator.
+int UtcDaliNavigatorKeysGoOnAfterTapP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  auto focus = FocusManager::Get();
+  for(bool takesFocus : {true, false})
+  {
+    for(bool opensDialog : {false, true})
+    {
+      for(bool animated : {false, true})
+      {
+        ConnectionTracker tracker;
+        auto              navigator = NewPlacedNavigator(application);
+        View              home      = NewPage();
+        InteractiveView   item      = InteractiveView::New();
+        auto              dialog    = Dialog::New();
+        unsigned          backs     = 0u;
+        dialog.SetBodyView(NewPage());
+        item.SetLayoutParams(AbsoluteLayoutParams::New().SetBounds(LayoutRect(0.0f, 0.0f, 150.0f, 40.0f)));
+        item.SetFocusable(takesFocus);
+        home.Add(item);
+        item.ClickedSignal().Connect(&tracker, [&](View, InputEvent)
+        {
+          DialogPostOptions options;
+          options.SetAnimated(animated);
+          if(opensDialog)
+            dialog.Post(navigator, options);
+          else
+            navigator.Push(NewPage(), animated);
+        });
+        navigator.KeyEventSignal().Connect(&tracker, [&backs](View, KeyEvent event)
+        {
+          backs += event.GetState() == KeyEvent::DOWN;
+          return false;
+        });
+        navigator.Push(home, false);
+        Tap(application, navigator, 20.0f, 20.0f);
+        DALI_TEST_CHECK(navigator.GetCurrentView() != home);
+        for(int press = 0; press < 2; ++press)
+        {
+          DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+          PressKey(application, "XF86Back");
+          Advance(application);
+        }
+        DALI_TEST_EQUALS(backs, takesFocus ? 2u : 0u, TEST_LOCATION);
+        application.GetScene().Remove(navigator);
+      }
+    }
+  }
+  END_TEST;
+}
+
+// Each page handles Back itself, when the key goes down or when it is released. One Back closes one page for a user who
+// touches as well, also while the transition of the page plays.
+int UtcDaliNavigatorKeysGoOnPageGoesBackP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  auto focus = FocusManager::Get();
+  for(bool onRelease : {false, true})
+  {
+    for(bool animated : {false, true})
+    {
+      ConnectionTracker tracker;
+      auto              navigator = Navigator::New();
+      application.GetScene().Add(navigator);
+      auto newPage = [&]()
+      {
+        View page = NewPage();
+        page.KeyEventSignal().Connect(&tracker, [&navigator, onRelease](View, KeyEvent event)
+        {
+          if((event.GetState() == KeyEvent::UP) == onRelease) navigator.NavigateBack();
+          return true;
+        });
+        return page;
+      };
+      View       home = NewPage();
+      TextButton h1   = AddButton(home);
+      navigator.Push(home, false);
+      navigator.SetPageTransitionAnimationEnabled(animated);
+      DALI_TEST_CHECK(FocusWithoutIndication(h1));
+      navigator.Push(newPage(), animated);
+      navigator.Push(newPage(), animated);
+      for(uint32_t left = 2u; left > 0u; --left)
+      {
+        application.SendNotification();
+        application.Render(100);
+        DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+        PressKey(application, "XF86Back");
+        DALI_TEST_EQUALS(navigator.GetNavigationStackCount(), left, TEST_LOCATION);
+      }
+      Advance(application);
+      DALI_TEST_CHECK(navigator.GetCurrentView() == home);
+      DALI_TEST_CHECK(focus.GetCurrentFocusView() == h1);
+      application.GetScene().Remove(navigator);
+    }
+  }
+  END_TEST;
+}
+
+// A key that presses a View or moves the focus does not go on: without a focused View it does not click the View around the
+// Navigator. A handler at the page gets the other keys without the page being told that it has the focus.
+int UtcDaliNavigatorKeysWithoutFocusPressNothingP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  ConnectionTracker tracker;
+  auto              focus     = FocusManager::Get();
+  InteractiveView   root      = InteractiveView::New();
+  auto              navigator = Navigator::New();
+  View              home      = NewPage();
+  View              page      = NewPage();
+  TextButton        h1        = AddButton(home);
+  unsigned          clicks    = 0u;
+  unsigned          told      = 0u;
+  std::string       keys;
+  root.ClickedSignal().Connect(&tracker, [&clicks](View, InputEvent)
+  { ++clicks; });
+  page.FocusChangedSignal().Connect(&tracker, [&told](View, bool)
+  { ++told; });
+  page.KeyEventSignal().Connect(&tracker, [&keys](View view, KeyEvent event)
+  {
+    DALI_TEST_CHECK(!view.GetState().Contains(ViewState::FOCUSED));
+    if(event.GetState() == KeyEvent::DOWN) keys += event.GetKeyName().CStr();
+    return false;
+  });
+  AddButton(page);
+  application.GetScene().Add(root);
+  root.Add(navigator);
+  navigator.Push(home, false);
+  DALI_TEST_CHECK(FocusWithoutIndication(h1));
+  navigator.Push(page, false);
+  for(const char* name : {"Return", "space", "End", "XF86Menu", "Down"})
+  {
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    PressKey(application, name);
+  }
+  DALI_TEST_EQUALS(clicks, 0u, TEST_LOCATION);
+  DALI_TEST_EQUALS(keys, std::string("XF86Menu"), TEST_LOCATION);
+  DALI_TEST_EQUALS(told, 0u, TEST_LOCATION);
+  END_TEST;
+}
+
+// The handler of a key that a Navigator passes on hides this Navigator: with a page of the Navigator around it, or because
+// it switches to another screen. The next key goes to the handlers of what is shown then, and to no hidden View.
+int UtcDaliNavigatorKeyHandlerHidesNavigatorP(void)
+{
+  UiTestApplication application(Components::UiConfig::New());
+  application.GetScene().SetGeometryHittestEnabled(true);
+  ConnectionTracker     tracker;
+  auto                  focus = FocusManager::Get();
+  std::string           order;
+  std::function<void()> action;
+  auto                  note = [&](View view, const char* who)
+  {
+    view.KeyEventSignal().Connect(&tracker, [&order, &action, who](View, KeyEvent event)
+    {
+      if(event.GetState() != KeyEvent::DOWN) return false;
+      order += who;
+      std::function<void()> once = std::move(action);
+      action                     = {};
+      if(once) once();
+      return false;
+    });
+  };
+  auto sent = [&](const char* name)
+  {
+    order.clear();
+    PressKey(application, name);
+    application.SendNotification();
+    return order;
+  };
+  // Shows two pages in navigator: the keys go on from the second one.
+  auto open = [](Navigator navigator)
+  {
+    View       first  = NewPage();
+    TextButton button = AddButton(first);
+    navigator.Push(first, false);
+    DALI_TEST_CHECK(FocusWithoutIndication(button));
+    navigator.Push(NewPage(), false);
+  };
+
+  // A tab page handles keys, and a hot key covers it with another page.
+  View root     = NewPage();
+  View tabPage  = NewPage();
+  View settings = NewPage();
+  auto outer    = Navigator::New();
+  auto inner    = Navigator::New();
+  application.GetScene().Add(root);
+  root.Add(outer);
+  tabPage.Add(inner);
+  outer.Push(tabPage, false);
+  open(inner);
+  note(tabPage, "t");
+  note(root, "r");
+  for(bool animated : {false, true})
+  {
+    DALI_TEST_CHECK(!focus.GetCurrentFocusView());
+    action = [&]()
+    { outer.Push(settings, animated); };
+    DALI_TEST_EQUALS(sent("XF86Menu"), std::string("tr"), TEST_LOCATION);
+    DALI_TEST_CHECK(outer.GetCurrentView() == settings);
+    Advance(application);
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(inner));
+    DALI_TEST_EQUALS(sent("XF86Menu"), std::string("r"), TEST_LOCATION);
+    outer.Pop(false);
+    // The Navigator was no View that handles the keys of its page, so it does not become one again.
+    DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(inner));
+  }
+
+  // A page that the application hides itself gets no key either.
+  tabPage.SetVisible(false);
+  DALI_TEST_EQUALS(sent("XF86Menu"), std::string("r"), TEST_LOCATION);
+  tabPage.SetVisible(true);
+  DALI_TEST_EQUALS(sent("XF86Menu"), std::string("tr"), TEST_LOCATION);
+
+  // Two screens, of which the handler of the one in front hides it and shows the other one.
+  View other = NewPage();
+  auto third = Navigator::New();
+  application.GetScene().Add(other);
+  other.Add(third);
+  root.SetVisible(false);
+  open(third);
+  note(other, "o");
+  action = [&]()
+  {
+    other.SetVisible(false);
+    root.SetVisible(true);
+  };
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("o"), TEST_LOCATION);
+  DALI_TEST_CHECK(!Dali::Ui::Extension::FocusManager::IsKeyInputTarget(third));
+  DALI_TEST_EQUALS(sent("XF86Back"), std::string("tr"), TEST_LOCATION);
   END_TEST;
 }
 

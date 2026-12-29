@@ -71,6 +71,8 @@ dialog.Dismiss();
 ### 키
 
 - 키를 직접 처리하는 화면도 있다. 플레이어 페이지의 루트처럼 그 안의 View 하나가 포커스 없이 key-input target(`Extension::FocusManager::SetKeyInputTarget()`)인 경우다. 이때 Navigator는 그 안의 다른 View에 포커스를 주지 않으며, `PageWillAppearSignal` 콜백에서 target을 지정한 경우도 마찬가지다. target은 자신이 속한 View가 가려지거나 제거되면 그 역할을 잃고, 다시 현재 View가 되면 포커스를 가졌던 View의 포커스와 함께 역할을 되찾는다. 그때 다른 곳에서 포커스를 가진 View가 키를 받고 있으면 되찾지 않는다. Dialog 뒤에서 영상이 끝난 경우처럼 더는 키를 처리하지 않아야 하면, `PageWillAppearSignal`에서 그 페이지의 다른 View에 포커스를 준다. 앱이 숨겨진 View를 target으로 지정하는 것은 막지 않는다. 그 View는 앱이 역할을 해제하거나 Navigator의 다음 동작이 해제할 때까지 키를 받는다.
+- 키는 포커스를 가진 View와 그 View를 포함하는 View에 차례로 전달된다. 버튼을 탭하면 그 버튼이 포커스를 갖지만, 그 탭으로 페이지가 열리면 Navigator가 포커스를 거두므로 새 페이지에는 포커스를 가진 View가 없다. 어떤 View가 다시 포커스를 가질 때까지, Back과 단축키처럼 포커스를 옮기거나 View를 동작시키지 않는 키는 현재 View에서 이어서 전달된다. 현재 View(`DialogContainer`이면 그 콘텐츠부터), Navigator, 그 Navigator를 포함하는 View, Window의 `KeyEventSignal()`에 등록한 처리가 이 순서로 호출된다. 이 동작에는 geometry hit-test가 필요하며 독립 포커스 Window에는 적용되지 않는다.
+- Back 처리는 Window에 등록하면 모든 경우에 동작한다. Navigator나 그 Navigator를 포함하는 View에 등록한 처리는 아직 어떤 View도 포커스를 가진 적이 없거나 Navigator가 숨겨져 있는 동안에는 Back을 받지 않는다. 페이지에 등록한 처리는 그 페이지가 현재 View일 때만 받으며, Dialog에 가려져 있으면 받지 않는다. 페이지에서 Back을 가로채려면 `BackRequestedSignal()`을 사용한다. 앱이 Navigator 위에 직접 표시한 overlay는 그 안의 View가 포커스를 가지거나 key-input target일 때만 키를 받는다.
 
 ### 스크린 리더
 
