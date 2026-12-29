@@ -106,14 +106,15 @@ public:
    * the accepted request: it still returns true and preserves the callback's
    * result. Query GetCurrentFocusView(Window) to inspect the resulting focus.
    * Focus that code sets takes over the focus indication
-   * (ViewState::FOCUS_INDICATED) of the View that loses focus. If no View is
-   * focused, it takes over the focus indication that was decided last. Key and
-   * wheel navigation, a key that starts focus and the execution key that
-   * presses a View turn that remembered indication on. Focus that touch gives,
-   * touch or hover input that clears focus indication, and
-   * ClearFocusIndication() turn it off; such input also turns it off in a
-   * Window that has no focused View of its own. The focus that a Window gets
-   * back when it regains input focus follows the same rule.
+   * (ViewState::FOCUS_INDICATED) of the View that loses focus. If no View has
+   * ViewState::FOCUSED, because none is focused, another View gets the key
+   * input, or focus is just moving to another View, it takes over the focus
+   * indication that was decided last. Key and wheel navigation, a key that
+   * starts focus and the execution key that presses a View turn that remembered
+   * indication on. Focus that touch gives, touch or hover input that clears
+   * focus indication, and ClearFocusIndication() turn it off; such input also
+   * turns it off in a Window that has no focused View of its own. The focus that
+   * a Window gets back when it regains input focus follows the same rule.
    * A configured focus indication policy decides the final state.
    *
    * For example, if mainView is the global target and the visible subWindow

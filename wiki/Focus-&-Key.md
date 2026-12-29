@@ -68,16 +68,19 @@ View focused = focusMgr.GetCurrentFocusView();
 focusMgr.ClearFocus();
 ```
 
-Focus that code sets does not decide by itself whether focus is shown. If a View is
-focused, the new View takes over its `FOCUS_INDICATED` state. If no View is focused, the
-new View takes over the focus indication that FocusManager decided last. Key and wheel
-navigation, a key that starts focus and the execution key that presses a View turn that
-remembered indication on; focus that touch gives, touch or hover input that clears focus
-indication, and `ClearFocusIndication()` turn it off, also in a Window that has no focused
-View of its own. So focus that was cleared, or whose View was removed, disabled or, in a
-Window with independent focus, hidden, comes back indicated while the user navigates with
-keys, and without indication after touch input that clears focus indication. The focus that
-a Window gets back when it regains input focus follows the same rule.
+Focus that code sets does not decide by itself whether focus is shown. If a View is focused,
+the new View takes over its `FOCUS_INDICATED` state. If no View has the `FOCUSED` state,
+because none is focused, another View gets the key input, or focus is just moving to another
+View, the new View takes over the focus indication that FocusManager decided last. So focus
+that a callback moves on while the user leaves a View with a key is shown as well, for
+example on the button of a message that a text field opens. Key and wheel navigation, a key
+that starts focus and the execution key that presses a View turn that remembered indication
+on; focus that touch gives, touch or hover input that clears focus indication, and
+`ClearFocusIndication()` turn it off, also in a Window that has no focused View of its own.
+So focus that was cleared, or whose View was removed, disabled or, in a Window with
+independent focus, hidden, comes back indicated while the user navigates with keys, and
+without indication after touch input that clears focus indication. The focus that a Window
+gets back when it regains input focus follows the same rule.
 
 The execution key that presses a View is key input like the others: it also indicates the
 View that is focused, before the View's `ClickedSignal()` is emitted. A button whose focus

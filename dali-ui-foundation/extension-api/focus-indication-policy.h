@@ -52,6 +52,8 @@ namespace Extension
  * For focus that code gives, the framework also proposes that remembered
  * indication while the previous View belongs to another Window with independent
  * focus: that View keeps its focus there, so its indication is not taken over.
+ * So it does while the previous View has no ViewState::FOCUSED, because another
+ * View gets the key input or focus was only just moving to it.
  *
  * The context and references returned by its getters are valid only during
  * the policy invocation. Do not retain their addresses or references. Copy

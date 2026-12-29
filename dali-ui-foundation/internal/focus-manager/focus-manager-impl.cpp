@@ -1654,13 +1654,16 @@ bool FocusManager::ShouldIndicateFocus(const FocusChangeContext& context, bool p
 
 View FocusManager::GetIndicationSource(Window window)
 {
-  if(IsIndependentFocusEnabled(window))
-  {
-    return GetCurrentFocusView(window);
-  }
+  const bool independent = IsIndependentFocusEnabled(window);
+  View       view        = independent ? GetCurrentFocusView(window) : GetCurrentFocusView();
   // The global focus can be a View of another Window with independent focus. It stays focused there.
-  View view = GetCurrentFocusView();
-  return FindIndependentState(view) ? View() : view;
+  if(!independent && FindIndependentState(view))
+  {
+    return View();
+  }
+  // A focused View without the FOCUSED state has no indication to take over: the focus is just moving there, while the
+  // View before it is told that it has lost the focus, or another View gets the key input.
+  return view && GetImpl(view).GetState().Contains(ViewState::FOCUSED) ? view : View();
 }
 
 void FocusManager::RememberFocusIndication(Window window, bool indicated)

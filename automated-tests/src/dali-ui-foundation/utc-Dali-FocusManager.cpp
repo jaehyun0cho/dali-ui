@@ -1848,6 +1848,72 @@ int UtcDaliFocusManagerPolicyResultIsRememberedP(void)
   END_TEST;
 }
 
+// A View that loses its focus moves it on at once, as a text field that opens a message when the user leaves it. The View
+// that the focus was just moving to has no state yet: the indication of the move counts for the last View as well.
+int UtcDaliFocusManagerFocusMovedOnInLossCallbackKeepsIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View field = AddWindowFocusTarget(window);
+  View next = AddWindowFocusTarget(window);
+  View message = AddWindowFocusTarget(window);
+  field.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, next.GetProperty<int>(Actor::Property::ID));
+  ConnectionTracker tracker;
+  field.FocusChangedSignal().Connect(&tracker, [&](View, bool gained)
+  {
+    if(!gained)
+    {
+      DALI_TEST_CHECK(manager.SetCurrentFocusView(message));
+    }
+  });
+
+  // A key moves the focus.
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(field));
+  SendWindowFocusRightKey(window);
+  DALI_TEST_CHECK(manager.GetCurrentFocusView() == message);
+  DALI_TEST_CHECK(message.GetState().Contains(ViewState::FOCUS_INDICATED));
+
+  // Code moves it, first while it is indicated, then while it is not.
+  for(bool indicated : {true, false})
+  {
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(field));
+    if(!indicated) manager.ClearFocusIndication();
+    DALI_TEST_CHECK(field.GetState().Contains(ViewState::FOCUS_INDICATED) == indicated);
+    manager.SetCurrentFocusView(next);
+    DALI_TEST_CHECK(manager.GetCurrentFocusView() == message);
+    DALI_TEST_CHECK(message.GetState().Contains(ViewState::FOCUS_INDICATED) == indicated);
+  }
+  END_TEST;
+}
+
+// Another View gets the key input while a View is focused, so that one shows no indication. Focus that code moves from there
+// takes over the indication that was decided last.
+int UtcDaliFocusManagerFocusFromViewWithoutKeyInputKeepsIndicationP(void)
+{
+  UiTestApplication application;
+  FocusManager manager = FocusManager::Get();
+  Window window = application.GetWindow();
+  View first = AddWindowFocusTarget(window);
+  View second = AddWindowFocusTarget(window);
+  View keyTarget = View::New();
+  window.Add(keyTarget);
+  first.SetProperty(View::Property::RIGHT_FOCUSABLE_VIEW_ID, second.GetProperty<int>(Actor::Property::ID));
+  DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+  SendWindowFocusRightKey(window);
+  for(bool indicated : {true, false})
+  {
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(second));
+    if(!indicated) manager.ClearFocusIndication();
+    DALI_TEST_CHECK(UiExtension::FocusManager::SetKeyInputTarget(keyTarget));
+    DALI_TEST_CHECK(manager.GetCurrentFocusView() == second);
+    DALI_TEST_CHECK(!second.GetState().Contains(ViewState::FOCUS_INDICATED));
+    DALI_TEST_CHECK(manager.SetCurrentFocusView(first));
+    DALI_TEST_CHECK(first.GetState().Contains(ViewState::FOCUS_INDICATED) == indicated);
+  }
+  END_TEST;
+}
+
 // A View that only gets the key input meanwhile does not end the indication that focus given by code takes over.
 int UtcDaliFocusManagerKeyInputTargetKeepsCodeFocusIndicationP(void)
 {

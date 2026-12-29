@@ -584,7 +584,7 @@ private:
    * @brief Gets the View whose indication focus that code gives in window takes over.
    * @param[in] window The Window that gets the focus
    * @return The focus of an independent Window. Otherwise the global focus, unless that View belongs to an
-   *         independent Window, where it stays focused. Empty if there is no such View
+   *         independent Window, where it stays focused. Empty if there is no such View, or if it has no FOCUSED state
    */
   View GetIndicationSource(Window window);
 
