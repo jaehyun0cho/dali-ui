@@ -134,13 +134,13 @@ private:
   Ui::View      NavTop() const;
   Ui::View      ModalTop() const;
   void          AddChildFill(Ui::View view);
-  void          UpdateVisibility();
+  void          UpdateVisibility(bool cover = true);
   void          RestackModals();
 
   // Keyboard focus and the screen reader's navigation root. Their state lives in
   // Internal::NavigatorModalData so the class layout does not change.
   void TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays);
-  void SyncInertItems();
+  void SyncInertItems(bool cover = true);
   void ReleaseItemState(Ui::View item);
   void SyncPageAccessibilityRoot();
   void OnNavigatorSceneVisibilityChanged(Actor actor, bool visible);

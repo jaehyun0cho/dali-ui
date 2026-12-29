@@ -229,7 +229,7 @@ Ui::View FindKeyInputTarget(Dali::Actor root)
 }
 
 // A View that is only the key-input target, without the navigation focus, would keep receiving keys inside the view
-// that stops being current, or inside a visible item that a DialogContainer covers: it loses that role. Returns true
+// that stops being current, or inside a visible item that takes no focus any more: it loses that role. Returns true
 // if a target was released, which notifies that View.
 bool ReleaseKeyInputTarget(const Internal::NavigatorModalData& data, Ui::View focused, Ui::View outgoing)
 {
@@ -357,11 +357,13 @@ void NavigatorImpl::Push(Ui::View page, bool animated)
   mTxByPop                = false;
   mTxRemoveOutgoing       = false;
   mTxByModal              = false;
+  mModalData->leavingItem = prev;
   AddChildFill(page);
   if(transitionId != mModalData->transitionId) return;
   SyncPageAccessibilityRoot();
   RestackModals();
-  UpdateVisibility();
+  // The covered page takes focus until TransferFocus(), so a Will callback can still place the focus there.
+  UpdateVisibility(false);
   if(transitionId != mModalData->transitionId) return;
 
   if(prev && handle)
@@ -406,10 +408,12 @@ Ui::View NavigatorImpl::Pop(bool animated)
   mTxByPop                = true;
   mTxRemoveOutgoing       = true;
   mTxByModal              = false;
+  mModalData->leavingItem = top;
   SyncPageAccessibilityRoot();
   ReleaseItemState(top);
 
-  UpdateVisibility();
+  // The revealed view takes focus again at once; the popped page takes it until TransferFocus().
+  UpdateVisibility(false);
   RestackModals();
   if(transitionId != mModalData->transitionId) return top;
 
@@ -594,6 +598,7 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
   mTxByPop                = false;
   mTxRemoveOutgoing       = false;
   mTxByModal              = true;
+  mModalData->leavingItem = disappearing;
   // A DialogContainer that the transition shows is reported to the screen reader when the transition finishes.
   if(animated && mModalTransitionAnimationEnabled) HoldShowing(modal);
   AddChildFill(modal);
@@ -610,7 +615,8 @@ bool NavigatorImpl::PushModalInternal(Ui::View modal, bool animated, std::shared
     if(transitionId != mModalData->transitionId) return true;
   }
 
-  UpdateVisibility();
+  // The covered views take focus until TransferFocus(), so a Will callback can still place the focus there.
+  UpdateVisibility(false);
   if(transitionId != mModalData->transitionId) return true;
 
   // The view being covered is the previous modal, or (for the first modal) the
@@ -660,12 +666,14 @@ Ui::View NavigatorImpl::PopModal(bool animated)
   mTxByPop                = true;
   mTxRemoveOutgoing       = true;
   mTxByModal              = true;
+  mModalData->leavingItem = top;
   if(animated && mModalTransitionAnimationEnabled) HoldShowing(newModalTop);
   SyncPageAccessibilityRoot();
   ReleaseItemState(top);
   if(transitionId != mModalData->transitionId) return top;
 
-  UpdateVisibility();
+  // The revealed view takes focus again at once; the popped content takes it until TransferFocus().
+  UpdateVisibility(false);
   RestackModals();
   if(transitionId != mModalData->transitionId) return top;
 
@@ -871,7 +879,7 @@ void NavigatorImpl::AddChildFill(Ui::View view)
   Self().Add(view);
 }
 
-void NavigatorImpl::UpdateVisibility()
+void NavigatorImpl::UpdateVisibility(bool cover)
 {
   auto       pages    = mNavStack;
   auto       modals   = mModalStack;
@@ -889,25 +897,26 @@ void NavigatorImpl::UpdateVisibility()
     modal.SetProperty(Dali::Actor::Property::VISIBLE, modal == ModalTop() || modal == covered);
   }
   if(revision != mModalData->revision) return;
-  SyncInertItems();
+  SyncInertItems(cover);
 }
 
-void NavigatorImpl::SyncInertItems()
+void NavigatorImpl::SyncInertItems(bool cover)
 {
-  // While a DialogContainer is in the modal stack, the pages and the modals below the topmost DialogContainer take no
-  // focus, neither the Views inside them nor the item itself; so does the item that a playing transition covers or
-  // removes. Items no longer covered get their values back. A write can run callbacks; a navigation started there
-  // syncs again, so this one stops.
+  // Every item that Navigator hides takes no focus, neither the Views inside it nor the item itself: the pages below
+  // the top page and the modals below the top modal. A DialogContainer contains the focus, so while one is in the modal
+  // stack the top page takes none either; a plain View on top of the modal stack leaves that page free. The item that
+  // the running operation covers or removes takes none until its transition has finished. Items no longer covered get
+  // their values back. With cover false only that happens: an operation frees what it uncovers before its Will
+  // callbacks, and covers after them. A write can run callbacks; a navigation started there syncs again, so this one
+  // stops.
   auto&                 data = *mModalData;
   Dali::Actor           self = Self();
   std::vector<Ui::View> covered;
-  const auto            top = std::find_if(mModalStack.rbegin(), mModalStack.rend(), [](const Ui::View& modal)
-             { return static_cast<bool>(Ui::DialogContainer::DownCast(modal)); });
-  if(top != mModalStack.rend())
-  {
-    covered = mNavStack;
-    covered.insert(covered.end(), mModalStack.begin(), top.base() - 1);
-  }
+  if(!mNavStack.empty()) covered.assign(mNavStack.begin(), mNavStack.end() - 1);
+  if(!mModalStack.empty()) covered.insert(covered.end(), mModalStack.begin(), mModalStack.end() - 1);
+  const bool contained = std::any_of(mModalStack.begin(), mModalStack.end(), [](const Ui::View& modal)
+  { return static_cast<bool>(Ui::DialogContainer::DownCast(modal)); });
+  if(contained && !mNavStack.empty()) covered.push_back(mNavStack.back());
   Ui::View leaving = data.leavingItem.GetHandle();
   if(leaving && std::find(covered.begin(), covered.end(), leaving) == covered.end()) covered.push_back(leaving);
   // An item that the application took out of the Navigator is not covered by it.
@@ -926,6 +935,7 @@ void NavigatorImpl::SyncInertItems()
       if(revision != data.revision || transitionId != data.transitionId) return;
     }
   }
+  if(!cover) return;
   for(auto& item : covered)
   {
     for(auto index : INERT_PROPERTIES)
@@ -958,6 +968,10 @@ void NavigatorImpl::RestackModals()
 void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool outgoingStays)
 {
   const auto transitionId = mModalData->transitionId;
+  // Until here the Will callbacks could place the focus in a view that this operation covers or removes; it is handled
+  // below like any focus there. From now on those views take none, so no callback of the hand-over brings it back.
+  SyncInertItems();
+  if(transitionId != mModalData->transitionId) return;
   // A record ends when its item becomes current; a page revealed under modal content keeps it.
   bool         cleared  = false;
   Ui::View     restored = incoming == GetCurrentView() ? TakeSavedFocus(*mModalData, incoming, &cleared) : Ui::View();
@@ -972,7 +986,7 @@ void NavigatorImpl::TransferFocus(Ui::View outgoing, Ui::View incoming, bool out
     focused = manager.GetCurrentFocusView(window);
   }
   // Keep focus that a Will callback placed elsewhere or cleared, and never create focus. Focus left in an
-  // item that a DialogContainer now covers is handled like focus in the outgoing view.
+  // item that takes no focus any more is handled like focus in the outgoing view.
   Ui::View holder = IsWithin(focused, outgoing) ? outgoing : FindInertItem(*mModalData, focused);
   // The exception: focus that Navigator cleared itself when incoming was covered, because the view that covered it
   // could take none, is given back while the Window still has no focus.
@@ -1181,11 +1195,9 @@ void NavigatorImpl::RunTransition(bool animated, bool fadeIncoming)
         target.SetProperty(Dali::Actor::Property::OPACITY, fadeIncoming ? 0.0f : opacity);
         mTransition.AnimateTo(Dali::Property(target, Dali::Actor::Property::OPACITY), fadeIncoming ? opacity : 0.0f);
       }
-      // Until the transition finishes, the outgoing item takes no focus and no child takes input. A write can run
-      // callbacks; a navigation started there finishes this transition, so it does not play.
-      const auto transitionId = mModalData->transitionId;
-      SetLeavingItem(mTxOutgoing);
-      if(transitionId != mModalData->transitionId || !BlockTransitionInput()) return;
+      // Until the transition finishes, no child takes touch. A write can run callbacks; a navigation started there
+      // finishes this transition, so it does not play.
+      if(!BlockTransitionInput()) return;
       mTransition.FinishedSignal().Connect(this, &NavigatorImpl::OnTransitionFinished);
       mTransition.Play();
       return;
@@ -1359,7 +1371,7 @@ void NavigatorImpl::ReleaseTransitionInput()
 
 void NavigatorImpl::SetLeavingItem(Ui::View item)
 {
-  // The item that a playing transition covers or removes takes no focus; an empty item ends that.
+  // The item that the running operation covers or removes takes no focus; an empty item ends that.
   mModalData->leavingItem = item;
   SyncInertItems();
 }

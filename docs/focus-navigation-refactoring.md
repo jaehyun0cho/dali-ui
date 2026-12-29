@@ -192,11 +192,13 @@ focus는, 가려졌던 항목이 다시 현재 View가 될 때 Window에 focus�
 안에서 진행 중인 touch의 focus는 `Extension::FocusManager::CancelTouchFocus()`로
 취소한다. 그 항목이나 DialogContainer 아래에 보이는 항목 안에 focus 없이 남은
 key-input target은 `Extension::FocusManager::IsKeyInputTarget()`으로 찾아
-`ClearKeyInputTarget()`으로 해제한다. DialogContainer가 모달 스택에 있는 동안 그
-아래 page·modal에는 `SetAllowDescendantFocusEnabled(false)`(자신이 focusable이면
-`SetFocusable(false)`도)를 적용하고, 가려지지 않게 되면 원래 값을 되돌린다. 애니메이션
-전환 동안에는 가려지거나 제거되는 항목에도 같은 값을 적용하고 전환이 끝나거나 항목이
-Navigator에서 빠지면 되돌린다. Navigator가 값을 쥐고 있는 동안 앱이 그 속성을 쓰면
+`ClearKeyInputTarget()`으로 해제한다. Navigator가 숨기는 모든 항목(최상위가 아닌
+page·modal)과, DialogContainer가 모달 스택에 있는 동안 그 아래의 모든 page·modal에는
+`SetAllowDescendantFocusEnabled(false)`와 `SetFocusable(false)`를 적용하고, 다시 현재
+View가 되거나 Navigator에서 빠지면 원래 값을 되돌린다. 동작이 새로 가리거나 제거하는
+항목에는 Will callback이 끝난 뒤, focus를 옮기기 직전에 적용하므로 callback은 그 항목 안에
+focus를 둘 수 있고, 그 View가 나중에 되돌려 받을 View가 된다. 제거되는 항목은 전환이 끝나면
+원래 값을 되돌려 받는다. Navigator가 값을 쥐고 있는 동안 앱이 그 속성을 쓰면
 `Handle::PropertySetSignal()`로 알아내어 앱이 쓴 값을 되돌릴 값으로 삼는다. 독립 포커스
 Window에서는 동작이 숨기는 항목 안의 focus를 `ClearFocus(Window)`로 해제한다.
 FocusManager 자체에는 자동 복원을 추가하지 않는다.

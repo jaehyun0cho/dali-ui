@@ -198,21 +198,25 @@ reach a covered or removed page:
   input field that code gave the key input, loses that role, so it gets no keys either.
 - Focus cannot change while a `FocusNavigationCallback` runs, so a Navigator operation
   called from one leaves focus as it is.
-- While a `DialogContainer` is in the modal stack it is a focus group; its previous
-  focus-group setting returns when it leaves the stack. Meanwhile the pages and modal
-  content below it take no focus: Navigator applies `SetAllowDescendantFocusEnabled(false)`
-  to them, and `SetFocusable(false)` to a page or modal View that is focusable itself, and
-  restores the saved values when they are no longer covered, when they leave the Navigator,
-  and when the Navigator is destroyed. If the application writes one of these properties,
+- A view that Navigator hides takes no focus: a page below the top page, a modal item
+  below the top one and, while a `DialogContainer` is in the modal stack, every view below
+  it. Navigator applies `SetAllowDescendantFocusEnabled(false)` and `SetFocusable(false)` to
+  such a view and writes the previous values back when it is the current view again, when
+  it leaves the Navigator, and when the Navigator is destroyed. `SetCurrentFocusView()`,
+  `RequestFocus()` and `MoveFocusBackward()` therefore cannot bring the focus into a hidden
+  page. A view that is being covered still takes focus while `PageWillDisappearSignal()`
+  and `PageWillAppearSignal()` are emitted, so a callback can focus the View that the view
+  gets back later; once the operation has returned, the view takes none. To choose the
+  View of a revealed page yourself, focus it in `PageWillAppearSignal()` or after `Pop()`;
+  a request before `Pop()` is refused. If the application writes one of these properties,
   or `FOCUS_GROUP` of the container, meanwhile, its value is the one that stays; a covered
-  view is turned off again at the next operation. Directional keys, touch and focus
-  requests from code therefore stay within the container and any View pushed above it in
-  the modal stack, even when no View has focus; for example,
-  `FocusManager::SetCurrentFocusView()` on a View of the covered page returns false. Views
-  outside the Navigator are not affected, so a Navigator that does not cover its Window
-  leaves the Views around it reachable. A plain View pushed with `PushModal()` receives
-  focus but does not contain it, and the Views below it keep taking focus unless a
-  `DialogContainer` covers them.
+  view is turned off again at the next operation.
+- A `DialogContainer` is a focus group while it is in the modal stack; its previous
+  focus-group setting returns when it leaves. Direction keys, touch and focus requests from
+  code therefore stay within the container and any View pushed above it, even when no View
+  has focus. Views outside the Navigator are not affected, so a Navigator that does not
+  cover its Window leaves the Views around it reachable. A plain View pushed with
+  `PushModal()` contains nothing: the page below it can still be touched and focused.
 - `InsertBefore()`, removing a covered item, and `Clear()` do not move focus. Focus inside
   a removed View is cleared when the View leaves the Window.
 

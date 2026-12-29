@@ -82,11 +82,9 @@ class NavigatorImpl;
  * outgoing view that the operation hides is released, and Navigator does not focus
  * another View. Focus cannot change while a FocusNavigationCallback runs, so an
  * operation called from one leaves focus as it is.
- * A DialogContainer is a focus group while it is in the modal stack, and the pages and
- * modal content below it take no focus. Directional navigation, touch and focus requests
- * from code therefore stay within the container and any View pushed above it in the modal
- * stack, even when no View has focus. Views outside the Navigator are not affected. By
- * default the top page is also the screen reader's navigation root; see
+ * A view that Navigator hides, and every view below a DialogContainer, takes no focus. A
+ * plain View in the modal stack contains nothing: the page below it can still be touched
+ * and focused. By default the top page is also the screen reader's navigation root; see
  * SetPageAccessibilityRootEnabled().
  *
  * For this, Navigator sets SENSITIVE, ALLOW_DESCENDANT_FOCUS and FOCUSABLE of its children and FOCUS_GROUP of a

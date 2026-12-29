@@ -920,8 +920,8 @@ int UtcDaliNavigatorPageTransitionAtTeardownP(void)
   END_TEST;
 }
 
-// The covered page stays visible until the Push transition finishes; meanwhile it takes no focus and no child takes
-// input.
+// The covered page stays visible until the Push transition finishes. It takes no focus from the moment it is covered
+// until it is the top page again, and no child takes touch while the transition plays.
 int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
 {
   UiTestApplication application;
@@ -963,9 +963,12 @@ int UtcDaliNavigatorPushKeepsCoveredPageVisibleP(void)
   DALI_TEST_CHECK(!IsVisible(pageA));
   DALI_TEST_EQUALS(visibilityChanges, 1, TEST_LOCATION);
   DALI_TEST_CHECK(!visibleAtDid);
-  DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!pageA.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(pageA));
   DALI_TEST_CHECK(IsSensitive(pageB));
+
+  navigator.Pop(false);
+  DALI_TEST_CHECK(pageA.IsAllowDescendantFocusEnabled());
   END_TEST;
 }
 
@@ -1008,8 +1011,8 @@ int UtcDaliNavigatorCustomPushKeepsCoveredPageVisibleP(void)
   END_TEST;
 }
 
-// A modal covered by an animated PushModal stays visible until the transition finishes and takes no focus meanwhile.
-// The page below it, which is not part of the transition, takes no input either.
+// A modal covered by an animated PushModal stays visible until the transition finishes, and takes no focus from the
+// moment it is covered. The page below it, which is not part of the transition, takes no touch either.
 int UtcDaliNavigatorStackedPushModalKeepsCoveredModalVisibleP(void)
 {
   UiTestApplication application;
@@ -1033,10 +1036,15 @@ int UtcDaliNavigatorStackedPushModalKeepsCoveredModalVisibleP(void)
   Advance(application);
   DALI_TEST_CHECK(!IsVisible(m1));
   DALI_TEST_CHECK(IsVisible(page));
-  DALI_TEST_CHECK(m1.IsAllowDescendantFocusEnabled());
+  DALI_TEST_CHECK(!m1.IsAllowDescendantFocusEnabled());
+  // Plain modal Views contain nothing: the page below them still takes focus.
+  DALI_TEST_CHECK(page.IsAllowDescendantFocusEnabled());
   DALI_TEST_CHECK(IsSensitive(m1));
   DALI_TEST_CHECK(IsSensitive(m2));
   DALI_TEST_CHECK(IsSensitive(page));
+
+  navigator.PopModal(false);
+  DALI_TEST_CHECK(m1.IsAllowDescendantFocusEnabled());
   END_TEST;
 }
 
